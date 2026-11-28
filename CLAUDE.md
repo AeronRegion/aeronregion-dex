@@ -101,6 +101,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Level + Tera on one short row (small Level box, Tera box fits "Fighting"); Nature/Status/Ability/Item in one column, 14rem boxes: sized so the longest ability name ("Embody Aspect (Cornerstone)", 27 characters) fits. When abilities or items are added, re-check the longest name and widen the boxes if it gets cut off. EV slider gets the room left after a 92px stat-bar column.
 - Field column starts with Level 100 / 50 / 5 buttons that set both Pokémon. Results list like Showdown: "<Pokémon>'s moves", one row per move (button + % range), two columns. Panel order like Showdown: Level + Tera, stats table, then Nature, Status, Ability, Item, HP, moves. Clicking the result line copies it; hovering only turns it link-blue with a pointer cursor (no box), like Showdown. A speed line under it shows both final Speeds (boosts, Scarf, paralysis, Tailwind) and who moves first. Boost is a small arrowless box; stat-table headers sit right-aligned over their numbers.
 - "Damage calc" button on each Teambuilder set and "Send to damage calc" in the usage set builder put that set on the left side (localStorage ardex-calc-in; Stat Points converted to EVs).
+- Ability dropdown: "<Pokémon>'s abilities" group first (hidden one marked "(hidden)"), then "Other abilities (Skill Swap, Entrainment…)". Boxes are 26px with normal line height so letters like g aren't clipped.
 - Remembers everything in localStorage (ardex-calc), with each gen's Pokémon kept separately.
 
 ### Teambuilder
