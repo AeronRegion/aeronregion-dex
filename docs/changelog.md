@@ -70,3 +70,4 @@
 - 2026-11-28: Damage calc: wider EV sliders; Nature/Status/Ability/Item in one column so abilities aren't cut off
 - 2026-11-28: Damage calc: result line hover like Showdown (color only), speed comparison line, small boost boxes, aligned stat headers, Tera box fits Fighting
 - 2026-11-28: Damage calc: ability list grouped as the Pokémon's own (hidden marked) then other abilities; boxes no longer clip g/y/p
+- 28 NOV 2026: Link previews: og:image (new ARdex card public/og.jpg, Pokémon pages use their HOME artwork as a thumbnail), og:url/type/site_name, twitter:card.
