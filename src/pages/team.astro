@@ -46,7 +46,7 @@ import { GAMES, meta } from '../lib/data';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
-    type Tb = { stats: number[][]; items: [string, string, string][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
+    type Tb = { stats: number[][]; tiers: string[]; items: [string, string, string][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
     type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string };
     type Team = { id: string; name: string; fmt: string; mons: Mon[] };
@@ -309,7 +309,7 @@ import { GAMES, meta } from '../lib/data';
       const movePool = learnOf(i).filter((x) => idx.moves[x]).sort((a, b) => idx.moves[a][0].localeCompare(idx.moves[b][0]));
       const HEAD: Record<Kind, string> = {
         mv: '<button data-s="name">Move</button><button data-s="type">Type</button><button data-s="cat">Cat</button><button class="r" data-s="pow">Pow</button><button class="r" data-s="acc">Acc</button><button class="r" data-s="pp">PP</button><span>Description</span>',
-        sp: '<span></span><button data-s="name">Pokémon</button><button data-s="type">Types</button><span>Abilities</span>' + ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe', 'BST'].map((x, k) => `<button class="r" data-s="st${k}">${x}</button>`).join(''),
+        sp: '<span class="srt">Sort:</span><span></span><button data-s="name">Name</button><button data-s="type">Types</button><span class="c">Abilities</span>' + ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe', 'BST'].map((x, k) => `<button class="r" data-s="st${k}">${x}</button>`).join(''),
         ab: '<span>Ability</span><span>Description</span>',
         item: '<span></span><span>Item</span><span>Description</span>',
       };
@@ -350,8 +350,10 @@ import { GAMES, meta } from '../lib/data';
           return `<div class="${cls}${m.moves.includes(key) ? ' has' : ''}" data-x="${key}"><b>${esc(name)}</b>${chip(type)}<svg viewBox="0 0 28 14" width="30" height="15" role="img" aria-label="${cat}"><title>${cat}</title>${CAT_SVG[cat] ?? ''}</svg><span class="r">${md[0] ?? '—'}</span><span class="r">${md[1] ?? '—'}</span><span class="r">${md[2]}</span><span class="d" title="${esc(md[3])}">${esc(md[3])}</span></div>`;
         }
         if (k === 'sp') {
-          const x = idx.species[+key], st = tb.stats[+key];
-          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><img src="${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}" alt="" width="32" height="32" loading="lazy" /><b>${esc(x[1])}</b><span>${x[2].map(chip).join(' ')}</span><span class="d" title="${esc([...x[6], ...(x[7] ? [x[7] + ' (H)'] : [])].join(', '))}">${esc([...x[6], ...(x[7] ? [x[7] + ' (H)'] : [])].join(', '))}</span>${st.map((v) => `<span class="r">${v}</span>`).join('')}<span class="r"><b>${st.reduce((a, b) => a + b, 0)}</b></span></div>`;
+          // Showdown's teambuilder row: tier | box icon | name | small type labels | abilities (stacked) | hidden ability | stats with tiny labels
+          const x = idx.species[+key], st = tb.stats[+key], tier = tb.tiers?.[+key] ?? '';
+          const stl = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? '' : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${esc(x[1])}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
         if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
         const [name, icon, desc] = tb.items[+key];
@@ -359,12 +361,20 @@ import { GAMES, meta } from '../lib/data';
       };
       let kind: Kind = 'mv', slot = -1, shown: string[] = [], act = -1, field: HTMLInputElement | null = null;
       const LIMIT = 150;
+      // Showdown's order of tiers in the Pokémon list
+      const TIER_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC', 'Illegal'];
+      const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier' };
+      const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ta = TIER_ORDER.indexOf(tb.tiers?.[+a] ?? 'Illegal'), tb2 = TIER_ORDER.indexOf(tb.tiers?.[+b] ?? 'Illegal'); return (ta < 0 ? 99 : ta) - (tb2 < 0 ? 99 : tb2) || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
       const fill = (q: string) => {
         const v = q.trim().toLowerCase(), pool = poolOf(kind);
-        shown = !v ? sorted(kind, pool) : [...pool.filter((x) => nameOf(kind, x).toLowerCase().startsWith(v)), ...pool.filter((x) => { const n = nameOf(kind, x).toLowerCase(); return !n.startsWith(v) && (n.includes(v) || extraMatch(kind, x, v)); })];
+        shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => nameOf(kind, x).toLowerCase().startsWith(v)), ...pool.filter((x) => { const n = nameOf(kind, x).toLowerCase(); return !n.startsWith(v) && (n.includes(v) || extraMatch(kind, x, v)); })];
         act = v && shown.length ? 0 : -1;
         drawFilt();
-        body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, LIMIT).map((x, k) => rowOf(kind, x, k === act)).join('') + (shown.length > LIMIT ? `<p class="note" style="padding:.5rem .7rem">Showing ${LIMIT} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
+        const lim = kind === 'sp' ? 5000 : LIMIT;
+        // species, unsorted and unsearched: Showdown's tier groups with a heading row per tier
+        const grouped = kind === 'sp' && !v && !sortState.sp;
+        let lastTier = '';
+        body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; if (grouped) { const tr = tb.tiers?.[+x] ?? ''; if (tr !== lastTier) { lastTier = tr; h = `<div class="grp">${esc(TIER_NAME[tr] ?? tr)}</div>`; } } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
       };
       const open = (k: Kind, inp: HTMLInputElement, j = -1, quiet = false) => {
         kind = k; slot = j; field = inp; list.dataset.kind = k; headEl.innerHTML = HEAD[k]; markSort(); list.hidden = false; if (!quiet) inp.select(); fill(''); body.scrollTop = 0;
@@ -629,7 +639,23 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mrow .tchip) { width: 64px; text-align: center; }
   .ed :global(.mlist) { grid-column: 1 / -1; border: 2px solid var(--ink); background: var(--card); }
   .ed :global(.mhead), .ed :global(.mr) { display: grid; grid-template-columns: 11rem 4.6rem 2.4rem 2.8rem 2.8rem 2.4rem 1fr; gap: .6rem; align-items: center; padding: .3rem .7rem; }
-  .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 32px 10rem 10.6rem 1fr repeat(7, 2.3rem); }
+  /* Pokémon list: Showdown's condensed teambuilder layout (tall list, tier groups, 40x30 box icons, 32x14 type labels, stacked abilities, stats with tiny labels) */
+  .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 2.4rem 40px 10.5rem 74px minmax(8.5rem, 1fr) minmax(7.5rem, .8fr) repeat(6, 1.9rem) 2.3rem; gap: .35rem; padding: 1px .6rem; }
+  .ed :global(.mlist[data-kind='sp'] .mbody) { max-height: min(70vh, 760px); }
+  .ed :global(.mlist[data-kind='sp'] .mhead) { padding: .3rem .6rem; }
+  .ed :global(.mlist[data-kind='sp'] .mhead .c) { grid-column: span 2; text-align: center; }
+  .ed :global(.mlist[data-kind='sp'] .mhead .srt) { font-weight: 700; color: var(--ink); }
+  .ed :global(.mlist[data-kind='sp'] .mr) { min-height: 33px; font-size: .86rem; padding-top: 0; padding-bottom: 0; }
+  .ed :global(.mlist[data-kind='sp'] .mr .tier) { font-size: .75rem; color: var(--ink-soft); text-align: right; }
+  .ed :global(.mlist[data-kind='sp'] .mr .bx) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+  .ed :global(.mlist[data-kind='sp'] .mr b) { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ed :global(.mlist[data-kind='sp'] .sdty) { display: flex; gap: 2px; }
+  /* Showdown's small rectangular type labels (32x14): flat colour, thin dark edge, tiny white caps */
+  .ed :global(.mlist[data-kind='sp'] .sdt) { display: block; width: 35px; height: 14px; box-sizing: border-box; border: 1px solid rgb(0 0 0 / .35); border-radius: 2px; color: #fff; font: 700 6.5px/12px Verdana, Tahoma, sans-serif; letter-spacing: -.35px; text-align: center; text-shadow: 0 0 1px rgb(0 0 0 / .6); overflow: hidden; white-space: nowrap; }
+  .ed :global(.mlist[data-kind='sp'] .abs) { font-size: .74rem; line-height: 1.1; text-align: center; }
+  .ed :global(.mlist[data-kind='sp'] .sv) { display: flex; flex-direction: column; align-items: flex-end; font-size: .74rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ed :global(.mlist[data-kind='sp'] .sv em) { font-style: normal; font-size: .55rem; color: var(--ink-soft); }
+  .ed :global(.mlist[data-kind='sp'] .grp) { padding: .35rem .6rem .25rem; font-weight: 700; font-size: .95rem; background: var(--petal-deep); border-bottom: 1px solid var(--line-2); border-top: 1px solid var(--line-2); position: sticky; top: 0; z-index: 1; }
   .ed :global(.mlist[data-kind='ab'] .mhead), .ed :global(.mlist[data-kind='ab'] .mr) { grid-template-columns: 13rem 1fr; }
   .ed :global(.mlist[data-kind='item'] .mhead), .ed :global(.mlist[data-kind='item'] .mr) { grid-template-columns: 30px 12rem 1fr; }
   .ed :global(.mr img) { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
@@ -657,8 +683,8 @@ import { GAMES, meta } from '../lib/data';
   @media (max-width: 700px) {
     .ed :global(.mlist[data-kind='mv'] .mhead), .ed :global(.mlist[data-kind='mv'] .mr) { grid-template-columns: 1fr 4.4rem 2.2rem 2.6rem; }
     .ed :global(.mlist[data-kind='mv'] .mhead > :nth-child(n+5)), .ed :global(.mlist[data-kind='mv'] .mr > :nth-child(n+5)) { display: none; }
-    .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 32px 1fr 2.6rem; }
-    .ed :global(.mlist[data-kind='sp'] .mhead > :nth-child(n+3):not(:last-child)), .ed :global(.mlist[data-kind='sp'] .mr > :nth-child(n+3):not(:last-child)) { display: none; }
+    .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 2rem 40px 1fr 74px 2.3rem; }
+    .ed :global(.mlist[data-kind='sp'] .mhead > :nth-child(n+5):not(:last-child)), .ed :global(.mlist[data-kind='sp'] .mr > :nth-child(n+5):not(:last-child)) { display: none; }
     .ed :global(.mlist[data-kind='ab'] .mhead), .ed :global(.mlist[data-kind='ab'] .mr), .ed :global(.mlist[data-kind='item'] .mr) { grid-template-columns: 30px 1fr; }
     .ed :global(.mlist[data-kind='ab'] .mr) { grid-template-columns: 1fr; } .ed :global(.mlist[data-kind='item'] .mr .d) { grid-column: 2; }
   }

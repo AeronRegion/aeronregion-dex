@@ -352,6 +352,10 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
 #ed.sd > .evp { grid-area: evp; display: block !important; border: 0 !important; padding: 0 !important; min-width: 0; }
 #ed.sd > .mlist { grid-area: list; margin: 0 !important; align-self: start; }
 #ed.sd > .mlist .mbody { max-height: 300px !important; }
+/* choosing a Pokémon: the list takes the whole width and is tall, like Showdown's teambuilder */
+#ed.sd > .mlist[data-kind='sp'] { grid-column: 1 / -1; grid-row: 2; }
+#ed.sd:has(> .mlist[data-kind='sp']:not([hidden])) > .evp { display: none !important; }
+#ed.sd > .mlist[data-kind='sp'] .mbody { max-height: min(70vh, 640px) !important; }
 #ed.sd .cap { display: block; font-size: 11px; font-weight: 600; color: var(--ink-soft); line-height: 1.2; margin-bottom: 2px; }
 #ed.sd .cap small { font-weight: 400; margin-left: .3rem; }
 #ed.sd .c-art { grid-area: art; position: relative; display: flex; align-items: center; justify-content: center; }
