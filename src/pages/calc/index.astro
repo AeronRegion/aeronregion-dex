@@ -144,6 +144,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
   </script>
   <script>
     import { Generations, Pokemon, Move, Field, Side, calculate } from '@smogon/calc';
+    import { getFinalSpeed } from '@smogon/calc/dist/mechanics/util';
     import { autocomplete, CAT_SVG } from '../../lib/ac';
     import { parseShowdown } from '../../lib/showdown';
     const { ART, ITEM_ICON } = (window as any).__CALC as { ART: Record<string, string>; ITEM_ICON: Record<string, string> };
@@ -285,13 +286,13 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       const r = results[a][i];
       $('main').textContent = r ? r.desc : 'Pick a move.';
       $('rolls').textContent = r && r.rolls.length ? `(${r.rolls.join(', ')})` : '—';
-      // who moves first: speed after boosts, Choice Scarf, paralysis and Tailwind (priority and Trick Room not counted)
+      // who moves first: final Speed from @smogon/calc (boosts, Choice Scarf, Iron Ball, paralysis, Tailwind, Swift Swim etc.; priority and Trick Room not counted).
+      // The Spe cell in each stats table shows this final number too (dotted underline when it differs; raw stat in the tooltip).
       const spe = [0, 1].map((k) => {
-        const m = S.mons[k]; let v = (pk[k].rawStats as any).spe; const b = m.bo.spe;
-        v = Math.floor(v * (b >= 0 ? (2 + b) / 2 : 2 / (2 - b)));
-        if (m.it === 'Choice Scarf') v = Math.floor(v * 1.5);
-        if (m.st === 'par') v = Math.floor(v * (gen.num >= 7 ? 0.5 : 0.25));
-        if (S.sides[k].isTailwind) v *= 2;
+        const raw = (pk[k].rawStats as any).spe;
+        let v = raw; try { v = getFinalSpeed(gen, pk[k], field(k as 0 | 1), side(S.sides[k])); } catch {}
+        const cell = $('p' + (k + 1))?.querySelector('[data-k="s-spe"]') as HTMLElement | null;
+        if (cell) { cell.textContent = String(v); cell.classList.toggle('fin', v !== raw); cell.title = v !== raw ? `${raw} before boosts, item and field` : ''; }
         return v;
       });
       $('spd').textContent = `Speed: ${S.mons[0].sp} ${spe[0]}, ${S.mons[1].sp} ${spe[1]} — ` +
@@ -656,6 +657,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
   .calc .stt .num { width: 100%; text-align: right; }
   .calc .stt .tot { font-weight: 600; }
   .calc .stt .tot.up { color: #d4572a; } .calc .stt .tot.dn { color: #2b7bd6; }
+  .calc .stt .tot.fin { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
   /* small boost box: just the number, no arrow */
   .calc .stt .bst { width: 100%; padding: 0 .2rem !important; background-image: none !important; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; }
   .calc .stt [hidden] { display: none; }
