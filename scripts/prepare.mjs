@@ -195,7 +195,8 @@ for (const s of species) {
     if (!moveIds.has(mid)) continue;
     const row = list.find((r) => r[0] === mid);
     // "legacy" = learnable in older games only; Cobblemon can't teach it, so it isn't part of the Cobbleverse movepool
-    const code = how.filter((h) => h !== 'legacy').map((h) => 'C' + h);
+    // "special" = event-only moves (e.g. Victini's Bolt Strike); Cobblemon has no way to teach those either
+    const code = how.filter((h) => h !== 'legacy' && h !== 'special').map((h) => 'C' + h);
     if (!code.length) continue;
     if (row) row[1] = [...code, ...row[1]]; else list.push([mid, code]);
   }

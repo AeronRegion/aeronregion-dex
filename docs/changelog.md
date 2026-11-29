@@ -73,3 +73,4 @@
 - 28 NOV 2026: Link previews: og:image (new ARdex card public/og.jpg, Pokémon pages use their HOME artwork as a thumbnail), og:url/type/site_name, twitter:card.
 - 29 NOV 2026: Cobbleverse movepools no longer include Cobblemon "legacy" moves (older-game moves Cobblemon can't teach, e.g. Tapu Fini Swagger). Affects Pokémon Moves tab, move pages, moveset search and the Teambuilder.
 - 29 NOV 2026: Damage calc: the Spe stat shows final Speed (Choice Scarf, Iron Ball, boosts, paralysis, Tailwind, weather abilities) via @smogon/calc getFinalSpeed, dotted underline + raw stat tooltip when it differs. Speed line uses the same number.
+- 29 NOV 2026: Cobbleverse movepools also drop Cobblemon "special" (event-only) moves, 461 entries (e.g. Victini Bolt Strike, which the game refuses to teach).
