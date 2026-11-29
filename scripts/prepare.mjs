@@ -194,7 +194,9 @@ for (const s of species) {
   if (cvMoves) for (const [mid, how] of Object.entries(cvMoves)) {
     if (!moveIds.has(mid)) continue;
     const row = list.find((r) => r[0] === mid);
-    const code = how.map((h) => 'C' + h);
+    // "legacy" = learnable in older games only; Cobblemon can't teach it, so it isn't part of the Cobbleverse movepool
+    const code = how.filter((h) => h !== 'legacy').map((h) => 'C' + h);
+    if (!code.length) continue;
     if (row) row[1] = [...code, ...row[1]]; else list.push([mid, code]);
   }
   learn[s.id] = list;
