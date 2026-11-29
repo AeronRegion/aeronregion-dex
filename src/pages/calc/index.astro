@@ -325,7 +325,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
     const drawMove = (p: number, i: number) => {
       const x = S.mons[p].moves[i], mv = mvOf(x.name);
       q(p, `m${i}`).value = x.name;
-      q(p, `mt${i}`).innerHTML = mv ? `<span class="tchip" data-type="${mv.type}">${mv.type}</span>${gen.num >= 4 ? `<span class="cat" title="${mv.category}">${CAT_SVG[mv.category] ?? ''}</span>` : ''}` : '';
+      q(p, `mt${i}`).innerHTML = mv ? `<span class="tchip" data-type="${mv.type}">${mv.type}</span>${gen.num >= 4 ? `<span class="cat" title="${mv.category}"><svg viewBox="0 0 28 14" role="img" aria-label="${mv.category}">${CAT_SVG[mv.category] ?? ''}</svg></span>` : ''}` : '';
       q(p, `bp${i}`).value = mv ? (x.bp ?? mv.basePower) : '';
       q(p, `bp${i}`).disabled = !mv;
       const mh = mv?.multihit; const h = q(p, `h${i}`) as HTMLSelectElement;

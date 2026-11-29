@@ -253,7 +253,10 @@ const moveNames = new Set(moves.map((m) => m.name)), monNames = new Set(out.map(
 const firstOfNum = new Map(); for (const s of out) if (!firstOfNum.has(s.num) || !s.forme) if (!firstOfNum.has(s.num) || firstOfNum.get(s.num).forme) firstOfNum.set(s.num, s);
 const urlOf = (s) => { const b = firstOfNum.get(s.num); return `/pokemon/${sl(b.name)}/${b.id !== s.id && s.forme ? '#' + sl(s.forme) : ''}`; };
 fs.mkdirSync('public', { recursive: true });
+const TYPE_NAMES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
 fs.writeFileSync('public/names.json', JSON.stringify([
+  // types first, so typing "fire" offers the Fire type page before Fire Fang etc.
+  ...TYPE_NAMES.map((t) => [t, `/types/${t.toLowerCase()}/`, 'Type', t]),
   ...out.map((s) => [s.name, urlOf(s), 'Pokémon', s.types.join('/')]),
   ...moves.map((m) => [m.name, `/moves/${sl(m.name)}/`, 'Move', m.type, m.cat]),
   ...abilities.map((a) => [a.name, `/abilities/${sl(a.name)}/`, 'Ability']),

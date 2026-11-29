@@ -23,7 +23,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Every clickable box (buttons, dropdowns, toggles, selectable rows) must show interaction: hover (border/background change), press (inset), and keyboard focus (blue outline). Check each new control by hovering and clicking it before pushing; a button that looks the same on hover is a bug.
 - Click every button and link you add (in the local build) and confirm it does what its label says before pushing. A button that only toggles a row or opens a tab without showing anything new is a bug.
 - Desktop scale (≥1100px): every page is drawn 1.3x (CSS `zoom` on body) so sizes never change between tabs and ARdex at any browser zoom looks like PokemonDB at the same zoom (Grant browses at 75%). The header bar is the same 940px on every page; content is 940px, the Teambuilder and damage calculator 1180px, VGC usage 1500px. Phones are unchanged. Media queries still see the real window width. After visual changes, click through several tabs and check the header and text size don't change.
-- Review every page in dark mode too before pushing.
+- Review every page in dark mode too before pushing. Hover/selected highlights in dark mode are a faint lift (rgb(255 255 255 / .06)), never a light color: light backgrounds make the light text unreadable.
 - Fixed-size grids and charts (type tiles, type chart, nature chart) are centered in the page column, never stuck to the left.
 - Matching sections side by side (e.g. Defense and Moveset coverage) start at the same height: notes go under tables, not between heading and table.
 
@@ -35,7 +35,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Type labels: the rounded Scarlet & Violet type icons from PokeAPI (sprites/types/generation-ix/scarlet-violet/<id>.png, type symbol + name), 80x16 everywhere, via `data-type` on .chip/.tchip/.ac-t (CSS in global.css). Every new type label must carry data-type. Pokémon cards show types as colored text ("#0131 / Water · Ice").
 - Pokémon tables and cards use the small box icons (PokemonDB style).
 - Name is "ARdex" (header, tab titles, footer). "arDB" rebrand is undecided; don't change it.
-- Top bar on every page (blue in light mode, dark in dark mode): Pokémon ▾, Tools ▾, light/dark toggle, Aeron Region link, search (short box, 190px, "Search…"; its suggestion list opens leftwards when there's no room; dual-typed Pokémon show two small round type symbols instead of one label). NO Home tab; the logo links home.
+- Top bar on every page (blue in light mode, dark in dark mode): Pokémon ▾, Tools ▾, light/dark toggle, Aeron Region link, search (short box, 190px, "Search…"; finds Pokémon, moves, abilities, items and the 18 types, types listed first; its suggestion list opens leftwards when there's no room; dual-typed Pokémon show two small round type symbols instead of one label). NO Home tab; the logo links home.
 - Percentages always show two decimals (56.60%, 9.00%).
 - Dates are written "07 NOV 2026" (two-digit day, capital month, spaces), or "APR 2024" without a day (fmtDate in src/lib/usage.ts).
 - Every Pokémon, move, item, ability and type name shown on the site links to its own page (tools included, e.g. VGC usage cards). Only exception: the Teambuilder's editor and pick list, where the data is already shown and a link would pull you off your team.
@@ -61,7 +61,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Damage taken includes abilities (e.g. Levitate shows Ground 0, "Includes Levitate").
   Multiple relevant abilities get toggle buttons. No "Before abilities" note.
 - "Usage" section on the Overview (before Where to find; VGC formats and Smogon tiers): Format | Source | When | Usage | Rank, current formats first, 6 rows + "Show all formats"; each format links to that Pokémon on the usage page. Pokémon with no data show "Not used in any recorded VGC format or Smogon tier."
-- Move category icons are PokemonDB-style (CAT_SVG in src/lib/ac.ts): Physical red-outlined white burst, Special blue tilted rings, Status grey tilted pill with a dark left half.
+- Move category icons (CAT_SVG in src/lib/ac.ts, used everywhere): Physical is PokemonDB's own image, public/icons/move-physical.png (copied pixel for pixel from img.pokemondb.net/images/icons/move-physical.png: dark red outline, SEE-THROUGH middle, never white; faint light edge in dark mode only). Don't redraw it as an SVG. Special blue tilted rings, Status grey tilted pill with a dark left half. After touching icons, check them in dark mode in the Teambuilder pick list, a Pokémon's Moves tab and the calc.
 - Moves tab: one list sorted Physical > Special > Status, with a "How" column
   (Lv / TM / Egg / Tutor). "By how it learns" view: one table per method, each sortable on its own by clicking a heading (level up starts sorted by level). Priority is a column (green +, red -).
 
@@ -112,4 +112,6 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Stat bars use Showdown's formula, sized as at Lv. 100, and move with EVs/IVs/nature/level. Don't change how much they move.
 - Nature is set by typing + or - after a stat's EVs (no +/- buttons).
 - + adds an empty slot; changing a slot's Pokémon resets EVs, IVs and nature.
+- Reopens the last team and Pokémon you had open (localStorage ardex-cur / ardex-sel).
+- Pick list: zebra rows, descriptions at .84rem in near-full ink color so they're readable.
 - Sets added or imported are converted to the team's format: EVs -> Stat Points for Champions teams (66 total, 32 max, Lv 50, 31 IVs) and Stat Points -> EVs for other teams; an empty team takes the set's format. The message says when a set was converted.

@@ -468,7 +468,8 @@ import { GAMES, meta } from '../lib/data';
         const k = +n.dataset.k!; m.ivs[k] = Math.max(0, Math.min(31, Math.round(+n.value || 0))); n.value = String(m.ivs[k]); reStats();
       }));
     };
-    const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); };
+    // remembers the open team and Pokémon so a reload or coming back later reopens them
+    const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); try { localStorage.setItem('ardex-cur', String(cur)); localStorage.setItem('ardex-sel', String(sel)); } catch {} };
 
     // ---------- controls ----------
     const blank = (): Team => ({ id: Math.random().toString(36).slice(2, 9), name: 'Untitled team', fmt: 'all', mons: [] });
@@ -482,7 +483,7 @@ import { GAMES, meta } from '../lib/data';
       const to = +b.dataset.k!, mons = team().mons; const cur2 = mons[sel];
       const [m] = mons.splice(dragFrom, 1); mons.splice(to, 0, m); sel = mons.indexOf(cur2); dragFrom = -1; save(); drawStrip(); drawEd();
     });
-    $('strip').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.slotb'); if (b) { sel = +b.dataset.k!; drawStrip(); drawEd(); } });
+    $('strip').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.slotb'); if (b) { sel = +b.dataset.k!; try { localStorage.setItem('ardex-sel', String(sel)); } catch {} drawStrip(); drawEd(); } });
     ($('teams') as HTMLSelectElement).addEventListener('change', (e) => { cur = +(e.target as HTMLSelectElement).value; sel = 0; try { localStorage.setItem('ardex-cur', String(cur)); } catch {} drawAll(); });
     ($('tname') as HTMLInputElement).addEventListener('input', (e) => { team().name = (e.target as HTMLInputElement).value; save(); drawTeams(); });
     $('new').addEventListener('click', () => { teams.push(blank()); cur = teams.length - 1; sel = 0; drawAll(); ($('tname') as HTMLInputElement).select(); });
@@ -536,6 +537,8 @@ import { GAMES, meta } from '../lib/data';
     Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json())]).then(([a, b]) => {
       idx = a; tb = b; idx.species.forEach((s, i) => spIndex.set(s[0], i));
       teams = (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } return m; }) }));
+      { const lc = +(localStorage.getItem('ardex-cur') ?? 0), ls = +(localStorage.getItem('ardex-sel') ?? 0);
+        if (teams[lc]) { cur = lc; sel = teams[lc].mons[ls] ? ls : 0; } }
       const p = new URLSearchParams(location.search);
       const shared = p.get('team');
       if (shared) {
@@ -614,7 +617,7 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.shinytag) { position: absolute; top: 0; right: 1rem; color: #e0a800; font-size: 1.3rem; }
   .ed :global(.shinybox) { display: flex; align-items: center; gap: .4rem; height: 2.6rem; font-size: .95rem; color: var(--ink); font-weight: 600; }
   .ed :global(.shinybox input) { width: 1.15rem; height: 1.15rem; accent-color: #e0a800; }
-  .ed :global(.fl) { display: flex; flex-direction: column; gap: .15rem; font-size: .78rem; font-weight: 700; color: var(--ink-soft); }
+  .ed :global(.fl) { display: flex; flex-direction: column; gap: .15rem; font-size: .84rem; font-weight: 700; color: var(--ink-soft); }
   .ed :global(.fl .field) { width: 100%; color: var(--ink); }
   .ed :global(.slot) { position: relative; }
   .ed :global(.pair) { display: grid; grid-template-columns: 1fr 1.4fr; gap: .5rem; }
@@ -647,7 +650,10 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mr .tchip) { text-align: center; }
   .ed :global(.mr .r), .ed :global(.mhead .r) { text-align: right; font-variant-numeric: tabular-nums; }
   .ed :global(.mr .r) { font-weight: 700; }
-  .ed :global(.mr .d) { font-size: .8rem; color: var(--ink-soft); line-height: 1.3; }
+  .ed :global(.mr .d) { font-size: .84rem; color: color-mix(in srgb, var(--ink) 80%, transparent); line-height: 1.35; }
+  /* easier to scan: faint zebra rows in the pick list */
+  .ed :global(.mlist .mr:nth-child(even):not(.cur):not(:hover):not(.on)) { background: rgb(0 0 0 / .025); }
+  :global(html[data-theme='dark']) .ed :global(.mlist .mr:nth-child(even):not(.cur):not(:hover):not(.on)) { background: rgb(255 255 255 / .035); }
   @media (max-width: 700px) {
     .ed :global(.mlist[data-kind='mv'] .mhead), .ed :global(.mlist[data-kind='mv'] .mr) { grid-template-columns: 1fr 4.4rem 2.2rem 2.6rem; }
     .ed :global(.mlist[data-kind='mv'] .mhead > :nth-child(n+5)), .ed :global(.mlist[data-kind='mv'] .mr > :nth-child(n+5)) { display: none; }

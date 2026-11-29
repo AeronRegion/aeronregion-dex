@@ -4,7 +4,8 @@ const TC: Record<string, string> = { Normal: '#999870', Fire: '#e0701f', Water: 
 const LIGHT = new Set(['Normal', 'Electric', 'Grass', 'Ice', 'Ground', 'Flying', 'Bug', 'Rock', 'Steel', 'Fairy']);
 // same category icons as the rest of the site (components/Cat.astro)
 export const CAT_SVG: Record<string, string> = {
-  Physical: '<path d="M15.13,0.60L15.85,3.80L18.98,2.82L17.48,5.73L20.50,7.00L17.48,8.27L18.98,11.18L15.85,10.20L15.13,13.40L13.36,10.64L10.75,12.63L11.17,9.38L7.89,9.22L10.30,7.00L7.89,4.78L11.17,4.62L10.75,1.37L13.36,3.36Z" fill="#fff" stroke="#e2492a" stroke-width="1.15" stroke-linejoin="round"/>',
+  // PokemonDB's own physical icon (60x40 PNG, dark red outline, see-through middle so it works in dark mode). Don't redraw it as an SVG.
+  Physical: '<image href="/icons/move-physical.png" x="3.5" y="0" width="21" height="14"/>',
   Special: '<g transform="rotate(-14 14 7)" fill="none" stroke="#3f6fd6" stroke-width="1.2"><ellipse cx="14" cy="7" rx="8.2" ry="4.6"/><ellipse cx="14" cy="7" rx="5.4" ry="2.9"/><ellipse cx="14" cy="7" rx="2.5" ry="1.3" fill="#3f6fd6"/></g>',
   Status: '<g transform="rotate(-28 14 7)"><ellipse cx="14" cy="7" rx="7.4" ry="4.4" fill="#4d4d4d"/><ellipse cx="15.9" cy="7" rx="5.1" ry="3.6" fill="#ececec"/><ellipse cx="14" cy="7" rx="7.4" ry="4.4" fill="none" stroke="#4d4d4d" stroke-width=".9"/></g>',
 };

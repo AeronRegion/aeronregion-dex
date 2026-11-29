@@ -571,3 +571,8 @@ html[data-theme='dark'] .mx td.dc.im { background: #3a3f46 !important; color: #f
 html body .ac-ts { display: inline-flex; gap: 4px; width: 80px; justify-content: center; vertical-align: middle; }
 /* the icon is 200x40 with the symbol at x 17-42: at 18px tall it sits 7.7-18.9px in, so shift it left 4.3px to center it in an 18px circle */
 html body .ac-t.sym[data-type]:not(.x0):not(.x1):not(.x2):not(.x3) { width: 18px !important; height: 18px !important; border-radius: 50% !important; background-size: auto 18px !important; background-position: -4.3px center !important; }
+/* dark mode hover rows/cards: a faint lift instead of the light-mode pink, so text stays readable */
+html[data-theme='dark'] .data tbody tr:hover td { background: rgb(255 255 255 / .06); }
+html[data-theme='dark'] .card:hover { background: rgb(255 255 255 / .06); color: inherit; }
+/* PokemonDB's physical icon is dark red with a see-through middle; a faint light edge keeps it visible on dark backgrounds */
+html[data-theme='dark'] svg image[href$='move-physical.png'] { filter: drop-shadow(0 0 .5px rgb(255 255 255 / .55)); }
