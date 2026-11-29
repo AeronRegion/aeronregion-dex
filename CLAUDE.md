@@ -8,6 +8,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Repo: AeronRegion/aeronregion-dex, Astro site, Cloudflare Workers Builds (auto-deploy on push to main; the commit's check run shows when it's live)
 - Data: @pkmn/dex, processed by scripts/prepare.mjs into JSON (`npm run data`)
 - Default movepool: Cobbleverse. Spawns, drops and movepools come from the Cobbleverse pack files (scripts/cobbleverse.mjs); see README
+- Mega abilities/stats/types follow Cobbleverse where they differ from @pkmn (scripts/data/cobbleverse-megas.json, rebuilt with scripts/megas.py from the Cobblemon, mega_showdown and zamega jars; re-run when the pack updates)
 - Build: `npm run build` (astro build)
 
 ## Working rules (READ FIRST)

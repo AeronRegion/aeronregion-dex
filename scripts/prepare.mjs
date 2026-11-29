@@ -223,6 +223,14 @@ const items = Dex.items.all().filter((i) => i.exists && !['CAP', 'Custom', 'LGPE
   };
 }).sort((a, b) => a.name.localeCompare(b.name));
 
+// ── Cobbleverse mega overrides ────────────────────────────────────────────
+// Mega forms whose abilities/stats/types in Cobbleverse differ from @pkmn (e.g. Mega Tatsugiri gets Drizzle).
+// Data: scripts/data/cobbleverse-megas.json, made by scripts/megas.py from the pack's mod jars.
+{
+  const mo = JSON.parse(fs.readFileSync(new URL('./data/cobbleverse-megas.json', import.meta.url), 'utf8')).overrides;
+  for (const s of out) if (mo[s.id]) Object.assign(s, mo[s.id]);
+}
+
 // ── Abilities ────────────────────────────────────────────────────────────
 // Pokémon with an ability; abilities only a folded-away form has (Ogerpon's masks, Terapagos's Tera forms)
 // count for the page that form lives on
