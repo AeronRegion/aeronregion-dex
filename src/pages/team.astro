@@ -309,14 +309,14 @@ import { GAMES, meta } from '../lib/data';
       const movePool = learnOf(i).filter((x) => idx.moves[x]).sort((a, b) => idx.moves[a][0].localeCompare(idx.moves[b][0]));
       const HEAD: Record<Kind, string> = {
         mv: '<button data-s="name">Move</button><button data-s="type">Type</button><button data-s="cat">Cat</button><button class="r" data-s="pow">Pow</button><button class="r" data-s="acc">Acc</button><button class="r" data-s="pp">PP</button><span>Description</span>',
-        sp: '<span class="srt">Sort:</span><span></span><button data-s="name">Name</button><button data-s="type">Types</button><span class="c">Abilities</span>' + ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe', 'BST'].map((x, k) => `<button class="r" data-s="st${k}">${x}</button>`).join(''),
+        sp: '<button data-s="num" class="n2">Number</button><button data-s="name">Name</button><button data-s="type">Types</button><button data-s="ab" class="c">Abilities</button>' + ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe', 'BST'].map((x, k) => `<button class="r" data-s="st${k}">${x}</button>`).join(''),
         ab: '<span>Ability</span><span>Description</span>',
         item: '<span></span><span>Item</span><span>Description</span>',
       };
       // click a column heading to sort by it (again to flip); numbers sort high to low first
       const sortVal = (k: Kind, key: string, by: string): string | number => {
         if (k === 'mv') { const [name, type, cat] = idx.moves[key]; const md = tb.moves[key] ?? [null, null, 0, '']; return by === 'type' ? type : by === 'cat' ? ['Physical', 'Special', 'Status'].indexOf(cat) : by === 'pow' ? md[0] ?? -1 : by === 'acc' ? md[1] ?? 101 : by === 'pp' ? md[2] : name; }
-        const x = idx.species[+key]; if (by === 'type') return x[2].join('/'); if (by === 'name') return x[1];
+        const x = idx.species[+key]; if (by === 'type') return x[2].join('/'); if (by === 'name') return x[1]; if (by === 'num') return -x[4];
         const st = tb.stats[+key]; return by === 'st6' ? st.reduce((a, b) => a + b, 0) : st[+by.slice(2)];
       };
       const sorted = (k: Kind, keys: string[]) => {
@@ -353,7 +353,7 @@ import { GAMES, meta } from '../lib/data';
           // Showdown's teambuilder row: tier | box icon | name | small type labels | abilities (stacked) | hidden ability | stats with tiny labels
           const x = idx.species[+key], st = tb.stats[+key], tier = tb.tiers?.[+key] ?? '';
           const stl = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
-          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? '' : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${esc(x[1])}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
+          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? '' : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
         if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
         const [name, icon, desc] = tb.items[+key];
@@ -365,8 +365,18 @@ import { GAMES, meta } from '../lib/data';
       const TIER_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC', 'Illegal'];
       const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier' };
       const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ta = TIER_ORDER.indexOf(tb.tiers?.[+a] ?? 'Illegal'), tb2 = TIER_ORDER.indexOf(tb.tiers?.[+b] ?? 'Illegal'); return (ta < 0 ? 99 : ta) - (tb2 < 0 ? 99 : tb2) || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
+      // "Hoopa-Unbound": base name normal size, the form part smaller (Showdown does this)
+      const baseByNum = new Map<number, string>(); idx.species.forEach((y) => { if (!baseByNum.has(y[4])) baseByNum.set(y[4], y[1]); });
+      const nameHtml = (y: Sp) => { const b = baseByNum.get(y[4]) ?? ''; return b && y[1] !== b && y[1].startsWith(b + '-') ? `${esc(b)}<small>${esc(y[1].slice(b.length))}</small>` : esc(y[1]); };
+      // Types / Abilities headings: like Showdown, they open a list of every type or ability with a Filter button
+      const browse = (by: string) => {
+        const list2 = by === 'type' ? TYPES : ALL_ABILITIES();
+        return list2.map((n) => `<div class="mr brw"><span>${esc(n)}</span>${by === 'type' ? `<span class="sdty"><span class="sdt" style="background:${COLORS[n] ?? '#888'}">${n === 'Fighting' ? 'FIGHT' : n.toUpperCase()}</span></span>` : '<span></span>'}<button type="button" class="fadd fbtn" data-t="${by === 'type' ? 'type' : 'ability'}" data-v="${esc(n)}" data-l="${esc(n)}">Filter</button></div>`).join('');
+      };
       const fill = (q: string) => {
         const v = q.trim().toLowerCase(), pool = poolOf(kind);
+        const st0 = sortState[kind];
+        if (kind === 'sp' && !v && st0 && (st0.by === 'type' || st0.by === 'ab')) { shown = []; act = -1; drawFilt(); body.innerHTML = browse(st0.by); return; }
         shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => nameOf(kind, x).toLowerCase().startsWith(v)), ...pool.filter((x) => { const n = nameOf(kind, x).toLowerCase(); return !n.startsWith(v) && (n.includes(v) || extraMatch(kind, x, v)); })];
         act = v && shown.length ? 0 : -1;
         drawFilt();
@@ -450,13 +460,14 @@ import { GAMES, meta } from '../lib/data';
       const markSort = () => headEl.querySelectorAll<HTMLElement>('[data-s]').forEach((b) => { const st = sortState[kind]; b.classList.toggle('sorted', st?.by === b.dataset.s); b.dataset.dir = st?.by === b.dataset.s ? String(st!.dir) : ''; });
       headEl.addEventListener('mousedown', (e) => {
         const b = (e.target as HTMLElement).closest<HTMLElement>('[data-s]'); if (!b) return; e.preventDefault();
-        const by = b.dataset.s!, cur2 = sortState[kind]; sortState[kind] = cur2?.by === by ? (cur2.dir === 1 ? { by, dir: -1 } : null) : { by, dir: 1 };
+        const by = b.dataset.s!, cur2 = sortState[kind];
+        sortState[kind] = (by === 'type' || by === 'ab') && kind === 'sp' ? (cur2?.by === by ? null : { by, dir: 1 }) : cur2?.by === by ? (cur2.dir === 1 ? { by, dir: -1 } : null) : { by, dir: 1 };
         markSort(); fill(field?.value && field.value !== field.defaultValue ? field.value : ''); body.scrollTop = 0;
       });
       body.addEventListener('mousedown', (e) => {
         const fa = (e.target as HTMLElement).closest<HTMLElement>('.fadd');
-        if (fa) { e.preventDefault(); filters.push({ t: fa.dataset.t as Filt['t'], v: fa.dataset.v!, label: fa.dataset.l! }); if (field) field.value = ''; fill(''); return; }
-        const r = (e.target as HTMLElement).closest<HTMLElement>('.mr'); if (r) { e.preventDefault(); choose(r.dataset.x!); }
+        if (fa) { e.preventDefault(); filters.push({ t: fa.dataset.t as Filt['t'], v: fa.dataset.v!, label: fa.dataset.l! }); if (fa.classList.contains('fbtn')) { sortState[kind] = null; markSort(); } if (field) field.value = ''; fill(''); body.scrollTop = 0; return; }
+        const r = (e.target as HTMLElement).closest<HTMLElement>('.mr'); if (r && r.dataset.x) { e.preventDefault(); choose(r.dataset.x!); }
       });
       filtEl.addEventListener('mousedown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.fchip'); if (!b) return; e.preventDefault(); filters.splice(+b.dataset.q!, 1); fill(field?.value ?? ''); });
       // the list stays open beside the stat editor (Showdown shows it in the same spot); Escape still closes it
@@ -644,7 +655,19 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mlist[data-kind='sp'] .mbody) { max-height: min(70vh, 760px); }
   .ed :global(.mlist[data-kind='sp'] .mhead) { padding: .3rem .6rem; }
   .ed :global(.mlist[data-kind='sp'] .mhead .c) { grid-column: span 2; text-align: center; }
-  .ed :global(.mlist[data-kind='sp'] .mhead .srt) { font-weight: 700; color: var(--ink); }
+  .ed :global(.mlist[data-kind='sp'] .mhead .n2) { grid-column: span 2; text-align: center; }
+  .ed :global(.mlist[data-kind='sp'] .mhead button) { padding: 2px 4px; border-radius: 3px; }
+  .ed :global(.mlist[data-kind='sp'] .mhead button:hover) { background: rgb(0 0 0 / .06); }
+  .ed :global(.mlist[data-kind='sp'] .mhead button.sorted) { color: var(--ink); font-weight: 800; background: rgb(0 0 0 / .08); }
+  :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button.sorted), :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button:hover) { background: rgb(255 255 255 / .08); }
+  .ed :global(.mlist[data-kind='sp'] .mhead button[data-s='type'].sorted::after), .ed :global(.mlist[data-kind='sp'] .mhead button[data-s='ab'].sorted::after) { content: ''; }
+  .ed :global(.mlist[data-kind='sp'] .mr b small) { font-size: .78em; font-weight: 600; }
+  /* Types / Abilities browse list: name | label | Filter */
+  .ed :global(.mlist[data-kind='sp'] .mr.brw) { grid-template-columns: 12rem 4.5rem auto 1fr; min-height: 30px; cursor: default; }
+  .ed :global(.mlist[data-kind='sp'] .fbtn) { justify-self: start; font: italic .8rem/1.2 inherit; font-family: inherit; color: #2e9b2e; border: 1px solid #2e9b2e; border-radius: 4px; background: transparent; padding: 1px 6px; cursor: pointer; }
+  .ed :global(.mlist[data-kind='sp'] .fbtn:hover) { background: rgb(46 155 46 / .12); }
+  .ed :global(.mlist[data-kind='sp'] .fbtn:active) { box-shadow: inset 0 1px 2px rgb(0 0 0 / .25); }
+  .ed :global(.mlist[data-kind='sp'] .fbtn:focus-visible) { outline: 2px solid #2f8fd8; }
   .ed :global(.mlist[data-kind='sp'] .mr) { min-height: 33px; font-size: .86rem; padding-top: 0; padding-bottom: 0; }
   .ed :global(.mlist[data-kind='sp'] .mr .tier) { font-size: .75rem; color: var(--ink-soft); text-align: right; }
   .ed :global(.mlist[data-kind='sp'] .mr .bx) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; }
@@ -684,7 +707,8 @@ import { GAMES, meta } from '../lib/data';
     .ed :global(.mlist[data-kind='mv'] .mhead), .ed :global(.mlist[data-kind='mv'] .mr) { grid-template-columns: 1fr 4.4rem 2.2rem 2.6rem; }
     .ed :global(.mlist[data-kind='mv'] .mhead > :nth-child(n+5)), .ed :global(.mlist[data-kind='mv'] .mr > :nth-child(n+5)) { display: none; }
     .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 2rem 40px 1fr 74px 2.3rem; }
-    .ed :global(.mlist[data-kind='sp'] .mhead > :nth-child(n+5):not(:last-child)), .ed :global(.mlist[data-kind='sp'] .mr > :nth-child(n+5):not(:last-child)) { display: none; }
+    .ed :global(.mlist[data-kind='sp'] .mhead > :nth-child(n+4):not(:last-child)), .ed :global(.mlist[data-kind='sp'] .mr:not(.brw) > :nth-child(n+5):not(:last-child)) { display: none; }
+    .ed :global(.mlist[data-kind='sp'] .mr.brw) { grid-template-columns: 1fr 4.5rem auto; }
     .ed :global(.mlist[data-kind='ab'] .mhead), .ed :global(.mlist[data-kind='ab'] .mr), .ed :global(.mlist[data-kind='item'] .mr) { grid-template-columns: 30px 1fr; }
     .ed :global(.mlist[data-kind='ab'] .mr) { grid-template-columns: 1fr; } .ed :global(.mlist[data-kind='item'] .mr .d) { grid-column: 2; }
   }
