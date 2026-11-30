@@ -82,3 +82,4 @@
 - 29 NOV 2026: New Stellar type page (/types/stellar/): how the Stellar Tera Type works, Stellar Tera Blast / Tera Starstorm, Terapagos, how to get it in Cobbleverse (Tera Orb + Stellar Tera Shard from Mega Showdown), and top Stellar Tera users in the latest VGC regulation and Smogon OU. Linked from the type chart page; header search finds it.
 - 29 NOV 2026: Header search suggestions are real links: middle-click or Ctrl+click opens one in a new tab.
 - 29 NOV 2026: Teambuilder opens on a Showdown-style team list (format folders, team boxes with icons, Edit/Copy/Delete, search). Format picker grouped like Showdown (S/V Singles, Doubles, National Dex, Champions, Cobbleverse); the chosen format sorts the Pokémon list by its tiers with an Illegal Pokémon group, and searches split into Pokémon / Illegal Pokémon with the match underlined.
+- 29 NOV 2026: Team list sidebar labelled "Formats", with team counts per format ("All teams" instead of "(all)").

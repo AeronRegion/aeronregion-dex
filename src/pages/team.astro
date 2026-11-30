@@ -535,7 +535,7 @@ import { GAMES, meta } from '../lib/data';
     const drawList = () => {
       const fmts = [...new Set(teams.map((t) => t.fmt))];
       const list2 = teams.map((t, k) => ({ t, k })).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
-      $('tlist').innerHTML = `<nav class="tfold"><button type="button" class="tf${folder ? '' : ' on'}" data-f="">(all)</button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">▸ ${esc(fmtLabel(f))}</button>`).join('')}</nav>
+      $('tlist').innerHTML = `<nav class="tfold" aria-label="Filter teams by format"><span class="tfh">Formats</span><button type="button" class="tf${folder ? '' : ' on'}" data-f="">All teams <span class="soft">${teams.length}</span></button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">${esc(fmtLabel(f))} <span class="soft">${teams.filter((t) => t.fmt === f).length}</span></button>`).join('')}</nav>
         <section class="tmain"><h2>${folder ? esc(fmtLabel(folder)) + ' teams' : 'All teams'} <span class="soft">(${list2.length})</span></h2>
         <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
         <div class="tboxes">${list2.map(({ t, k }) => `<div class="trow"><button type="button" class="tbox" data-k="${k}"><span class="tt"><span class="soft">[${esc(fmtLabel(t.fmt))}]</span> <b>${esc(t.name || 'Untitled team')}</b></span><span class="ti">${t.mons.map(boxIcon).join('')}</span></button>
@@ -677,6 +677,8 @@ import { GAMES, meta } from '../lib/data';
   .tlist :global(.tfold) { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: .6rem; }
   .tlist :global(.tf) { all: unset; cursor: pointer; padding: .3rem .5rem; border-radius: 3px; font-size: .9rem; color: var(--ink); }
   .tlist :global(.tf:hover) { background: var(--petal-deep); }
+  .tlist :global(.tfh) { font-size: .75rem; font-weight: 700; color: var(--ink-soft); text-transform: uppercase; letter-spacing: .04em; padding: 0 .5rem .2rem; }
+  .tlist :global(.tf) { display: flex; justify-content: space-between; gap: .5rem; }
   .tlist :global(.tf.on) { background: var(--petal-deep); font-weight: 700; }
   .tlist :global(.tf:focus-visible), .tlist :global(.tbox:focus-visible), .tlist :global(.ta:focus-visible) { outline: 2px solid #2f8fd8; }
   .tlist :global(h2) { margin: 0 0 .5rem; font-size: 1.3rem; }
