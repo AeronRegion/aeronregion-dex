@@ -361,6 +361,8 @@ import { GAMES, meta } from '../lib/data';
           // Showdown's teambuilder row: tier | box icon | name | small type labels | abilities (stacked) | hidden ability | stats with tiny labels
           const x = idx.species[+key], st = tb.stats[+key], tier = tierOf(+key);
           const stl = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+          // not allowed in the team's format: Showdown shows just the name and a red "Illegal" tag
+          if (!legal(+key)) { const t2 = tierOf(+key) === 'Illegal' ? (tb.tiers?.[+key] ?? '') : tierOf(+key); return `<div class="${cls} illrow${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${t2 === 'Illegal' ? '' : esc(t2)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="illeg">Illegal</span></div>`; }
           return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? '' : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
         if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
@@ -756,6 +758,8 @@ import { GAMES, meta } from '../lib/data';
   :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button.sorted), :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button:hover) { background: rgb(255 255 255 / .08); }
   .ed :global(.mlist[data-kind='sp'] .mhead button[data-s='type'].sorted::after), .ed :global(.mlist[data-kind='sp'] .mhead button[data-s='ab'].sorted::after) { content: ''; }
   .ed :global(.mlist[data-kind='sp'] .mr b small) { font-size: .78em; font-weight: 600; }
+  .ed :global(.mlist[data-kind='sp'] .illeg) { grid-column: 4 / span 2; justify-self: start; font-style: italic; font-size: .8rem; color: #c62828; border: 1px solid #c62828; border-radius: 4px; padding: 0 .35rem; line-height: 1.4; }
+  :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .illeg) { color: #ff8a80; border-color: #ff8a80; }
   /* Types / Abilities browse list: name | label | Filter */
   .ed :global(.mlist[data-kind='sp'] .mr.brw) { grid-template-columns: 12rem 4.5rem auto 1fr; min-height: 30px; cursor: default; }
   .ed :global(.mlist[data-kind='sp'] .fbtn) { justify-self: start; font: italic .8rem/1.2 inherit; font-family: inherit; color: #2e9b2e; border: 1px solid #2e9b2e; border-radius: 4px; background: transparent; padding: 1px 6px; cursor: pointer; }
