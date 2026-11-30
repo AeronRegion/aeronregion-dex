@@ -78,3 +78,4 @@
 - 29 NOV 2026: Mega abilities now follow Cobbleverse (Cobblemon 1.8.4 + mega_showdown 1.3.3 + zamega 1.8.2): Mega Tatsugiri (all three) Drizzle, Mega Darkrai Dark Aura, Mega Heatran Filter. Overrides live in scripts/data/cobbleverse-megas.json (scripts/megas.py rebuilds it), applied by prepare.mjs; ability pages updated.
 - 29 NOV 2026: Teambuilder Pokémon list rebuilt like Showdown's: full width and tall, grouped by tier in Showdown's order, box icons, small type labels, stacked abilities + hidden ability column, stats with tiny labels, every Pokémon listed. Search index also got the Cobbleverse mega abilities.
 - 29 NOV 2026: Teambuilder Pokémon list sorts like Showdown: Number / Name / stat headings, Types and Abilities headings open a type/ability list with Filter buttons, form suffixes shown smaller.
+- 29 NOV 2026: Teambuilder list headings line up with their columns (heading row reserves the list's scrollbar gutter; stat headings have no side padding).

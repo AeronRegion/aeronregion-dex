@@ -657,6 +657,10 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mlist[data-kind='sp'] .mhead .c) { grid-column: span 2; text-align: center; }
   .ed :global(.mlist[data-kind='sp'] .mhead .n2) { grid-column: span 2; text-align: center; }
   .ed :global(.mlist[data-kind='sp'] .mhead button) { padding: 2px 4px; border-radius: 3px; }
+  /* stat headings sit exactly over their numbers: no side padding, and the heading row reserves the same scrollbar gutter as the list */
+  .ed :global(.mlist[data-kind='sp'] .mhead button.r) { padding: 2px 0; }
+  .ed :global(.mlist .mhead) { overflow-y: hidden; scrollbar-gutter: stable; }
+  .ed :global(.mlist .mbody) { scrollbar-gutter: stable; }
   .ed :global(.mlist[data-kind='sp'] .mhead button:hover) { background: rgb(0 0 0 / .06); }
   .ed :global(.mlist[data-kind='sp'] .mhead button.sorted) { color: var(--ink); font-weight: 800; background: rgb(0 0 0 / .08); }
   :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button.sorted), :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .mhead button:hover) { background: rgb(255 255 255 / .08); }
