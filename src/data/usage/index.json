@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-11-30",
  "formats": [
   {
    "id": "sm-gen8doublesou_2024-09_1500",
@@ -7223,10 +7223,10 @@
    "def": true,
    "label": "Reg M-C",
    "source": "Limitless tournaments",
-   "period": "2026-11-09 to 2026-11-26",
+   "period": "2026-11-13 to 2026-11-30",
    "tours": 91,
-   "total": 4407,
-   "battles": 10775,
+   "total": 4306,
+   "battles": 10563,
    "events": []
   },
   {
@@ -7247,11 +7247,24 @@
    "def": true,
    "label": "Reg CUSTOM",
    "source": "Limitless tournaments",
-   "period": "2026-11-13 to 2026-11-21",
-   "tours": 3,
-   "total": 87,
-   "battles": 215,
+   "period": "2026-11-14 to 2026-11-21",
+   "tours": 2,
+   "total": 59,
+   "battles": 144,
    "events": []
+  },
+  {
+   "id": "pd-2027_1000090",
+   "base": "pd-2027",
+   "label": "Stuttgart Regional Championships",
+   "source": "Official majors (RK9 team lists via Pokedata)",
+   "period": "2026-11-28",
+   "tours": 1,
+   "total": 982,
+   "players": 982,
+   "battles": 4052,
+   "def": false,
+   "event": true
   },
   {
    "id": "pd-2027_1000088",
@@ -7389,10 +7402,10 @@
    "def": true,
    "label": "2027 season majors",
    "source": "Official majors (RK9 team lists via Pokedata)",
-   "period": "Frankfurt Regional Championships, Baltimore Regional Championships, Louisville Regional Championships, Nice Regional Championships, Gdansk Regional Championships, Latin America International Championships, Puebla Regional Championships, Brisbane Regional Championships, Recife Regional Championships, Fall Pokémon Professor VGC Online Cup",
-   "tours": 10,
-   "total": 6418,
-   "battles": 26073,
+   "period": "Frankfurt Regional Championships, Baltimore Regional Championships, Louisville Regional Championships, Stuttgart Regional Championships, Nice Regional Championships, Gdansk Regional Championships, Latin America International Championships, Puebla Regional Championships, Brisbane Regional Championships, Recife Regional Championships, Fall Pokémon Professor VGC Online Cup",
+   "tours": 11,
+   "total": 7400,
+   "battles": 30125,
    "events": [
     {
      "id": "pd-2027_1000070",
@@ -7417,6 +7430,14 @@
      "players": 1013,
      "teams": 1013,
      "battles": 3978
+    },
+    {
+     "id": "pd-2027_1000090",
+     "name": "Stuttgart Regional Championships",
+     "date": "2026-11-28",
+     "players": 982,
+     "teams": 982,
+     "battles": 4052
     },
     {
      "id": "pd-2027_1000076",
