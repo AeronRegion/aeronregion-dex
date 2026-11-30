@@ -84,3 +84,4 @@
 - 29 NOV 2026: Teambuilder opens on a Showdown-style team list (format folders, team boxes with icons, Edit/Copy/Delete, search). Format picker grouped like Showdown (S/V Singles, Doubles, National Dex, Champions, Cobbleverse); the chosen format sorts the Pokémon list by its tiers with an Illegal Pokémon group, and searches split into Pokémon / Illegal Pokémon with the match underlined.
 - 29 NOV 2026: Team list sidebar labelled "Formats", with team counts per format ("All teams" instead of "(all)").
 - 29 NOV 2026: Teambuilder: Pokémon not allowed in the team's format show like Showdown (tier, icon, name and a red "Illegal" tag; no types, abilities or stats).
+- 2026-11-29: Teambuilder: denser Pokémon list (Showdown row height, drawn at 1x on desktop) and short rectangular team tabs

@@ -190,7 +190,7 @@ import { GAMES, meta } from '../lib/data';
     };
     const drawStrip = () => {
       const t = team();
-      $('strip').innerHTML = t.mons.map((m, k) => { const s = spOf(m); if (isEmpty(m)) return `<button type="button" class="slotb blank${k === sel ? ' on' : ''}" data-k="${k}" title="Empty slot"><span></span></button>`; return `<button type="button" class="slotb${k === sel ? ' on' : ''}" data-k="${k}" draggable="true" title="Drag to reorder"><img src="${s[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s[3] + '.png' : ''}" onerror="this.onerror=null;this.src=this.dataset.fb" data-fb="${s[3] ? SPR + 'pokemon/' + s[3] + '.png' : ''}" alt="" width="56" height="56" />${m.shiny ? '<i class="tabstar" title="Shiny">★</i>' : ''}<span>${esc(s[1])}</span></button>`; }).join('') +
+      $('strip').innerHTML = t.mons.map((m, k) => { const s = spOf(m); if (isEmpty(m)) return `<button type="button" class="slotb blank${k === sel ? ' on' : ''}" data-k="${k}" title="Empty slot"><span></span></button>`; return `<button type="button" class="slotb${k === sel ? ' on' : ''}" data-k="${k}" draggable="true" title="Drag to reorder"><img src="${s[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s[3] + '.png' : ''}" onerror="this.onerror=null;this.src=this.dataset.fb" data-fb="${s[3] ? SPR + 'pokemon/' + s[3] + '.png' : ''}" alt="" width="40" height="30" />${m.shiny ? '<i class="tabstar" title="Shiny">★</i>' : ''}<span>${esc(s[1])}</span></button>`; }).join('') +
         (t.mons.length < 14 ? `<button type="button" class="slotplus" id="plus" title="Add a Pokémon" aria-label="Add a Pokémon">+</button>` : '');
       document.getElementById('plus')?.addEventListener('click', () => { const m = newMon(0); m.sp = ''; m.ab = ''; t.mons.push(m); sel = t.mons.length - 1; drawTeams(); drawStrip(); drawEd(); setTimeout(() => { const f = $('f-sp') as HTMLInputElement | null; f?.focus(); f?.dispatchEvent(new Event('focus')); }, 0); });
     };
@@ -699,14 +699,15 @@ import { GAMES, meta } from '../lib/data';
   .tlist :global(.ta.del:hover) { color: #b3261e; }
   @media (max-width: 640px) { .tlist { grid-template-columns: 1fr; } .tlist :global(.tfold) { flex-direction: row; flex-wrap: wrap; border-right: 0; } .tlist :global(.tbox) { width: auto; flex: 1; } .tlist :global(.trow) { flex-wrap: wrap; } }
   .strip { display: flex; flex-wrap: wrap; gap: 2px; margin: 1rem 0 0; align-items: flex-end; }
-  .strip :global(.slotb) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 72px; height: 62px; padding: 2px 3px 3px; font: inherit; font-size: 11px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--petal-deep); color: var(--ink); cursor: grab; }
-  .strip :global(.slotb img) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; margin-bottom: 4px; }
-  .strip :global(.slotb img[src*='/pokemon/'][src$='.png']:not([src*='icons'])) { width: 44px; height: 44px; margin: -8px 0 -2px; image-rendering: auto; }
-  .strip :global(.slotb span) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
-  .strip :global(.slotb.on) { background: var(--card); height: 66px; }
+  /* Showdown's team tabs: wide flat rectangles, box icon over the name */
+  .strip :global(.slotb) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 92px; height: 48px; padding: 1px 3px 3px; font: inherit; font-size: 11px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--petal-deep); color: var(--ink); cursor: grab; }
+  .strip :global(.slotb img) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; margin-bottom: 0; }
+  .strip :global(.slotb img[src*='/pokemon/'][src$='.png']:not([src*='icons'])) { width: 40px; height: 30px; object-fit: cover; object-position: center 35%; margin: 0; image-rendering: auto; }
+  .strip :global(.slotb span) { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.4; }
+  .strip :global(.slotb.on) { background: var(--card); height: 52px; }
   .strip :global(.slotb.blank) { background: var(--card); }
   .ed.empty > :global(.col.b), .ed.empty > :global(.col.c) { display: none; } .ed.empty :global(.who), .ed.empty :global(.types), .ed.empty :global(.col.a > :not(:has(#f-sp))) { display: none; } .ed.empty { grid-template-columns: 1fr !important; } .ed.empty :global(.col.a) { max-width: 340px; }
-  .strip :global(.slotplus) { width: 54px; height: 62px; font: inherit; font-size: 1.6rem; line-height: 1; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--petal-deep); color: var(--ink-soft); cursor: pointer; }
+  .strip :global(.slotplus) { width: 54px; height: 48px; font: inherit; font-size: 1.6rem; line-height: 1; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--petal-deep); color: var(--ink-soft); cursor: pointer; }
   .strip :global(.slotplus:hover) { color: var(--ink); background: var(--card); }
   .strip :global(.slotadd) { position: relative; display: flex; align-items: center; width: 220px; height: 54px; }
   .strip :global(.slotadd .field) { width: 100%; }
@@ -743,9 +744,9 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mlist) { grid-column: 1 / -1; border: 2px solid var(--ink); background: var(--card); }
   .ed :global(.mhead), .ed :global(.mr) { display: grid; grid-template-columns: 11rem 4.6rem 2.4rem 2.8rem 2.8rem 2.4rem 1fr; gap: .6rem; align-items: center; padding: .3rem .7rem; }
   /* Pokémon list: Showdown's condensed teambuilder layout (tall list, tier groups, 40x30 box icons, 32x14 type labels, stacked abilities, stats with tiny labels) */
-  .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 2.4rem 40px 10.5rem 74px minmax(8.5rem, 1fr) minmax(7.5rem, .8fr) repeat(6, 1.9rem) 2.3rem; gap: .35rem; padding: 1px .6rem; }
+  .ed :global(.mlist[data-kind='sp'] .mhead), .ed :global(.mlist[data-kind='sp'] .mr) { grid-template-columns: 2rem 40px 9.5rem 74px 7.6rem 6.8rem repeat(6, 1.45rem) 1.75rem; gap: 0 .3rem; padding: 0 .45rem; }
   .ed :global(.mlist[data-kind='sp'] .mbody) { max-height: min(70vh, 760px); }
-  .ed :global(.mlist[data-kind='sp'] .mhead) { padding: .3rem .6rem; }
+  .ed :global(.mlist[data-kind='sp'] .mhead) { padding: .2rem .45rem; font-size: .8rem; }
   .ed :global(.mlist[data-kind='sp'] .mhead .c) { grid-column: span 2; text-align: center; }
   .ed :global(.mlist[data-kind='sp'] .mhead .n2) { grid-column: span 2; text-align: center; }
   .ed :global(.mlist[data-kind='sp'] .mhead button) { padding: 2px 4px; border-radius: 3px; }
@@ -766,17 +767,23 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.mlist[data-kind='sp'] .fbtn:hover) { background: rgb(46 155 46 / .12); }
   .ed :global(.mlist[data-kind='sp'] .fbtn:active) { box-shadow: inset 0 1px 2px rgb(0 0 0 / .25); }
   .ed :global(.mlist[data-kind='sp'] .fbtn:focus-visible) { outline: 2px solid #2f8fd8; }
-  .ed :global(.mlist[data-kind='sp'] .mr) { min-height: 33px; font-size: .86rem; padding-top: 0; padding-bottom: 0; }
-  .ed :global(.mlist[data-kind='sp'] .mr .tier) { font-size: .75rem; color: var(--ink-soft); text-align: right; }
+  /* dense like Showdown: ~28px rows, tight columns, stats packed together */
+  .ed :global(.mlist[data-kind='sp'] .mr) { min-height: 28px; font-size: .84rem; padding-top: 0; padding-bottom: 0; }
+  .ed :global(.mlist[data-kind='sp'] .mr:not(.brw)) { justify-content: start; padding-top: 1px !important; padding-bottom: 1px !important; }
+  .ed :global(.mlist[data-kind='sp'] .mr .bx) { margin: -2px 0; }
+  /* the page is drawn 1.3x on desktop; the Pokémon list is drawn at 1x so it is as dense as Showdown's at the same browser zoom */
+  @media (min-width: 1100px) { .ed :global(.mlist[data-kind='sp']) { zoom: .7692; } .ed :global(.mlist[data-kind='sp'] .mr) { font-size: .95rem; } .ed :global(.mlist[data-kind='sp'] .sv) { font-size: .8rem; } .ed :global(.mlist[data-kind='sp'] .sv em) { font-size: .58rem; } .ed :global(.mlist[data-kind='sp'] .abs) { font-size: .8rem; } }
+  .ed :global(.mlist[data-kind='sp'] .mr .tier) { font-size: .7rem; color: var(--ink-soft); text-align: right; }
   .ed :global(.mlist[data-kind='sp'] .mr .bx) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; }
   .ed :global(.mlist[data-kind='sp'] .mr b) { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ed :global(.mlist[data-kind='sp'] .sdty) { display: flex; gap: 2px; }
   /* Showdown's small rectangular type labels (32x14): flat colour, thin dark edge, tiny white caps */
   .ed :global(.mlist[data-kind='sp'] .sdt) { display: block; width: 35px; height: 14px; box-sizing: border-box; border: 1px solid rgb(0 0 0 / .35); border-radius: 2px; color: #fff; font: 700 6.5px/12px Verdana, Tahoma, sans-serif; letter-spacing: -.35px; text-align: center; text-shadow: 0 0 1px rgb(0 0 0 / .6); overflow: hidden; white-space: nowrap; }
-  .ed :global(.mlist[data-kind='sp'] .abs) { font-size: .74rem; line-height: 1.1; text-align: center; }
-  .ed :global(.mlist[data-kind='sp'] .sv) { display: flex; flex-direction: column; align-items: flex-end; font-size: .74rem; line-height: 1; font-variant-numeric: tabular-nums; }
-  .ed :global(.mlist[data-kind='sp'] .sv em) { font-style: normal; font-size: .55rem; color: var(--ink-soft); }
-  .ed :global(.mlist[data-kind='sp'] .grp) { padding: .35rem .6rem .25rem; font-weight: 700; font-size: .95rem; background: var(--petal-deep); border-bottom: 1px solid var(--line-2); border-top: 1px solid var(--line-2); position: sticky; top: 0; z-index: 1; }
+  .ed :global(.mlist[data-kind='sp'] .abs) { font-size: .72rem; line-height: 1.05; text-align: center; }
+  .ed :global(.mlist[data-kind='sp'] .sv) { display: flex; flex-direction: column; align-items: flex-end; font-size: .72rem; line-height: .95; font-variant-numeric: tabular-nums; }
+  .ed :global(.mlist[data-kind='sp'] .sv em) { font-style: normal; font-size: .5rem; color: var(--ink-soft); }
+  .ed :global(.mlist[data-kind='sp'] .sv:last-child) { color: var(--ink-soft); }
+  .ed :global(.mlist[data-kind='sp'] .grp) { padding: .2rem .45rem .15rem; font-weight: 700; font-size: .88rem; background: var(--petal-deep); border-bottom: 1px solid var(--line-2); border-top: 1px solid var(--line-2); position: sticky; top: 0; z-index: 1; }
   .ed :global(.mlist[data-kind='ab'] .mhead), .ed :global(.mlist[data-kind='ab'] .mr) { grid-template-columns: 13rem 1fr; }
   .ed :global(.mlist[data-kind='item'] .mhead), .ed :global(.mlist[data-kind='item'] .mr) { grid-template-columns: 30px 12rem 1fr; }
   .ed :global(.mr img) { width: 32px; height: 32px; object-fit: contain; image-rendering: pixelated; }
