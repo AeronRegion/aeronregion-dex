@@ -86,3 +86,4 @@
 - 29 NOV 2026: Teambuilder: Pokémon not allowed in the team's format show like Showdown (tier, icon, name and a red "Illegal" tag; no types, abilities or stats).
 - 2026-11-29: Teambuilder: denser Pokémon list (Showdown row height, drawn at 1x on desktop) and short rectangular team tabs
 - 2026-11-29: Teambuilder: Pokémon list back to page scale (1x was too small at 75% browser zoom); tab names no longer clipped
+- 2026-11-29: New Mega Evolutions page (/megas/): all 97 Megas with stone, type, ability, stats and a game filter

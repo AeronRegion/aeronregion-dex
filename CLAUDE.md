@@ -55,6 +55,9 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Page filters (search boxes on list pages) are compact (17rem) and centered with their dropdowns, PokemonDB style.
 - "Show forms" is unchecked by default (one row per species).
 
+### Mega Evolutions page
+- /megas/ (Pokémon menu): every Mega from species.json (forme contains Mega), Cobbleverse overrides applied. Columns: # | icon | Name | Type | Ability | Mega Stone (item icon + link; Rayquaza shows Dragon Ascent) | stats | Total. Game filter: X & Y, ORAS, Legends: Z-A, Mega Dimension (lists in megas.astro; update when new Megas arrive). Phones hide #, Mega Stone and the six stats (Total stays).
+
 ### Pokémon pages
 - Type effectiveness: small fixed squares (32px), 2 rows of 9 (PokemonDB style).
 - Base stats: PokemonDB-style table (min/max columns) with Showdown's flat bars and bar colors.

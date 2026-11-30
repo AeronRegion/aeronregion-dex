@@ -1,0 +1,79 @@
+---
+// Every Mega Evolution: stone, type, ability, stats (Cobbleverse data where it differs), and the game that added it.
+import Base from '../layouts/Base.astro';
+import Type from '../components/Type.astro';
+import { species, items, pokeUrl, iconUrl, boxIconUrl, abilityUrl, itemUrl, itemIconUrl, speciesById } from '../lib/data';
+
+const megas = species.filter((s) => s.forme && /Mega/.test(s.forme));
+// Which game added each Mega (base species id). X/Y and Omega Ruby/Alpha Sapphire are both gen 6 in the data.
+const ORAS = ['beedrill', 'pidgeot', 'slowbro', 'steelix', 'sceptile', 'swampert', 'sableye', 'sharpedo', 'camerupt', 'altaria', 'glalie', 'salamence', 'metagross', 'latias', 'latios', 'rayquaza', 'lopunny', 'gallade', 'audino', 'diancie'];
+const DLC = ['raichu', 'chimecho', 'staraptor', 'heatran', 'darkrai', 'golurk', 'meowstic', 'crabominable', 'golisopod', 'magearna', 'zeraora', 'scovillain', 'glimmora', 'tatsugiri', 'baxcalibur'];
+const DLC_FORMS = ['Mega-Z']; // Absol, Garchomp and Lucario's second Megas came with the DLC
+const baseId = (s: any) => s.baseSpecies.toLowerCase().replace(/[^a-z0-9]/g, '');
+const game = (s: any) => s.gen === 6 ? (ORAS.includes(baseId(s)) ? 'Omega Ruby & Alpha Sapphire' : 'X & Y')
+  : (DLC.includes(baseId(s)) || DLC_FORMS.includes(s.forme) ? 'Mega Dimension' : 'Legends: Z-A');
+const GAMES = ['X & Y', 'Omega Ruby & Alpha Sapphire', 'Legends: Z-A', 'Mega Dimension'];
+
+// Mega Stone: the item that names this form, else the one for the same species (Meowstic-F, Magearna-Original, Tatsugiri forms)
+const stoneOf = (s: any) => {
+  const own = items.find((i) => i.megaStone === s.name || (Array.isArray(i.megaStone) && i.megaStone.includes(s.name)));
+  if (own) return own;
+  return items.find((i) => typeof i.megaStone === 'string' && i.megaStone.split('-')[0] === s.baseSpecies.split('-')[0]) ?? null;
+};
+const baseOf = (s: any) => speciesById.get(baseId(s)) ?? species.find((x) => x.name === s.baseSpecies);
+const rows = megas.map((s) => ({ s, stone: stoneOf(s), game: game(s), gain: s.bst - (baseOf(s)?.bst ?? s.bst) }));
+const counts = Object.fromEntries(GAMES.map((g) => [g, rows.filter((r) => r.game === g).length]));
+---
+<Base title="Mega Evolutions: every Mega, its stone and stats" description="Every Mega Evolution with its Mega Stone, type, ability and base stats, including the Legends: Z-A and Mega Dimension Megas.">
+  <h1>Mega Evolutions</h1>
+  <p class="note">All {rows.length} Mega Evolutions. Abilities, types and stats follow Cobbleverse where it differs. A Pokémon Mega Evolves in battle while holding its Mega Stone (Rayquaza needs Dragon Ascent instead); one Mega per team per battle.</p>
+  <div class="controls">
+    <input class="field" id="q" type="search" placeholder="Search Megas…" aria-label="Search Megas" />
+    <select class="field" id="g"><option value="">All games</option>{GAMES.map((g) => <option value={g}>{g} ({counts[g]})</option>)}</select>
+  </div>
+  <p class="note" id="count"></p>
+  <p class="note phone">On phones only the stat total is shown; tap a Mega for its full stats.</p>
+  <table class="data sortable dextable" id="megas">
+    <thead><tr><th data-sort="num">#</th><th></th><th data-sort="text">Name</th><th>Type</th><th data-sort="text">Ability</th><th data-sort="text">Mega Stone</th>
+      <th data-sort="num">HP</th><th data-sort="num">Atk</th><th data-sort="num">Def</th><th data-sort="num">SpA</th><th data-sort="num">SpD</th><th data-sort="num">Spe</th><th data-sort="num">Total</th></tr></thead>
+    <tbody>
+      {rows.map(({ s, stone, game, gain }) => (
+        <tr data-q={`${s.name} ${s.baseSpecies} ${Object.values(s.abilities).join(' ')} ${stone?.name ?? ''} ${s.types.join(' ')}`.toLowerCase()} data-g={game}>
+          <td class="n soft" data-v={s.num}>{String(s.num).padStart(4, '0')}</td>
+          <td><img class="sprite" src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /></td>
+          <td class="nm"><a href={pokeUrl(s)} title={`Added in ${game}`}>{s.name}</a></td>
+          <td><div class="chips">{s.types.map((t: string) => <Type type={t} small />)}</div></td>
+          <td>{Object.values(s.abilities).map((a: any) => <a href={abilityUrl(a)}>{a}</a>)}</td>
+          <td class="stone" data-v={stone?.name ?? ''}>{stone ? <a href={itemUrl(stone)}>{stone.icon && <img src={itemIconUrl(stone.icon)} alt="" width="24" height="24" loading="lazy" onerror="this.remove()" />}<span>{stone.name}</span></a> : <span class="soft">Dragon Ascent</span>}</td>
+          {['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map((k) => <td class="n">{s.stats[k]}</td>)}
+          <td class="n" data-v={s.bst} title={gain ? `+${gain} over ${s.baseSpecies}` : ''}><b>{s.bst}</b></td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <script>
+    const q = document.getElementById('q') as HTMLInputElement, g = document.getElementById('g') as HTMLSelectElement;
+    const rows = [...(document.getElementById('megas') as HTMLTableElement).tBodies[0].rows];
+    const run = () => {
+      const s = q.value.trim().toLowerCase(); let n = 0;
+      for (const r of rows) { const ok = (!s || r.dataset.q!.includes(s)) && (!g.value || r.dataset.g === g.value); r.hidden = !ok; if (ok) n++; }
+      document.getElementById('count')!.textContent = `${n} Mega${n === 1 ? '' : 's'}`;
+      const p = new URLSearchParams(); if (s) p.set('q', s); if (g.value) p.set('game', g.value);
+      history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname);
+    };
+    const p = new URLSearchParams(location.search); if (p.get('q')) q.value = p.get('q')!; if (p.get('game')) g.value = p.get('game')!;
+    q.addEventListener('input', run); g.addEventListener('change', run); run();
+  </script>
+</Base>
+<style>
+  #megas td, #megas th { padding-top: .2rem; padding-bottom: .2rem; }
+  #megas tbody tr:nth-child(even) { background: var(--zebra); }
+  #megas td { vertical-align: middle; }
+  .phone { display: none; } @media (max-width: 640px) { .phone { display: block; } }
+  #megas .stone a { display: inline-flex; align-items: center; gap: .2rem; white-space: nowrap; vertical-align: middle; }
+  #megas .stone img { width: 24px; height: 24px; image-rendering: pixelated; margin: -4px 0; }
+  #megas td a + a::before { content: ' / '; color: var(--ink-soft); }
+  #megas .nm a, #megas td:nth-child(5) { white-space: nowrap; }
+  #megas td:nth-child(5) { font-size: .9rem; }
+  @media (max-width: 640px) { #megas .col-mega-stone, #megas .col-num, #megas .col-hp, #megas .col-atk, #megas .col-def, #megas .col-spa, #megas .col-spd, #megas .col-spe { display: none !important; } #megas .nm a, #megas td:nth-child(5) { white-space: normal !important; } #megas td:nth-child(5) { font-size: .68rem !important; } #megas .nm { font-size: .72rem; } }
+</style>
