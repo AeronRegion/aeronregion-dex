@@ -5,7 +5,10 @@ import { GAMES, meta } from '../lib/data';
 ---
 <Base title="Teambuilder" description="Build Pokémon teams with full Showdown sets: abilities, items, moves, natures, EVs, IVs and Tera types, with calculated stats.">
   <h1>Teambuilder</h1>
+  <div id="tlist" class="tlist" hidden></div>
+  <div id="editor">
   <div class="bar">
+    <button class="sm" id="back" type="button">◂ Teams</button>
     <label class="lab2">Team
       <select class="field" id="teams" aria-label="Saved teams"></select>
     </label>
@@ -15,9 +18,12 @@ import { GAMES, meta } from '../lib/data';
     <label class="lab2">Format
       <select class="field" id="fmt">
         <option value="all" selected>All games</option>
-        <option value="champ">Pokémon Champions (Stat Points)</option>
         {meta.cobbleverse && <option value="0">Cobbleverse {meta.cobbleverse}</option>}
-        {[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}
+        <option value="champ">Pokémon Champions (Stat Points)</option>
+        <optgroup label="S/V Singles">{['ou:OU', 'ubers:Ubers', 'uu:UU', 'ru:RU', 'nu:NU', 'pu:PU', 'zu:ZU', 'lc:LC', 'mono:Monotype', 'ag:Anything Goes'].map((x) => <option value={'sv-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
+        <optgroup label="S/V Doubles">{['ou:Doubles OU', 'ubers:Doubles Ubers', 'uu:Doubles UU', 'lc:Doubles LC'].map((x) => <option value={'dbl-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
+        <optgroup label="National Dex">{['ou:National Dex', 'ubers:National Dex Ubers', 'uu:National Dex UU', 'mono:National Dex Monotype', 'ag:National Dex AG'].map((x) => <option value={'nd-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
+        <optgroup label="Movepools by game">{[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}</optgroup>
       </select>
     </label>
   </div>
@@ -36,6 +42,7 @@ import { GAMES, meta } from '../lib/data';
 
   <div class="strip" id="strip"></div>
   <div id="ed" class="ed" hidden></div>
+  </div>
 
   <script define:vars={{ TYPES, COLORS: dbTypeColors }}>
     window.__TB = { TYPES, COLORS };
@@ -46,7 +53,7 @@ import { GAMES, meta } from '../lib/data';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
-    type Tb = { stats: number[][]; tiers: string[]; items: [string, string, string][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
+    type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
     type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string };
     type Team = { id: string; name: string; fmt: string; mons: Mon[] };
@@ -70,7 +77,8 @@ import { GAMES, meta } from '../lib/data';
     const fmtSel = $('fmt') as HTMLSelectElement;
     const learnOf = (i: number) => {
       if (!learnable) { learnable = new Map(); for (const [m, arr] of Object.entries(idx.learn)) for (let k = 0; k < arr.length; k += 2) { const e: [string, number] = [m, arr[k + 1]]; const l = learnable.get(arr[k]); l ? l.push(e) : learnable.set(arr[k], [e]); } }
-      const w = fmtSel.value === 'all' || fmtSel.value === 'champ' ? -1 : 1 << +fmtSel.value;
+      const fv = fmtSel.value;
+      const w = fv === 'all' || fv === 'champ' || fv.startsWith('nd-') ? -1 : fv.startsWith('sv-') || fv.startsWith('dbl-') ? 1 << 9 : 1 << +fv;
       return (learnable.get(i) ?? []).filter(([, mask]) => mask & w).map(([m]) => m);
     };
     const spOf = (m: Mon) => idx.species[spIndex.get(m.sp) ?? 0];
@@ -351,7 +359,7 @@ import { GAMES, meta } from '../lib/data';
         }
         if (k === 'sp') {
           // Showdown's teambuilder row: tier | box icon | name | small type labels | abilities (stacked) | hidden ability | stats with tiny labels
-          const x = idx.species[+key], st = tb.stats[+key], tier = tb.tiers?.[+key] ?? '';
+          const x = idx.species[+key], st = tb.stats[+key], tier = tierOf(+key);
           const stl = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
           return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? '' : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
@@ -362,12 +370,31 @@ import { GAMES, meta } from '../lib/data';
       let kind: Kind = 'mv', slot = -1, shown: string[] = [], act = -1, field: HTMLInputElement | null = null;
       const LIMIT = 150;
       // Showdown's order of tiers in the Pokémon list
-      const TIER_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC', 'Illegal'];
-      const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier' };
-      const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ta = TIER_ORDER.indexOf(tb.tiers?.[+a] ?? 'Illegal'), tb2 = TIER_ORDER.indexOf(tb.tiers?.[+b] ?? 'Illegal'); return (ta < 0 ? 99 : ta) - (tb2 < 0 ? 99 : tb2) || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
+      // The team's format decides which tier list sorts the Pokémon, like Showdown: Singles / Doubles / National Dex tiers.
+      // Tiers above the format (e.g. Ubers in OU) and Pokémon not in the format go to an "Illegal Pokémon" group at the bottom.
+      const SV_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'];
+      const D_ORDER = ['DUber', 'DOU', 'DUU', '(DUU)', 'NFE', 'LC'];
+      const ND_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NFE', 'LC'];
+      const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier', DUber: 'Doubles Ubers', DOU: 'Doubles OU', DUU: 'Doubles UU', '(DUU)': 'Doubles UU (unranked)' };
+      const ctx = (() => {
+        const f = team().fmt, [fam, t] = f.split('-');
+        if (fam === 'sv') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', zu: 'ZU', lc: 'LC' }[t] ?? 'AG'; return { field: tb.tSV, order: SV_ORDER, legalFrom: SV_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
+        if (fam === 'dbl') { const from = { ubers: 'DUber', ou: 'DOU', uu: 'DUU', lc: 'LC' }[t] ?? 'DUber'; return { field: tb.tD, order: D_ORDER, legalFrom: D_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
+        if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
+        return { field: tb.tiers, order: [...SV_ORDER, 'Illegal'], legalFrom: 0, lcOnly: false };
+      })();
+      const tierOf = (x: number) => ctx.field?.[x] ?? tb.tiers?.[x] ?? '';
+      const rank = (x: number) => ctx.order.indexOf(tierOf(x));
+      const legal = (x: number) => { const r = rank(x); return r >= 0 && r >= ctx.legalFrom && (!ctx.lcOnly || tierOf(x) === 'LC'); };
+      const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ra = legal(+a) ? rank(+a) : 999, rb = legal(+b) ? rank(+b) : 999; return ra - rb || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
+      let hl = '';
       // "Hoopa-Unbound": base name normal size, the form part smaller (Showdown does this)
       const baseByNum = new Map<number, string>(); idx.species.forEach((y) => { if (!baseByNum.has(y[4])) baseByNum.set(y[4], y[1]); });
-      const nameHtml = (y: Sp) => { const b = baseByNum.get(y[4]) ?? ''; return b && y[1] !== b && y[1].startsWith(b + '-') ? `${esc(b)}<small>${esc(y[1].slice(b.length))}</small>` : esc(y[1]); };
+      const nameHtml = (y: Sp) => {
+        // while searching, the typed part is bold and underlined (Showdown)
+        if (hl) { const i = y[1].toLowerCase().indexOf(hl); if (i >= 0) return `${esc(y[1].slice(0, i))}<u>${esc(y[1].slice(i, i + hl.length))}</u>${esc(y[1].slice(i + hl.length))}`; }
+        const b = baseByNum.get(y[4]) ?? ''; return b && y[1] !== b && y[1].startsWith(b + '-') ? `${esc(b)}<small>${esc(y[1].slice(b.length))}</small>` : esc(y[1]);
+      };
       // Types / Abilities headings: like Showdown, they open a list of every type or ability with a Filter button
       const browse = (by: string) => {
         const list2 = by === 'type' ? TYPES : ALL_ABILITIES();
@@ -377,14 +404,18 @@ import { GAMES, meta } from '../lib/data';
         const v = q.trim().toLowerCase(), pool = poolOf(kind);
         const st0 = sortState[kind];
         if (kind === 'sp' && !v && st0 && (st0.by === 'type' || st0.by === 'ab')) { shown = []; act = -1; drawFilt(); body.innerHTML = browse(st0.by); return; }
+        hl = kind === 'sp' ? v : '';
         shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => nameOf(kind, x).toLowerCase().startsWith(v)), ...pool.filter((x) => { const n = nameOf(kind, x).toLowerCase(); return !n.startsWith(v) && (n.includes(v) || extraMatch(kind, x, v)); })];
         act = v && shown.length ? 0 : -1;
         drawFilt();
         const lim = kind === 'sp' ? 5000 : LIMIT;
         // species, unsorted and unsearched: Showdown's tier groups with a heading row per tier
         const grouped = kind === 'sp' && !v && !sortState.sp;
+        // searching Pokémon: matches in the format first ("Pokémon"), then "Illegal Pokémon", like Showdown
+        if (kind === 'sp' && v) { const ok = shown.filter((x) => legal(+x)), bad = shown.filter((x) => !legal(+x)); shown = [...ok, ...bad]; act = shown.length ? 0 : -1; }
         let lastTier = '';
-        body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; if (grouped) { const tr = tb.tiers?.[+x] ?? ''; if (tr !== lastTier) { lastTier = tr; h = `<div class="grp">${esc(TIER_NAME[tr] ?? tr)}</div>`; } } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
+        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (TIER_NAME[tierOf(+x)] ?? tierOf(+x)) : 'Illegal Pokémon') : '';
+        body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; const hd = head(x); if (hd && hd !== lastTier) { lastTier = hd; h = `<div class="grp">${esc(hd)}</div>`; } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
       };
       const open = (k: Kind, inp: HTMLInputElement, j = -1, quiet = false) => {
         kind = k; slot = j; field = inp; list.dataset.kind = k; headEl.innerHTML = HEAD[k]; markSort(); list.hidden = false; if (!quiet) inp.select(); fill(''); body.scrollTop = 0;
@@ -493,6 +524,40 @@ import { GAMES, meta } from '../lib/data';
     const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); try { localStorage.setItem('ardex-cur', String(cur)); localStorage.setItem('ardex-sel', String(sel)); } catch {} };
 
     // ---------- controls ----------
+    // ---------- team list (Showdown's "All teams" screen) ----------
+    // The page opens on this list; clicking a team (or New Team) opens the builder, "◂ Teams" comes back.
+    let folder = '', tq = '';
+    const fmtLabel = (f: string) => { const o = fmtSel.querySelector<HTMLOptionElement>(`option[value="${f}"]`); if (!o) return f; const g = (o.parentElement as HTMLOptGroupElement)?.label; return g && g.startsWith('S/V') && !/Doubles/.test(o.text) ? 'S/V ' + o.text : o.text; };
+    const boxIcon = (m: Mon) => { const s2 = spOf(m); return isEmpty(m) ? '' : `<img src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="${esc(s2[1])}" title="${esc(s2[1])}" width="40" height="30" loading="lazy" />`; };
+    const showView = (v: 'list' | 'edit') => { $('tlist').hidden = v !== 'list'; $('editor').hidden = v !== 'edit'; if (v === 'list') drawList(); window.scrollTo({ top: 0 }); };
+    const openTeam = (k: number) => { cur = k; sel = 0; drawAll(); showView('edit'); };
+    let delArm = -1, delTime = 0;
+    const drawList = () => {
+      const fmts = [...new Set(teams.map((t) => t.fmt))];
+      const list2 = teams.map((t, k) => ({ t, k })).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
+      $('tlist').innerHTML = `<nav class="tfold"><button type="button" class="tf${folder ? '' : ' on'}" data-f="">(all)</button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">▸ ${esc(fmtLabel(f))}</button>`).join('')}</nav>
+        <section class="tmain"><h2>${folder ? esc(fmtLabel(folder)) + ' teams' : 'All teams'} <span class="soft">(${list2.length})</span></h2>
+        <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
+        <div class="tboxes">${list2.map(({ t, k }) => `<div class="trow"><button type="button" class="tbox" data-k="${k}"><span class="tt"><span class="soft">[${esc(fmtLabel(t.fmt))}]</span> <b>${esc(t.name || 'Untitled team')}</b></span><span class="ti">${t.mons.map(boxIcon).join('')}</span></button>
+          <button type="button" class="ta" data-a="edit" data-k="${k}" title="Edit">✎ Edit</button><button type="button" class="ta" data-a="dup" data-k="${k}" title="Duplicate">⧉ Copy</button><button type="button" class="ta del" data-a="del" data-k="${k}">${delArm === k ? 'Click again' : '🗑 Delete'}</button></div>`).join('') || '<p class="note">No teams here yet.</p>'}</div>
+        <p class="note">Teams are saved in this browser. Clearing your browser data (localStorage) deletes them, so use Copy link or Create PokéPaste to keep a copy.</p></section>`;
+    };
+    $('tlist').addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      const f = el.closest<HTMLElement>('.tf'); if (f) { folder = f.dataset.f!; drawList(); return; }
+      if (el.closest('#tnew')) { const t = blank(); if (folder) t.fmt = folder; teams.push(t); openTeam(teams.length - 1); ($('tname') as HTMLInputElement).select(); return; }
+      const b = el.closest<HTMLElement>('.tbox'); if (b) { openTeam(+b.dataset.k!); return; }
+      const a = el.closest<HTMLElement>('.ta'); if (!a) return; const k = +a.dataset.k!;
+      if (a.dataset.a === 'edit') openTeam(k);
+      else if (a.dataset.a === 'dup') { const c = JSON.parse(JSON.stringify(teams[k])); c.id = Math.random().toString(36).slice(2, 9); c.name = (c.name || 'Untitled team') + ' (copy)'; teams.splice(k + 1, 0, c); store.set(teams); drawList(); }
+      else if (a.dataset.a === 'del') {
+        // two clicks to delete (no browser dialog)
+        if (delArm !== k || Date.now() - delTime > 4000) { delArm = k; delTime = Date.now(); drawList(); setTimeout(() => { if (delArm === k) { delArm = -1; drawList(); } }, 4000); return; }
+        delArm = -1; teams.splice(k, 1); if (!teams.length) teams.push(blank()); cur = Math.min(cur, teams.length - 1); store.set(teams); drawList();
+      }
+    });
+    $('tlist').addEventListener('input', (e) => { const q2 = e.target as HTMLInputElement; if (q2.id !== 'tq') return; tq = q2.value.trim().toLowerCase(); const pos = q2.selectionStart; drawList(); const n = $('tq') as HTMLInputElement; n.focus(); n.setSelectionRange(pos, pos); });
+    $('back').addEventListener('click', () => showView('list'));
     const blank = (): Team => ({ id: Math.random().toString(36).slice(2, 9), name: 'Untitled team', fmt: 'all', mons: [] });
     // drag a Pokémon in the row to reorder the team
     let dragFrom = -1;
@@ -593,6 +658,7 @@ import { GAMES, meta } from '../lib/data';
       }
       if (!teams.length) teams.push(blank());
       drawAll();
+      showView(shared || add ? 'edit' : 'list');
     });
   </script>
 </Base>
@@ -606,6 +672,28 @@ import { GAMES, meta } from '../lib/data';
   .impbox { display: flex; flex-direction: column; gap: .4rem; margin: .6rem 0; }
   .impbox textarea { width: 100%; font: inherit; font-size: .85rem; }
   /* team row: Showdown-style tabs with a small sprite and the name */
+  /* team list: folders by format on the left, team boxes with box icons (Showdown's teambuilder home) */
+  .tlist { display: grid; grid-template-columns: 13rem 1fr; gap: 1.2rem; align-items: start; }
+  .tlist :global(.tfold) { display: flex; flex-direction: column; gap: 2px; border-right: 1px solid var(--line); padding-right: .6rem; }
+  .tlist :global(.tf) { all: unset; cursor: pointer; padding: .3rem .5rem; border-radius: 3px; font-size: .9rem; color: var(--ink); }
+  .tlist :global(.tf:hover) { background: var(--petal-deep); }
+  .tlist :global(.tf.on) { background: var(--petal-deep); font-weight: 700; }
+  .tlist :global(.tf:focus-visible), .tlist :global(.tbox:focus-visible), .tlist :global(.ta:focus-visible) { outline: 2px solid #2f8fd8; }
+  .tlist :global(h2) { margin: 0 0 .5rem; font-size: 1.3rem; }
+  .tlist :global(.tbar) { display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+  .tlist :global(.tsearch) { width: 14rem; }
+  .tlist :global(.tboxes) { display: flex; flex-direction: column; gap: 4px; }
+  .tlist :global(.trow) { display: flex; align-items: center; gap: .4rem; }
+  .tlist :global(.tbox) { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 22rem; min-height: 4.2rem; padding: .3rem .5rem; font: inherit; font-size: .85rem; color: var(--ink); background: var(--petal-deep); border: 1px solid var(--line-2); border-radius: 4px; cursor: pointer; }
+  .tlist :global(.tbox:hover) { border-color: #2f8fd8; background: var(--card); }
+  .tlist :global(.tbox:active) { box-shadow: inset 0 1px 3px rgb(0 0 0 / .25); }
+  .tlist :global(.ti) { display: flex; gap: 2px; min-height: 30px; }
+  .tlist :global(.ti img) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; }
+  .tlist :global(.ta) { all: unset; cursor: pointer; font-size: .8rem; padding: .15rem .35rem; border-radius: 3px; color: var(--ink-soft); white-space: nowrap; }
+  .tlist :global(.ta:hover) { background: var(--petal-deep); color: var(--ink); }
+  .tlist :global(.ta:active) { box-shadow: inset 0 1px 2px rgb(0 0 0 / .25); }
+  .tlist :global(.ta.del:hover) { color: #b3261e; }
+  @media (max-width: 640px) { .tlist { grid-template-columns: 1fr; } .tlist :global(.tfold) { flex-direction: row; flex-wrap: wrap; border-right: 0; } .tlist :global(.tbox) { width: auto; flex: 1; } .tlist :global(.trow) { flex-wrap: wrap; } }
   .strip { display: flex; flex-wrap: wrap; gap: 2px; margin: 1rem 0 0; align-items: flex-end; }
   .strip :global(.slotb) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 72px; height: 62px; padding: 2px 3px 3px; font: inherit; font-size: 11px; border: 1px solid var(--line-2); border-bottom: 0; border-radius: 4px 4px 0 0; background: var(--petal-deep); color: var(--ink); cursor: grab; }
   .strip :global(.slotb img) { width: 40px; height: 30px; object-fit: contain; image-rendering: pixelated; margin-bottom: 4px; }

@@ -292,6 +292,8 @@ fs.writeFileSync('public/tb.json', JSON.stringify({
   stats: out.map((s) => ['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map((k) => s.stats[k])),
   // Showdown-style tier for the Pokémon picker: the SV Smogon tier, else the National Dex tier (megas, past Pokémon), else 'Illegal'
   tiers: out.map((s) => (s.tier && s.tier !== 'Illegal' ? s.tier : (s.natDexTier || '').replace(/[()]/g, '') || 'Illegal')),
+  // raw tiers per format family, for the Teambuilder's format picker (Singles / Doubles / National Dex)
+  tSV: out.map((s) => s.tier || 'Illegal'), tD: out.map((s) => s.doublesTier || 'Illegal'), tND: out.map((s) => (s.natDexTier || 'Illegal').replace(/[()]/g, '')),
   abilities: Object.fromEntries(abilities.map((a) => [a.name, a.short ?? ''])),
   moves: Object.fromEntries(moves.map((m) => [m.id, [m.power, m.acc === true || m.acc == null ? null : m.acc, m.pp, m.short ?? '']])),
   items: items.map((i) => [i.name, i.icon, (i.desc ?? '').slice(0, 90)]).sort((a, b) => a[0].localeCompare(b[0])),
