@@ -265,6 +265,7 @@ const TYPE_NAMES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Figh
 fs.writeFileSync('public/names.json', JSON.stringify([
   // types first, so typing "fire" offers the Fire type page before Fire Fang etc.
   ...TYPE_NAMES.map((t) => [t, `/types/${t.toLowerCase()}/`, 'Type', t]),
+  ['Stellar', '/types/stellar/', 'Type', 'Stellar'],
   ...out.map((s) => [s.name, urlOf(s), 'Pokémon', s.types.join('/')]),
   ...moves.map((m) => [m.name, `/moves/${sl(m.name)}/`, 'Move', m.type, m.cat]),
   ...abilities.map((a) => [a.name, `/abilities/${sl(a.name)}/`, 'Ability']),

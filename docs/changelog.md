@@ -79,3 +79,5 @@
 - 29 NOV 2026: Teambuilder Pokémon list rebuilt like Showdown's: full width and tall, grouped by tier in Showdown's order, box icons, small type labels, stacked abilities + hidden ability column, stats with tiny labels, every Pokémon listed. Search index also got the Cobbleverse mega abilities.
 - 29 NOV 2026: Teambuilder Pokémon list sorts like Showdown: Number / Name / stat headings, Types and Abilities headings open a type/ability list with Filter buttons, form suffixes shown smaller.
 - 29 NOV 2026: Teambuilder list headings line up with their columns (heading row reserves the list's scrollbar gutter; stat headings have no side padding).
+- 29 NOV 2026: New Stellar type page (/types/stellar/): how the Stellar Tera Type works, Stellar Tera Blast / Tera Starstorm, Terapagos, how to get it in Cobbleverse (Tera Orb + Stellar Tera Shard from Mega Showdown), and top Stellar Tera users in the latest VGC regulation and Smogon OU. Linked from the type chart page; header search finds it.
+- 29 NOV 2026: Header search suggestions are real links: middle-click or Ctrl+click opens one in a new tab.

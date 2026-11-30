@@ -1,0 +1,73 @@
+---
+// Stellar: a Tera-only type (no Pokémon has it, it has no matchups), so it gets its own page instead of the 18-type template.
+import Base from '../../layouts/Base.astro';
+import { species, pokeUrl, moveUrl, boxIconUrl } from '../../lib/data';
+import { formats, loadFormat, formatName, fmtDate } from '../../lib/usage';
+
+const terapagos = species.find((s) => s.id === 'terapagosstellar');
+// Who actually Terastallizes into Stellar: the latest VGC regulation and Smogon OU with Tera data, top cutoff
+const pick = (base: RegExp, cut: number) => (formats as any[]).filter((f) => base.test(f.base) && f.cutoff === cut).sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+const users = (f: any) => {
+  if (!f) return [];
+  const d = loadFormat(f.id) as any; if (!d) return [];
+  return d.mons
+    .map((m: any) => ({ name: m.name, usage: m.usage, stellar: (m.tera ?? []).find((t: any) => String(t[0]).toLowerCase() === 'stellar')?.[1] ?? 0 }))
+    .filter((m: any) => m.stellar >= 1 && m.usage >= 0.5)
+    .sort((a: any, b: any) => b.usage * b.stellar - a.usage * a.stellar)
+    .slice(0, 10)
+    .map((m: any) => ({ ...m, sp: species.find((s) => s.name === m.name) }));
+};
+const tables = [pick(/^sd-gen9vgc\d{4}reg[a-z]+bo3$/, 1760), pick(/^sm-gen9ou$/, 1825)].filter(Boolean).map((f) => ({ f, rows: users(f) })).filter((t) => t.rows.length);
+const pct = (n: number) => n.toFixed(2) + '%';
+---
+<Base title="Stellar type | Pokémon types" description="The Stellar Tera Type: how its once-per-type damage boost works, Stellar Tera Blast and Tera Starstorm, and who uses it.">
+  <h1>Stellar <em class="kind">(type)</em></h1>
+  <p>Stellar is a <b>Tera Type only</b>: no Pokémon is Stellar type until it Terastallizes, and no move is Stellar type except Tera Blast and Tera Starstorm after a Stellar Terastallization. It was added in The Indigo Disk (Scarlet &amp; Violet).</p>
+
+  <h2>How it works</h2>
+  <table class="data vt stellar">
+    <tbody>
+      <tr><th>Defense</th><td>Nothing changes. A Stellar Tera Pokémon keeps its original types, weaknesses and resistances. Stellar has no matchups of its own.</td></tr>
+      <tr><th>Attack boost</th><td>The <b>first</b> attack of each type gets a one-time boost: <b>2×</b> for the Pokémon's original types, <b>1.2×</b> for every other type (Stellar included). After that, moves of that type go back to normal (1.5× STAB on its original types, 1× otherwise).</td></tr>
+      <tr><th>Once per type</th><td>Each type is boosted once per battle; switching out doesn't reset it. Use your most important attack of each type first. The limit doesn't apply in Tera Raid Battles.</td></tr>
+      <tr><th><a href={moveUrl({ name: 'Tera Blast' })}>Tera Blast</a></th><td>Becomes Stellar type: 100 power, super effective against Terastallized Pokémon (neutral against the rest), and lowers the user's Attack and Sp. Atk by 1 after use.</td></tr>
+      <tr><th><a href={moveUrl({ name: 'Tera Starstorm' })}>Tera Starstorm</a></th><td>Terapagos only. In its Stellar Form it becomes Stellar type and hits all opponents.</td></tr>
+      <tr><th>Terapagos</th><td>{terapagos ? <a href={pokeUrl(terapagos)}>Terapagos-Stellar</a> : 'Terapagos-Stellar'} keeps the Stellar boost on every attack, not just the first of each type.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>In Cobbleverse</h2>
+  <p>Terastallizing comes from the Mega Showdown mod: craft a Tera Orb to Terastallize in battle, and use a <b>Stellar Tera Shard</b> on a Pokémon to change its Tera Type to Stellar.</p>
+
+  {tables.map(({ f, rows }) => (
+    <>
+      <h2>Stellar Tera users: {formatName(f)} <span class="soft">({fmtDate(f.period)}, {f.cutoff}+)</span></h2>
+      <table class="data">
+        <thead><tr><th></th><th>Pokémon</th><th class="n">Usage</th><th class="n">Tera Stellar</th></tr></thead>
+        <tbody>
+          {rows.map((m: any) => (
+            <tr>
+              <td class="ic">{m.sp && <img src={boxIconUrl(m.sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+              <td>{m.sp ? <a class="mon" href={pokeUrl(m.sp)}>{m.name}</a> : m.name}</td>
+              <td class="n">{pct(m.usage)}</td>
+              <td class="n">{pct(m.stellar)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="note">Share of each Pokémon's teams that pick Stellar as their Tera Type. <a href={`/usage/${f.id}/`}>Full usage</a></p>
+    </>
+  ))}
+  <p class="note"><a href="/types/">Full type chart</a></p>
+</Base>
+
+<style>
+  .stellar th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .stellar td { line-height: 1.5; white-space: normal !important; }
+  @media (max-width: 640px) { .stellar th { width: 6rem; white-space: normal; } .stellar, .stellar tbody, .stellar tr { display: block; } .stellar th, .stellar td { display: block; width: auto; } .stellar th { border-bottom: 0; padding-bottom: 0; } }
+  td.ic { width: 44px; padding: 0 2px; }
+  td.ic img { display: block; image-rendering: pixelated; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; width: 7rem; }
+  .soft { font-weight: 400; color: var(--ink-soft); font-size: .85em; }
+  a.mon { text-decoration: none; }
+</style>

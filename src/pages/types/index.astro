@@ -8,6 +8,7 @@ import { TYPES, CHART, dbTypeColors as typeColors, effLabel, effColor } from '..
   <div class="pick">{TYPES.map((t) => <a href={`/types/${t.toLowerCase()}/`} data-base={`/types/${t.toLowerCase()}/`} style={`background:${typeColors[t]}`} title={t}><span class="ab3">{t.slice(0, 3).toUpperCase()}</span><span class="full">{t}</span></a>)}</div>
   <h2 class="sec" id="chart">Type chart</h2>
   <p class="note">Attacking type down the side, defending type across the top. Blank = 1×. Click a type label to see every Pokémon and move of that type.</p>
+  <p class="note"><a href="/types/stellar/">Stellar</a> is a Tera-only type with no matchups of its own, so it isn't in the chart.</p>
   <div class="scroll">
     <table class="tchart">
       <tr><th class="corner">ATK ↓<br />DEF →</th>{TYPES.map((t) => <th id={t.toLowerCase()}><a href={`/types/${t.toLowerCase()}/`} style={`background:${typeColors[t]}`} title={t}>{t.slice(0, 3).toUpperCase()}</a></th>)}</tr>

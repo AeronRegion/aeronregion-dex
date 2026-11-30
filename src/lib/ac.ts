@@ -32,7 +32,8 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
     if (w > input.offsetWidth && (input.id === 'find' || room < w)) box.style.left = (input.offsetLeft + input.offsetWidth - w) + 'px';
   };
   const render = () => {
-    box.innerHTML = shown.map((it, i) => `<div class="ac-row${i === active ? ' on' : ''}" role="option" data-i="${i}">` +
+    // entries that are pages (the header search) are real links, so middle-click / Ctrl+click opens them in a new tab
+    box.innerHTML = shown.map((it, i) => (it.value?.startsWith('/') ? `<a class="ac-row${i === active ? ' on' : ''}" role="option" data-i="${i}" href="${esc(it.value)}">` : `<div class="ac-row${i === active ? ' on' : ''}" role="option" data-i="${i}">`) +
       `<span class="ac-l">${esc(it.label)}</span>` +
       (it.sub ? `<span class="ac-s">${esc(it.sub)}</span>` : '') +
       (it.type ? (it.type.includes('/')
@@ -41,7 +42,7 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
         : `<span class="ac-t" data-type="${it.type}" style="background:${TC[it.type]};color:#fff">${it.type}</span>`) : '') +
       (it.cat ? `<span class="ac-c" title="${it.cat}"><svg viewBox="0 0 28 14" width="30" height="15" aria-label="${it.cat}" role="img">${CAT_SVG[it.cat] ?? ''}</svg></span>` : '') +
       (it.move ? `<span class="ac-n"><small>Pow</small>${it.move.pow ?? '—'}</span><span class="ac-n"><small>Acc</small>${it.move.acc === true ? '—' : it.move.acc ?? '—'}</span><span class="ac-n"><small>PP</small>${it.move.pp}</span><span class="ac-d">${esc(it.move.desc)}</span>` : '') +
-      `</div>`).join('');
+      (it.value?.startsWith('/') ? `</a>` : `</div>`)).join('');
     box.hidden = shown.length === 0; place();
     box.querySelector('.ac-row.on')?.scrollIntoView({ block: 'nearest' });
   };
@@ -65,6 +66,13 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
     else if (e.key === 'Enter' && active >= 0) { e.preventDefault(); pick(active); }
     else if (e.key === 'Escape') { shown = []; render(); }
   });
-  box.addEventListener('mousedown', (e) => { const row = (e.target as HTMLElement).closest<HTMLElement>('.ac-row'); if (row) { e.preventDefault(); pick(+row.dataset.i!); } });
+  box.addEventListener('mousedown', (e) => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('.ac-row'); if (!row) return;
+    e.preventDefault(); // keep focus in the box
+    // middle-click or Ctrl/Cmd/Shift+click on a link row: let the browser open it in a new tab
+    if (row.tagName === 'A' && (e.button === 1 || e.ctrlKey || e.metaKey || e.shiftKey)) return;
+    if (e.button === 0) pick(+row.dataset.i!);
+  });
+  box.addEventListener('click', (e) => { const row = (e.target as HTMLElement).closest<HTMLElement>('a.ac-row'); if (row && !(e.ctrlKey || e.metaKey || e.shiftKey)) e.preventDefault(); });
   input.addEventListener('blur', () => setTimeout(() => { shown = []; render(); }, 120));
 }
