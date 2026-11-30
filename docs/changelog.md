@@ -88,3 +88,4 @@
 - 2026-11-29: Teambuilder: Pokémon list back to page scale (1x was too small at 75% browser zoom); tab names no longer clipped
 - 2026-11-29: New Mega Evolutions page (/megas/): all 97 Megas with stone, type, ability, stats and a game filter
 - 2026-11-29: Teambuilder toolbar reorganized: team/format/switch row, then grouped import/export, coverage, and Delete team on its own at the right
+- 2026-11-29: New Terastallization and Dynamax & G-Max pages (rules, Max Move power table, every Max and G-Max Move, Tera picks from VGC)

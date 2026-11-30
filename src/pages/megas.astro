@@ -26,7 +26,7 @@ const counts = Object.fromEntries(GAMES.map((g) => [g, rows.filter((r) => r.game
 ---
 <Base title="Mega Evolutions: every Mega, its stone and stats" description="Every Mega Evolution with its Mega Stone, type, ability and base stats, including the Legends: Z-A and Mega Dimension Megas.">
   <h1>Mega Evolutions</h1>
-  <p class="note">All {rows.length} Mega Evolutions. Abilities, types and stats follow Cobbleverse where it differs. A Pokémon Mega Evolves in battle while holding its Mega Stone (Rayquaza needs Dragon Ascent instead); one Mega per team per battle.</p>
+  <p class="note">All {rows.length} Mega Evolutions. Abilities, types and stats follow Cobbleverse where it differs. A Pokémon Mega Evolves in battle while holding its Mega Stone (Rayquaza needs Dragon Ascent instead); one Mega per team per battle. Other mechanics: <a href="/terastallization/">Terastallization</a> · <a href="/dynamax/">Dynamax &amp; G-Max</a></p>
   <div class="controls">
     <input class="field" id="q" type="search" placeholder="Search Megas…" aria-label="Search Megas" />
     <select class="field" id="g"><option value="">All games</option>{GAMES.map((g) => <option value={g}>{g} ({counts[g]})</option>)}</select>

@@ -1,0 +1,88 @@
+---
+// Terastallization: how it works, STAB rules, special cases, and the most picked Tera Types in the latest VGC data.
+import Base from '../layouts/Base.astro';
+import Type from '../components/Type.astro';
+import { species, pokeUrl, moveUrl, abilityUrl, boxIconUrl } from '../lib/data';
+import { formats, loadFormat, formatName, fmtDate } from '../lib/usage';
+
+// Latest VGC regulation with Tera data, top cutoff: how often each Tera Type is picked (weighted by usage)
+const pick = (base: RegExp, cut: number) => (formats as any[]).filter((f) => base.test(f.base) && f.cutoff === cut).sort((a, b) => String(b.period).localeCompare(String(a.period)))[0];
+const f = pick(/^sd-gen9vgc\d{4}reg[a-z]+bo3$/, 1760);
+const d = f ? (loadFormat(f.id) as any) : null;
+const totals = new Map<string, number>();
+const top: any[] = [];
+if (d) {
+  for (const m of d.mons) for (const [t, p] of m.tera ?? []) totals.set(t, (totals.get(t) ?? 0) + (m.usage * p) / 100);
+  for (const m of d.mons.filter((m: any) => m.usage >= 5).slice(0, 12)) {
+    const t = (m.tera ?? [])[0]; if (t) top.push({ name: m.name, usage: m.usage, tera: t[0], pct: t[1], sp: species.find((s) => s.name === m.name) });
+  }
+}
+const sum = [...totals.values()].reduce((a, b) => a + b, 0) || 1;
+const typeShare = [...totals.entries()].map(([t, v]) => [t, (100 * v) / sum] as [string, number]).sort((a, b) => b[1] - a[1]);
+const pct = (n: number) => n.toFixed(2) + '%';
+const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+---
+<Base title="Terastallization: how Tera Types work" description="How Terastallization works: Tera Types, STAB rules, Tera Blast, Stellar, Ogerpon and Terapagos, and the most used Tera Types in VGC.">
+  <h1>Terastallization <em class="kind">(mechanic)</em></h1>
+  <p>Terastallization was added in Scarlet &amp; Violet. Once per battle, one Pokémon can Terastallize and become its <b>Tera Type</b> until the battle ends. Every Pokémon has one Tera Type, which can be any of the 18 types or <a href="/types/stellar/">Stellar</a>. Other mechanics: <a href="/megas/">Mega Evolution</a> · <a href="/dynamax/">Dynamax &amp; Gigantamax</a></p>
+
+  <h2>How it works</h2>
+  <table class="data mech">
+    <tbody>
+      <tr><th>Defense</th><td>The Pokémon becomes pure Tera Type: its old types, weaknesses and resistances are gone. A Water Tera Charizard is weak to Electric and Grass, not Rock.</td></tr>
+      <tr><th>Attack (STAB)</th><td>It keeps 1.5× STAB on its original types and also gets 1.5× on its Tera Type. If the Tera Type is one of its original types, that type's STAB rises to <b>2×</b> (2.25× with <a href={abilityUrl('Adaptability')}>Adaptability</a>).</td></tr>
+      <tr><th>60 power floor</th><td>Moves of the Tera Type with under 60 power are raised to 60, unless they hit more than once or have priority (so Mach Punch and Bullet Seed don't get it).</td></tr>
+      <tr><th>Lasts</th><td>Until the battle ends, even after switching out. Once per battle, one Pokémon per team.</td></tr>
+      <tr><th><a href={moveUrl({ name: 'Tera Blast' })}>Tera Blast</a></th><td>Normal type until the user Terastallizes, then it becomes the Tera Type. It is physical if the user's Attack is higher than its Sp. Atk (after boosts), otherwise special.</td></tr>
+      <tr><th>Changing it</th><td>In Scarlet &amp; Violet, 50 Tera Shards of a type change a Pokémon's Tera Type. In Showdown and on the Teambuilder you just pick it.</td></tr>
+      <tr><th>Stellar</th><td>A Tera-only type with no matchups: the Pokémon keeps its own types, and the first attack of each type gets a one-time boost. <a href="/types/stellar/">How Stellar works</a></td></tr>
+      <tr><th>Ogerpon</th><td>Its Tera Type is fixed to its mask's type (Grass, Water, Fire or Rock), and Terastallizing activates <a href={abilityUrl('Embody Aspect (Teal)')}>Embody Aspect</a>, which boosts one stat.</td></tr>
+      <tr><th>Terapagos</th><td>Its Tera Type is always Stellar; Terastallizing turns it into Terapagos-Stellar, and <a href={moveUrl({ name: 'Tera Starstorm' })}>Tera Starstorm</a> hits both foes.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>In Cobbleverse</h2>
+  <p>Terastallizing comes from the Mega Showdown mod: craft a Tera Orb to Terastallize in battle, and use Tera Shards on a Pokémon to change its Tera Type. Server tournaments say in their rules whether Tera is allowed.</p>
+
+  {d && (
+    <>
+      <h2>Most picked Tera Types: {formatName(f)} <span class="soft">({fmtDate(f.period)}, {f.cutoff}+)</span></h2>
+      <p class="note">Share of all Tera Type picks, weighted by how often each Pokémon is used.</p>
+      <table class="data tt">
+        <thead><tr><th>Tera Type</th><th class="n">Share</th></tr></thead>
+        <tbody>{typeShare.slice(0, 10).map(([t, v]) => (
+          <tr><td>{cap(t) === 'Stellar' ? <a href="/types/stellar/">Stellar</a> : <Type type={cap(t)} small />}</td><td class="n">{pct(v)}</td></tr>
+        ))}</tbody>
+      </table>
+      <h2>Top Pokémon and their usual Tera</h2>
+      <table class="data tt">
+        <thead><tr><th class="icn"></th><th>Pokémon</th><th class="n">Usage</th><th>Usual Tera</th><th class="n">Picked</th></tr></thead>
+        <tbody>{top.map((m) => (
+          <tr>
+            <td class="ic">{m.sp && <img src={boxIconUrl(m.sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+            <td>{m.sp ? <a class="mon" href={pokeUrl(m.sp)}>{m.name}</a> : m.name}</td>
+            <td class="n">{pct(m.usage)}</td>
+            <td>{cap(m.tera) === 'Stellar' ? <a href="/types/stellar/">Stellar</a> : <Type type={cap(m.tera)} small />}</td>
+            <td class="n">{pct(m.pct)}</td>
+          </tr>
+        ))}</tbody>
+      </table>
+      <p class="note"><a href={`/usage/${f.id}/`}>Full usage for this format</a></p>
+    </>
+  )}
+</Base>
+
+<style>
+  .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .mech td { line-height: 1.5; white-space: normal !important; }
+  .tt { width: auto; min-width: 26rem; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; width: 6rem; }
+  td.ic { width: 44px; padding: 0 2px; }
+  td.ic img { display: block; image-rendering: pixelated; }
+  .soft { font-weight: 400; color: var(--ink-soft); font-size: .85em; }
+  a.mon { text-decoration: none; }
+  @media (max-width: 640px) {
+    .mech, .mech tbody, .mech tr { display: block; } .mech th, .mech td { display: block; width: auto; } .mech th { border-bottom: 0; padding-bottom: 0; }
+    .tt { min-width: 0; width: 100%; } .tt .n { width: auto; } .tt td.ic, .tt th.icn { display: none; } .tt td, .tt th { padding-left: .2rem !important; padding-right: .2rem !important; } .mech th { white-space: normal; }
+  }
+</style>

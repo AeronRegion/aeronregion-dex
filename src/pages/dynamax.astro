@@ -1,0 +1,96 @@
+---
+// Dynamax and Gigantamax: how they work, Max Move power, and every Max Move and G-Max Move.
+import Base from '../layouts/Base.astro';
+import Type from '../components/Type.astro';
+import { Dex } from '@pkmn/dex';
+import { moves, species, pokeUrl, moveUrl, boxIconUrl, speciesById } from '../lib/data';
+
+const byName = new Map(moves.map((m) => [m.name, m]));
+const all = Dex.moves.all().filter((m) => m.isMax);
+const toId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+const maxMoves = all.filter((m) => m.isMax === true).sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name));
+const maxOfType = new Map(maxMoves.filter((m) => m.name !== 'Max Guard').map((m) => [m.type, m.name]));
+const gmax = all.filter((m) => typeof m.isMax === 'string').map((m) => {
+  const who = String(m.isMax);
+  const sp = speciesById.get(toId(who)) ?? species.find((s) => s.name === who);
+  return { m, who, sp };
+}).sort((a, b) => (a.sp?.num ?? 0) - (b.sp?.num ?? 0));
+const effect = (name: string) => (byName.get(name)?.short ?? '').replace(/^Base move affects power. /, '');
+const POWER: [string, number, number][] = [['0-40', 90, 70], ['45-50', 100, 75], ['55-60', 110, 80], ['65-70', 120, 85], ['75-100', 130, 90], ['110-140', 140, 95], ['150+', 150, 100]];
+---
+<Base title="Dynamax and Gigantamax: Max Moves and G-Max Moves" description="How Dynamax and Gigantamax work, how Max Move power is worked out, and every Max Move and G-Max Move with its effect.">
+  <h1>Dynamax &amp; Gigantamax <em class="kind">(mechanic)</em></h1>
+  <p>Dynamax was added in Sword &amp; Shield. Once per battle, one Pokémon grows huge for <b>3 turns</b> and its moves become Max Moves. Pokémon with the Gigantamax Factor change shape instead and get a signature G-Max Move. Other mechanics: <a href="/megas/">Mega Evolution</a> · <a href="/terastallization/">Terastallization</a></p>
+
+  <h2>How it works</h2>
+  <table class="data mech">
+    <tbody>
+      <tr><th>Length</th><td>3 turns, counting the turn it Dynamaxes. Switching out ends it early. Once per battle, one Pokémon per team.</td></tr>
+      <tr><th>HP</th><td>Current and max HP are multiplied: 1.5× at Dynamax Level 0, up to <b>2×</b> at Dynamax Level 10 (Showdown and competitive play use 2×). HP goes back down when it ends, keeping the same percentage.</td></tr>
+      <tr><th>Moves</th><td>Every damaging move becomes the Max Move of its type, keeping the original move's category (physical or special). Every status move becomes <a href={moveUrl({ name: 'Max Guard' })}>Max Guard</a>, a Protect that also blocks Max Moves.</td></tr>
+      <tr><th>Immune to</th><td>Flinching, one-hit KO moves, weight-based moves (Low Kick, Grass Knot, Heat Crash, Heavy Slam), being forced out (Roar, Whirlwind, Dragon Tail, Circle Throw, Red Card), Encore, Instruct and Destiny Bond.</td></tr>
+      <tr><th>Choice items</th><td>The Choice lock is lifted while Dynamaxed, so it can pick any Max Move each turn; the item's stat boost still applies. The lock returns when Dynamax ends.</td></tr>
+      <tr><th>Weak to</th><td><a href={moveUrl({ name: 'Behemoth Blade' })}>Behemoth Blade</a>, <a href={moveUrl({ name: 'Behemoth Bash' })}>Behemoth Bash</a> and <a href={moveUrl({ name: 'Dynamax Cannon' })}>Dynamax Cannon</a> deal double damage to a Dynamaxed Pokémon.</td></tr>
+      <tr><th>Can't Dynamax</th><td>Zacian, Zamazenta and Eternatus.</td></tr>
+      <tr><th>Gigantamax</th><td>Same rules, but the Pokémon takes its Gigantamax form and one Max Move is replaced by its G-Max Move (list below). G-Max Drum Solo, Fireball and Hydrosnipe are always 160 power and ignore the target's Ability; G-Max One Blow and Rapid Flow hit through Max Guard.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Max Move power</h2>
+  <p class="note">Worked out from the base move's power. Fighting and Poison Max Moves are weaker because their stat boosts are so strong. Multi-hit and fixed-damage moves have their own values.</p>
+  <table class="data pow">
+    <thead><tr><th>Base move power</th><th class="n">Max Move</th><th class="n">Max Knuckle / Max Ooze</th></tr></thead>
+    <tbody>{POWER.map(([r, a, b]) => <tr><td>{r}</td><td class="n">{a}</td><td class="n">{b}</td></tr>)}</tbody>
+  </table>
+
+  <h2>Max Moves ({maxMoves.length})</h2>
+  <table class="data sortable dmx">
+    <thead><tr><th data-sort="text">Move</th><th data-sort="text">Type</th><th>Effect</th></tr></thead>
+    <tbody>
+      {maxMoves.map((m) => (
+        <tr><td class="mn"><a href={moveUrl(m)}>{m.name}</a></td><td data-v={m.type}><Type type={m.type} small /></td><td class="eff">{effect(m.name) || m.shortDesc.replace(/^Base move affects power\. /, '')}</td></tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>G-Max Moves ({gmax.length})</h2>
+  <p class="note">Only the Gigantamax form gets these; each one replaces that Pokémon's Max Move of the same type.</p>
+  <table class="data sortable dgm">
+    <thead><tr><th></th><th data-sort="text">Pokémon</th><th data-sort="text">G-Max Move</th><th data-sort="text">Type</th><th>Effect</th><th data-sort="text">Replaces</th></tr></thead>
+    <tbody>
+      {gmax.map(({ m, who, sp }) => (
+        <tr>
+          <td class="ic">{sp && <img src={boxIconUrl(sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+          <td class="mn">{sp ? <a class="mon" href={pokeUrl(sp)}>{who === 'Urshifu' ? 'Urshifu (Single Strike)' : who === 'Urshifu-Rapid-Strike' ? 'Urshifu (Rapid Strike)' : who === 'Toxtricity' ? 'Toxtricity (both forms)' : who}</a> : who}</td>
+          <td class="mn"><a href={moveUrl(m)}>{m.name}</a></td>
+          <td data-v={m.type}><Type type={m.type} small /></td>
+          <td class="eff">{effect(m.name) || m.shortDesc.replace(/^Base move affects power\. /, '')}</td>
+          <td class="mn soft">{maxOfType.get(m.type) && <a href={moveUrl({ name: maxOfType.get(m.type)! })}>{maxOfType.get(m.type)}</a>}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+
+  <h2>In Cobbleverse</h2>
+  <p>Dynamax and Gigantamax come from the Mega Showdown mod. Server tournaments set their own rules: for example, a G-Max tournament can allow Gigantamax while banning plain Dynamax.</p>
+</Base>
+
+<style>
+  .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .mech td { line-height: 1.5; white-space: normal !important; }
+  .pow { width: auto; min-width: 26rem; }
+  .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .mn { white-space: nowrap; }
+  .eff { white-space: normal !important; font-size: .9rem; }
+  td.ic { width: 44px; padding: 0 2px; }
+  td.ic img { display: block; image-rendering: pixelated; }
+  .dmx tbody tr:nth-child(even), .dgm tbody tr:nth-child(even) { background: var(--zebra); }
+  .soft { color: var(--ink-soft); }
+  a.mon { text-decoration: none; }
+  @media (max-width: 640px) {
+    .mech, .mech tbody, .mech tr { display: block; } .mech th, .mech td { display: block; width: auto; } .mech th { border-bottom: 0; padding-bottom: 0; }
+    .pow { min-width: 0; width: 100%; }
+    .dgm .col-replaces, .dgm td:nth-child(6), .dgm th:nth-child(6) { display: none !important; }
+    .mn { white-space: normal !important; } .eff { font-size: .72rem; }
+  }
+</style>
