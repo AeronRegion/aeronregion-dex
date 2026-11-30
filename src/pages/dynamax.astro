@@ -3,7 +3,7 @@
 import Base from '../layouts/Base.astro';
 import Type from '../components/Type.astro';
 import { Dex } from '@pkmn/dex';
-import { moves, species, pokeUrl, moveUrl, boxIconUrl, speciesById } from '../lib/data';
+import { moves, species, pokeUrl, moveUrl, boxIconUrl, iconUrl, speciesById } from '../lib/data';
 
 const byName = new Map(moves.map((m) => [m.name, m]));
 const all = Dex.moves.all().filter((m) => m.isMax);
@@ -60,7 +60,7 @@ const POWER: [string, number, number][] = [['0-40', 90, 70], ['45-50', 100, 75],
     <tbody>
       {gmax.map(({ m, who, sp }) => (
         <tr>
-          <td class="ic">{sp && <img src={boxIconUrl(sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+          <td class="ic">{sp && <img class="sprite" src={boxIconUrl(sp.art)} data-fb={iconUrl(sp.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" width="40" height="30" loading="lazy" />}</td>
           <td class="mn">{sp ? <a class="mon" href={pokeUrl(sp)}>{who === 'Urshifu' ? 'Urshifu (Single Strike)' : who === 'Urshifu-Rapid-Strike' ? 'Urshifu (Rapid Strike)' : who === 'Toxtricity' ? 'Toxtricity (both forms)' : who}</a> : who}</td>
           <td class="mn"><a href={moveUrl(m)}>{m.name}</a></td>
           <td data-v={m.type}><Type type={m.type} small /></td>

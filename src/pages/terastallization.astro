@@ -2,7 +2,7 @@
 // Terastallization: how it works, STAB rules, special cases, and the most picked Tera Types in the latest VGC data.
 import Base from '../layouts/Base.astro';
 import Type from '../components/Type.astro';
-import { species, pokeUrl, moveUrl, abilityUrl, boxIconUrl } from '../lib/data';
+import { species, pokeUrl, moveUrl, abilityUrl, boxIconUrl, iconUrl } from '../lib/data';
 import { formats, loadFormat, formatName, fmtDate } from '../lib/usage';
 
 // Latest VGC regulation with Tera data, top cutoff: how often each Tera Type is picked (weighted by usage)
@@ -59,7 +59,7 @@ const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
         <thead><tr><th class="icn"></th><th>Pokémon</th><th class="n">Usage</th><th>Usual Tera</th><th class="n">Picked</th></tr></thead>
         <tbody>{top.map((m) => (
           <tr>
-            <td class="ic">{m.sp && <img src={boxIconUrl(m.sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+            <td class="ic">{m.sp && <img class="sprite" src={boxIconUrl(m.sp.art)} data-fb={iconUrl(m.sp.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" width="40" height="30" loading="lazy" />}</td>
             <td>{m.sp ? <a class="mon" href={pokeUrl(m.sp)}>{m.name}</a> : m.name}</td>
             <td class="n">{pct(m.usage)}</td>
             <td>{cap(m.tera) === 'Stellar' ? <a href="/types/stellar/">Stellar</a> : <Type type={cap(m.tera)} small />}</td>

@@ -1,7 +1,7 @@
 ---
 // Stellar: a Tera-only type (no Pokémon has it, it has no matchups), so it gets its own page instead of the 18-type template.
 import Base from '../../layouts/Base.astro';
-import { species, pokeUrl, moveUrl, boxIconUrl } from '../../lib/data';
+import { species, pokeUrl, moveUrl, boxIconUrl, iconUrl } from '../../lib/data';
 import { formats, loadFormat, formatName, fmtDate } from '../../lib/usage';
 
 const terapagos = species.find((s) => s.id === 'terapagosstellar');
@@ -47,7 +47,7 @@ const pct = (n: number) => n.toFixed(2) + '%';
         <tbody>
           {rows.map((m: any) => (
             <tr>
-              <td class="ic">{m.sp && <img src={boxIconUrl(m.sp.art)} alt="" width="40" height="30" loading="lazy" />}</td>
+              <td class="ic">{m.sp && <img class="sprite" src={boxIconUrl(m.sp.art)} data-fb={iconUrl(m.sp.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" width="40" height="30" loading="lazy" />}</td>
               <td>{m.sp ? <a class="mon" href={pokeUrl(m.sp)}>{m.name}</a> : m.name}</td>
               <td class="n">{pct(m.usage)}</td>
               <td class="n">{pct(m.stellar)}</td>
