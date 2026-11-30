@@ -89,3 +89,4 @@
 - 2026-11-29: New Mega Evolutions page (/megas/): all 97 Megas with stone, type, ability, stats and a game filter
 - 2026-11-29: Teambuilder toolbar reorganized: team/format/switch row, then grouped import/export, coverage, and Delete team on its own at the right
 - 2026-11-29: New Terastallization and Dynamax & G-Max pages (rules, Max Move power table, every Max and G-Max Move, Tera picks from VGC)
+- 30 NOV 2026: Mega Evolutions page: Mega Latias and Mega Latios moved from ORAS to X & Y (Bulbapedia's split: X & Y 30, ORAS 18). Z-A / Mega Dimension split checked against Serebii, no change.

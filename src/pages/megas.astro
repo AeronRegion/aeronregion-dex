@@ -6,7 +6,9 @@ import { species, items, pokeUrl, iconUrl, boxIconUrl, abilityUrl, itemUrl, item
 
 const megas = species.filter((s) => s.forme && /Mega/.test(s.forme));
 // Which game added each Mega (base species id). X/Y and Omega Ruby/Alpha Sapphire are both gen 6 in the data.
-const ORAS = ['beedrill', 'pidgeot', 'slowbro', 'steelix', 'sceptile', 'swampert', 'sableye', 'sharpedo', 'camerupt', 'altaria', 'glalie', 'salamence', 'metagross', 'latias', 'latios', 'rayquaza', 'lopunny', 'gallade', 'audino', 'diancie'];
+// Split follows Bulbapedia (X & Y 30, ORAS 18): Mega Latias/Latios count as X & Y (coded there, first usable in ORAS).
+// Z-A (26) and Mega Dimension (19 Megas, 23 forms) checked against Serebii's DLC list, 30 NOV 2026.
+const ORAS = ['beedrill', 'pidgeot', 'slowbro', 'steelix', 'sceptile', 'swampert', 'sableye', 'sharpedo', 'camerupt', 'altaria', 'glalie', 'salamence', 'metagross', 'rayquaza', 'lopunny', 'gallade', 'audino', 'diancie'];
 const DLC = ['raichu', 'chimecho', 'staraptor', 'heatran', 'darkrai', 'golurk', 'meowstic', 'crabominable', 'golisopod', 'magearna', 'zeraora', 'scovillain', 'glimmora', 'tatsugiri', 'baxcalibur'];
 const DLC_FORMS = ['Mega-Z']; // Absol, Garchomp and Lucario's second Megas came with the DLC
 const baseId = (s: any) => s.baseSpecies.toLowerCase().replace(/[^a-z0-9]/g, '');

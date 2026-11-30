@@ -56,7 +56,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - "Show forms" is unchecked by default (one row per species).
 
 ### Mega Evolutions page
-- /megas/ (Pokémon menu): every Mega from species.json (forme contains Mega), Cobbleverse overrides applied. Columns: # | icon | Name | Type | Ability | Mega Stone (item icon + link; Rayquaza shows Dragon Ascent) | stats | Total. Game filter: X & Y, ORAS, Legends: Z-A, Mega Dimension (lists in megas.astro; update when new Megas arrive). Phones hide #, Mega Stone and the six stats (Total stays).
+- /megas/ (Pokémon menu): every Mega from species.json (forme contains Mega), Cobbleverse overrides applied. Columns: # | icon | Name | Type | Ability | Mega Stone (item icon + link; Rayquaza shows Dragon Ascent) | stats | Total. Game filter: X & Y, ORAS, Legends: Z-A, Mega Dimension (lists in megas.astro; update when new Megas arrive). Split follows Bulbapedia: X & Y 30 (Latias/Latios included), ORAS 18, Z-A 26, Mega Dimension 19 Megas / 23 forms. Phones hide #, Mega Stone and the six stats (Total stays).
 
 ### Mechanics pages
 - /terastallization/ and /dynamax/ (Pokémon menu, after Mega Evolutions; the three link to each other, Stellar links to Tera). Rules in a two-column table (.mech), then data: Tera picks from the latest VGC Bo3 1760+; Max Moves and G-Max Moves from @pkmn/dex (isMax), effects from moves.json short text without the "Base move affects power." prefix. Don't name a table class .mx (global type-chart CSS).
