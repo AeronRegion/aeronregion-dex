@@ -7,14 +7,9 @@ import { GAMES, meta } from '../lib/data';
   <h1>Teambuilder</h1>
   <div id="tlist" class="tlist" hidden></div>
   <div id="editor">
-  <div class="bar">
+  <div class="bar bar1">
     <button class="sm" id="back" type="button">◂ Teams</button>
-    <label class="lab2">Team
-      <select class="field" id="teams" aria-label="Saved teams"></select>
-    </label>
     <input class="field tname" id="tname" placeholder="Team name" aria-label="Team name" />
-    <button class="sm" id="new" type="button">New team</button>
-    <button class="sm" id="del" type="button">Delete team</button>
     <label class="lab2">Format
       <select class="field" id="fmt">
         <option value="all" selected>All games</option>
@@ -26,13 +21,20 @@ import { GAMES, meta } from '../lib/data';
         <optgroup label="Movepools by game">{[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}</optgroup>
       </select>
     </label>
+    <span class="grow"></span>
+    <label class="lab2 sw">Switch team
+      <select class="field" id="teams" aria-label="Saved teams"></select>
+    </label>
+    <button class="sm" id="new" type="button">+ New team</button>
   </div>
-  <div class="bar">
-    <button class="sm" id="imp" type="button">Import</button>
-    <button class="sm" id="paste" type="button">Create PokéPaste ↗</button>
-    <button class="sm" id="share" type="button">Copy link</button>
+  <div class="bar bar2">
+    <span class="grp" role="group" aria-label="Import and export">
+      <button class="sm" id="imp" type="button">Import</button><button class="sm" id="paste" type="button">Export to PokéPaste ↗</button><button class="sm" id="share" type="button">Copy link</button>
+    </span>
     <a class="sm" id="cov" href="/coverage/">Check coverage</a>
     <span class="soft" id="saved" aria-live="polite"></span>
+    <span class="grow"></span>
+    <button class="sm danger" id="del" type="button">Delete team</button>
   </div>
   <div id="impbox" class="impbox" hidden>
     <textarea class="field" id="imptext" rows="10" placeholder="Paste a whole team or a single Pokémon in Showdown format, or a link to one…"></textarea>
@@ -542,7 +544,7 @@ import { GAMES, meta } from '../lib/data';
         <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
         <div class="tboxes">${list2.map(({ t, k }) => `<div class="trow"><button type="button" class="tbox" data-k="${k}"><span class="tt"><span class="soft">[${esc(fmtLabel(t.fmt))}]</span> <b>${esc(t.name || 'Untitled team')}</b></span><span class="ti">${t.mons.map(boxIcon).join('')}</span></button>
           <button type="button" class="ta" data-a="edit" data-k="${k}" title="Edit">✎ Edit</button><button type="button" class="ta" data-a="dup" data-k="${k}" title="Duplicate">⧉ Copy</button><button type="button" class="ta del" data-a="del" data-k="${k}">${delArm === k ? 'Click again' : '🗑 Delete'}</button></div>`).join('') || '<p class="note">No teams here yet.</p>'}</div>
-        <p class="note">Teams are saved in this browser. Clearing your browser data (localStorage) deletes them, so use Copy link or Create PokéPaste to keep a copy.</p></section>`;
+        <p class="note">Teams are saved in this browser. Clearing your browser data (localStorage) deletes them, so use Copy link or Export to PokéPaste to keep a copy.</p></section>`;
     };
     $('tlist').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
@@ -668,7 +670,20 @@ import { GAMES, meta } from '../lib/data';
   .bar { display: flex; align-items: center; gap: .5rem .7rem; flex-wrap: wrap; margin: .5rem 0; }
   .lab2 { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .9rem; color: var(--ink-soft); max-width: 100%; }
   .lab2 .field { max-width: 100%; min-width: 0; }
-  .tname { width: 220px; }
+  .tname { width: 240px; font-weight: 600; }
+  .bar .grow { flex: 1 1 0; min-width: 0; }
+  .bar1 { padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+  .bar .sw { font-weight: 400; font-size: .85rem; }
+  .bar .sw .field { width: 13rem; }
+  .grp { display: inline-flex; }
+  .grp > .sm { border-radius: 0; margin: 0; }
+  .grp > .sm + .sm { margin-left: -1px; }
+  .grp > .sm:first-child { border-radius: 4px 0 0 4px; }
+  .grp > .sm:last-child { border-radius: 0 4px 4px 0; }
+  .grp > .sm:hover, .grp > .sm:focus-visible { position: relative; z-index: 1; }
+  .bar .sm.danger { color: #c0392b !important; }
+  html[data-theme='dark'] .bar .sm.danger { color: #f07167 !important; }
+  @media (max-width: 640px) { .bar .grow { display: none; } .bar .sw .field { width: auto; } }
   .sm { font: inherit; font-weight: 700; font-size: .85rem; padding: .35rem .7rem; border: 2px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; text-decoration: none; }
   .sm:hover { background: var(--petal-deep); color: var(--ink); }
   .impbox { display: flex; flex-direction: column; gap: .4rem; margin: .6rem 0; }
