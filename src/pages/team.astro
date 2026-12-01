@@ -32,6 +32,7 @@ import { GAMES, meta } from '../lib/data';
       <button class="sm" id="imp" type="button">Import</button><button class="sm" id="paste" type="button">Export to PokéPaste ↗</button><button class="sm" id="share" type="button">Copy link</button>
     </span>
     <a class="sm" id="cov" href="/coverage/">Check coverage</a>
+    <button class="sm" id="fix" type="button" aria-expanded="false" aria-controls="fixbox">Suggest fixes</button>
     <span class="soft" id="saved" aria-live="polite"></span>
     <span class="grow"></span>
     <button class="sm danger" id="del" type="button">Delete team</button>
@@ -40,6 +41,7 @@ import { GAMES, meta } from '../lib/data';
     <textarea class="field" id="imptext" rows="10" placeholder="Paste a whole team or a single Pokémon in Showdown format, or a link to one…"></textarea>
     <div><button class="sm" id="impgo" type="button">Replace team</button> <button class="sm" id="impadd" type="button">Add to team</button> <button class="sm" id="impx" type="button">Cancel</button></div>
   </div>
+  <div id="fixbox" class="fixbox" hidden></div>
   <p class="note" id="msg" aria-live="polite"></p>
 
   <div class="strip" id="strip"></div>
@@ -53,6 +55,7 @@ import { GAMES, meta } from '../lib/data';
     import { autocomplete, CAT_SVG, acKey } from '../lib/ac';
     import { parseShowdown, moveId } from '../lib/showdown';
     import { syncTeams, queueSync, account, signInUrl, signOut } from '../lib/sync';
+    import { report, maxBulk, type FixMember, type FixMove, type FixCand } from '../lib/teamfix';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
@@ -143,7 +146,9 @@ import { GAMES, meta } from '../lib/data';
       $('saved').textContent = ok ? (account() ? 'Saved' : 'Saved in this browser') : "Couldn't save in this browser. Use Copy link to keep this team.";
       clearTimeout(savedTimer); savedTimer = window.setTimeout(() => ($('saved').textContent = ''), 2500);
       ($('cov') as HTMLAnchorElement).href = team().mons.some((m) => !isEmpty(m)) ? '/coverage/?team=' + encodeURIComponent(b64(exportText())) : '/coverage/';
+      if (!$('fixbox').hidden) { clearTimeout(fixTimer); fixTimer = window.setTimeout(drawFix, 200); }
     };
+    let fixTimer = 0;
     const say = (t: string) => { $('msg').textContent = t; setTimeout(() => ($('msg').textContent = ''), 6000); };
 
     // ---------- Showdown text ----------
@@ -235,6 +240,23 @@ import { GAMES, meta } from '../lib/data';
       const [, type, cat] = idx.moves[key]; const md = tb.moves[key] ?? [null, null, 0, ''];
       return `<span class="minfo"><svg viewBox="0 0 28 14" width="30" height="15" role="img" aria-label="${cat}"><title>${cat}</title>${CAT_SVG[cat] ?? ''}</svg><span class="pw"><small>Pow</small> ${md[0] ?? '—'}</span><span class="pw"><small>Acc</small> ${md[1] ?? '—'}</span></span>`;
     };
+    // Which Pokémon the team's format allows (the pick list and the team report use the same rules)
+    const fmtTiers = () => {
+      const SV_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'];
+      const D_ORDER = ['DUber', 'DOU', 'DUU', '(DUU)', 'NFE', 'LC'];
+      const ND_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NFE', 'LC'];
+      const ctx = (() => {
+        const f = team().fmt, [fam, t] = f.split('-');
+        if (fam === 'sv') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', zu: 'ZU', lc: 'LC' }[t] ?? 'AG'; return { field: tb.tSV, order: SV_ORDER, legalFrom: SV_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
+        if (fam === 'dbl') { const from = { ubers: 'DUber', ou: 'DOU', uu: 'DUU', lc: 'LC' }[t] ?? 'DUber'; return { field: tb.tD, order: D_ORDER, legalFrom: D_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
+        if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
+        return { field: tb.tiers, order: [...SV_ORDER, 'Illegal'], legalFrom: 0, lcOnly: false };
+      })();
+      const tierOf = (x: number) => ctx.field?.[x] ?? tb.tiers?.[x] ?? '';
+      const rank = (x: number) => ctx.order.indexOf(tierOf(x));
+      const legal = (x: number) => { const r = rank(x); return r >= 0 && r >= ctx.legalFrom && (!ctx.lcOnly || tierOf(x) === 'LC'); };
+      return { ctx, tierOf, rank, legal };
+    };
     const drawEd = () => {
       const t = team(); const ed = $('ed');
       if (!t.mons.length) { ed.hidden = true; return; }
@@ -274,7 +296,7 @@ import { GAMES, meta } from '../lib/data';
           </div>
         </div>
         <div class="col c evp">
-          <h3 class="sec">${c ? 'Stat Points' : 'EVs'}</h3>
+          <div class="evhead"><h3 class="sec">${c ? 'Stat Points' : 'EVs'}</h3><span class="bulk"><span class="soft">Max bulk</span><span class="grp" role="group" aria-label="Max bulk"><button type="button" class="sm" data-bulk="both" title="Put the ${c ? 'points' : 'EVs'} not in Atk, SpA or Spe into HP/Def/SpD for the best overall bulk">Both</button><button type="button" class="sm" data-bulk="phys" title="Best HP × Defense">Physical</button><button type="button" class="sm" data-bulk="spec" title="Best HP × Sp. Def">Special</button></span></span></div>
           <table class="stt">
             <thead><tr><th></th><th class="n">Base</th><th class="sbh"></th><th>${c ? 'SP' : 'EVs'}</th><th></th>${c ? '' : '<th>IVs</th>'}<th class="n"></th></tr></thead>
             <tbody>${base.map((b, k) => `<tr>
@@ -388,20 +410,8 @@ import { GAMES, meta } from '../lib/data';
       // Showdown's order of tiers in the Pokémon list
       // The team's format decides which tier list sorts the Pokémon, like Showdown: Singles / Doubles / National Dex tiers.
       // Tiers above the format (e.g. Ubers in OU) and Pokémon not in the format go to an "Illegal Pokémon" group at the bottom.
-      const SV_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC'];
-      const D_ORDER = ['DUber', 'DOU', 'DUU', '(DUU)', 'NFE', 'LC'];
-      const ND_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NFE', 'LC'];
       const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier', DUber: 'Doubles Ubers', DOU: 'Doubles OU', DUU: 'Doubles UU', '(DUU)': 'Doubles UU (unranked)' };
-      const ctx = (() => {
-        const f = team().fmt, [fam, t] = f.split('-');
-        if (fam === 'sv') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', zu: 'ZU', lc: 'LC' }[t] ?? 'AG'; return { field: tb.tSV, order: SV_ORDER, legalFrom: SV_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
-        if (fam === 'dbl') { const from = { ubers: 'DUber', ou: 'DOU', uu: 'DUU', lc: 'LC' }[t] ?? 'DUber'; return { field: tb.tD, order: D_ORDER, legalFrom: D_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
-        if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
-        return { field: tb.tiers, order: [...SV_ORDER, 'Illegal'], legalFrom: 0, lcOnly: false };
-      })();
-      const tierOf = (x: number) => ctx.field?.[x] ?? tb.tiers?.[x] ?? '';
-      const rank = (x: number) => ctx.order.indexOf(tierOf(x));
-      const legal = (x: number) => { const r = rank(x); return r >= 0 && r >= ctx.legalFrom && (!ctx.lcOnly || tierOf(x) === 'LC'); };
+      const { tierOf, rank, legal } = fmtTiers();
       const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ra = legal(+a) ? rank(+a) : 999, rb = legal(+b) ? rank(+b) : 999; return ra - rb || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
       let hl = '';
       // "Hoopa-Unbound": base name normal size, the form part smaller (Showdown does this)
@@ -532,12 +542,85 @@ import { GAMES, meta } from '../lib/data';
         else if (k && !sign && had) toggleNat(k, had === 'up');
         save(); drawEd();
       }));
+      // Max bulk: the points not already in Atk/SpA/Spe go into HP/Def/SpD (keeps the nature, and IVs/level as set)
+      ed.querySelectorAll<HTMLButtonElement>('[data-bulk]').forEach((b) => b.addEventListener('click', () => {
+        const mode = b.dataset.bulk as 'both' | 'phys' | 'spec', before = statsOf(m);
+        const out = maxBulk(m.evs, mode, (e) => statsOf({ ...m, evs: e as Set6 }), cap.per, cap.total, cap.step, m.sp === 'shedinja');
+        if (!out) { say(`No ${cap.label} left: lower Atk, SpA or Spe first.`); return; }
+        m.evs = out as Set6; save(); drawEd();
+        const st3 = statsOf(m), lbl = ['HP', '', 'Def', '', 'SpD'];
+        say(`Max ${mode === 'both' ? 'overall' : mode === 'phys' ? 'physical' : 'special'} bulk: ${[0, 2, 4].map((k) => `${out[k]} ${lbl[k]}`).join(' / ')} → ${st3[0]} HP, ${st3[2]} Def, ${st3[4]} SpD (was ${before[0]} / ${before[2]} / ${before[4]}). ${NAT[m.nature][0] === NAT[m.nature][1] || ![2, 4].includes(NAT[m.nature][0]) ? 'A +Def or +SpD nature adds more.' : ''}`);
+      }));
       ed.querySelectorAll<HTMLInputElement>('.iv').forEach((n) => n.addEventListener('change', () => {
         const k = +n.dataset.k!; m.ivs[k] = Math.max(0, Math.min(31, Math.round(+n.value || 0))); n.value = String(m.ivs[k]); reStats();
       }));
     };
     // remembers the open team and Pokémon so a reload or coming back later reopens them
     const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); try { localStorage.setItem('ardex-cur', String(cur)); localStorage.setItem('ardex-sel', String(sel)); } catch {} };
+
+    // ---------- team report ("Suggest fixes") ----------
+    // Shared weaknesses and coverage gaps, with Pokémon, moves and Tera types that patch them. Clicking a suggestion fills an
+    // empty slot / move slot (or replaces the Pokémon picked in "Replaces"); Undo puts the team back.
+    let fixUndo: { id: string; mons: string; sel: number } | null = null;
+    const boxImg = (s2: Sp) => `<img class="bx" src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" />`;
+    const fixMove = (id: string): FixMove | null => { const x = idx.moves[id]; if (!x) return null; const md = tb.moves[id]; return { id, name: x[0], type: moveType(id), cat: x[2], pow: md?.[0] ?? null, acc: md?.[1] ?? null }; };
+    const drawFix = () => {
+      const box = $('fixbox'); if (box.hidden) return;
+      const t = team(), members: FixMember[] = [];
+      t.mons.forEach((m, k) => { if (isEmpty(m)) return; const s2 = spOf(m), st = tb.stats[spIndex.get(m.sp)!]; members.push({ k, name: s2[1], types: s2[2], ab: m.ab, moves: m.moves.map((id) => (id ? fixMove(id) : null)).filter(Boolean) as FixMove[], atk: st[1], spa: st[3] }); });
+      const undo = fixUndo?.id === t.id ? '<button type="button" class="sm" id="fxundo">Undo</button>' : '';
+      const head = `<div class="fxhead"><h3>Team report</h3>${undo}<span class="grow"></span><button type="button" class="sm" id="fxx">Close</button></div>`;
+      if (!members.length) { box.innerHTML = head + '<p class="note">Add Pokémon to the team to see what it is weak to and what would fix it.</p>'; return; }
+      const fv = t.fmt, { legal, tierOf, ctx } = fmtTiers(), byGame = /^\d+$/.test(fv);
+      const onTeam = new Set(members.map((x) => spOf(t.mons[x.k])[1].split('-')[0]));
+      const cands: FixCand[] = [];
+      idx.species.forEach((s2, i) => {
+        if (onTeam.has(s2[1].split('-')[0]) || /-(Mega|Gmax|Totem|Eternamax)/.test(s2[1]) || !legal(i)) return;
+        const tier = tierOf(i); if (!ctx.lcOnly && (tier === 'NFE' || tier === 'LC')) return;
+        if (byGame && !learnOf(i).length) return;
+        cands.push({ i, name: s2[1], types: s2[2], abilities: abilitiesOf(s2), bst: tb.stats[i].reduce((a, b) => a + b, 0) });
+      });
+      const r = report(members, cands, { tera: fv !== '7' && fv !== '8', learnable: (k) => learnOf(spIndex.get(t.mons[k].sp)!).map(fixMove).filter(Boolean) as FixMove[] });
+      const nm = (k: number) => esc(spOf(t.mons[k])[1]);
+      const full = members.length >= 6 && !t.mons.some(isEmpty);
+      const hasMoves = members.some((x) => x.moves.some((mv) => mv.cat !== 'Status'));
+      let h = head;
+      h += r.problems.length
+        ? `<ul class="fxp">${r.problems.map((p) => (p.kind === 'def' ? `<li class="bad"><span class="bang" aria-hidden="true">!</span>${chip(p.t)}<span><b>Weak to ${p.t}:</b> ${esc(p.text)}</span></li>` : `<li class="bad off"><span class="bang" aria-hidden="true">!</span><span><b>Can't hit super effectively:</b></span><span class="fxt">${p.t.split(',').map(chip).join('')}</span></li>`)).join('')}</ul>`
+        : `<p class="fxok">✓ No shared weaknesses${hasMoves ? ' and every type is hit super effectively' : ''}.</p>`;
+      if (!hasMoves) h += '<p class="note">Add attacking moves to check which types the team can\'t hit.</p>';
+      if (r.mons.length) {
+        const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${members.map((x) => `<option value="${x.k}"${x.k === r.worst ? ' selected' : ''}>${esc(x.name)}${x.k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
+        h += `<div class="fxsec"><h4>Pokémon that patch this</h4>${rep}</div><div class="fxl">${r.mons.map((x) => { const s2 = idx.species[x.c.i]; return `<div class="fxr fxm">${boxImg(s2)}<b>${esc(s2[1])}</b><span class="fxt">${s2[2].map(chip).join('')}</span><span class="why">${esc(x.why.join(' · '))}${x.ab ? ` <i class="soft">(${esc(x.ab)})</i>` : ''}</span><button type="button" class="sm" data-fx="mon" data-i="${x.c.i}" data-ab="${esc(x.ab)}">${full ? 'Swap in' : 'Add'}</button></div>`; }).join('')}</div>`;
+      }
+      if (r.moves.length) h += `<div class="fxsec"><h4>Coverage moves your team can learn</h4></div><div class="fxl">${r.moves.map((x) => { const m = t.mons[x.k]; const free = m.moves.findIndex((id, q) => q < 4 && !id) >= 0 || m.moves.length < 4; return `<div class="fxr fxv">${boxImg(spOf(m))}<span><b>${nm(x.k)}</b>: ${esc(x.mv.name)}</span><span class="fxc">${chip(x.mv.type)}</span><span class="pw"><small>Pow</small> ${x.mv.pow ?? '—'}</span><span class="why">Hits ${x.gaps.join(', ')}</span><button type="button" class="sm" data-fx="move" data-k="${x.k}" data-id="${x.mv.id}" title="${free ? 'Put it in an empty move slot' : 'All 4 move slots are used: opens this Pokémon so you can swap a move'}">${free ? 'Add move' : 'Open'}</button></div>`; }).join('')}</div>`;
+      if (r.tera.length) h += `<div class="fxsec"><h4>Tera types</h4></div><div class="fxl">${r.tera.map((x) => { const m = t.mons[x.k]; return `<div class="fxr fxe"><span class="fxc">${chip(x.t)}</span>${boxImg(spOf(m))}<span><b>${nm(x.k)}</b> → Tera</span>${chip(x.tera)}<span class="why">${esc(cap(x.note))}${m.tera === x.tera ? ' <i class="soft">(already set)</i>' : ''}</span><button type="button" class="sm" data-fx="tera" data-k="${x.k}" data-t="${x.tera}"${m.tera === x.tera ? ' disabled' : ''}>Set Tera</button></div>`; }).join('')}</div>`;
+      box.innerHTML = h;
+    };
+    $('fix').addEventListener('click', () => { const box = $('fixbox'); box.hidden = !box.hidden; $('fix').setAttribute('aria-expanded', String(!box.hidden)); $('fix').classList.toggle('on', !box.hidden); fixUndo = null; drawFix(); });
+    $('fixbox').addEventListener('click', (e) => {
+      const el = e.target as HTMLElement;
+      if (el.closest('#fxx')) { $('fixbox').hidden = true; $('fix').setAttribute('aria-expanded', 'false'); $('fix').classList.remove('on'); return; }
+      const t = team();
+      if (el.closest('#fxundo') && fixUndo?.id === t.id) { t.mons = JSON.parse(fixUndo.mons); sel = Math.min(fixUndo.sel, t.mons.length - 1); fixUndo = null; drawAll(); drawFix(); say('Undone.'); return; }
+      const b = el.closest<HTMLButtonElement>('[data-fx]'); if (!b || b.disabled) return;
+      const snap = { id: t.id, mons: JSON.stringify(t.mons), sel };
+      if (b.dataset.fx === 'mon') {
+        const i = +b.dataset.i!, m = newMon(i); if (b.dataset.ab) m.ab = b.dataset.ab; if (champ()) m.level = 50;
+        const empty = t.mons.findIndex(isEmpty), rep = document.getElementById('fxrep') as HTMLSelectElement | null;
+        let k: number, msg: string;
+        if (empty >= 0) { k = empty; t.mons[k] = m; msg = `Added ${idx.species[i][1]}.`; }
+        else if (!rep) { t.mons.push(m); k = t.mons.length - 1; msg = `Added ${idx.species[i][1]}.`; }
+        else { k = +rep.value; msg = `Swapped ${spOf(t.mons[k])[1]} for ${idx.species[i][1]}.`; t.mons[k] = m; }
+        sel = k; say(msg + ' Pick its moves below.');
+      } else if (b.dataset.fx === 'move') {
+        const k = +b.dataset.k!, m = t.mons[k]; while (m.moves.length < 4) m.moves.push('');
+        const j = m.moves.findIndex((id) => !id); sel = k;
+        if (j >= 0) { m.moves[j] = b.dataset.id!; say(`${spOf(m)[1]} learned ${moveName(b.dataset.id!)}.`); }
+        else { fixUndo = null; drawAll(); say(`${spOf(m)[1]} has 4 moves. Click one of them and choose ${moveName(b.dataset.id!)} to swap it in.`); return; }
+      } else if (b.dataset.fx === 'tera') { const k = +b.dataset.k!; t.mons[k].tera = b.dataset.t!; sel = k; say(`${spOf(t.mons[k])[1]} is now Tera ${b.dataset.t}.`); }
+      fixUndo = snap; drawAll(); drawFix();
+    });
 
     // ---------- controls ----------
     // ---------- team list (Showdown's "All teams" screen) ----------
@@ -908,4 +991,39 @@ import { GAMES, meta } from '../lib/data';
   .ed :global(.evleft) { font-size: .8rem; font-weight: 600; margin-left: .4rem; }
   .ed :global(.evleft.over) { color: #b3261e; }
   :global(.tchip) { display: inline-block; font-weight: 700; font-size: .68rem; padding: 0 .35rem; color: #fff; text-shadow: 1px 1px 1px rgb(0 0 0 / .5); border: 1px solid rgb(0 0 0 / .25); white-space: nowrap; }
+  /* team report ("Suggest fixes") */
+  .fixbox { border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); padding: .5rem .7rem .7rem; margin: .5rem 0; }
+  .fixbox :global(.fxhead) { display: flex; align-items: center; gap: .5rem; }
+  .fixbox :global(.fxhead h3) { margin: 0; font-size: 1rem; }
+  .fixbox :global(.grow) { flex: 1; }
+  .fixbox :global(.fxp) { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
+  .fixbox :global(.fxp li) { display: grid; grid-template-columns: 20px 80px 1fr; align-items: center; gap: .5rem; padding: .3rem .5rem; border: 1px solid #d9534f; border-radius: 3px; background: rgb(198 40 40 / .09); font-size: .9rem; }
+  .fixbox :global(.fxp li.off) { grid-template-columns: 20px auto 1fr; } .fixbox :global(.fxp li.off .fxt) { flex-wrap: wrap; }
+  .fixbox :global(.bang) { width: 18px; height: 18px; border-radius: 50%; background: #c62828; color: #fff; font-weight: 800; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; }
+  .fixbox :global(.fxok) { margin: .5rem 0; color: #2f7d0a; font-weight: 600; }
+  :global(html[data-theme='dark']) .fixbox :global(.fxok) { color: #7bd35a; }
+  .fixbox :global(.fxsec) { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .8rem 0 .3rem; }
+  .fixbox :global(.fxsec h4) { margin: 0; font-size: .92rem; }
+  .fixbox :global(.fxl) { display: flex; flex-direction: column; }
+  .fixbox :global(.fxr) { display: grid; align-items: center; gap: .5rem; padding: .2rem .3rem; border-bottom: 1px solid var(--line); font-size: .9rem; min-height: 34px; }
+  .fixbox :global(.fxr:nth-child(odd)) { background: rgb(0 0 0 / .025); }
+  :global(html[data-theme='dark']) .fixbox :global(.fxr:nth-child(odd)) { background: rgb(255 255 255 / .03); }
+  .fixbox :global(.fxm) { grid-template-columns: 40px 11rem 166px 1fr 6.5rem; }
+  .fixbox :global(.fxv) { grid-template-columns: 40px 15rem 80px 4.5rem 1fr 6.5rem; }
+  .fixbox :global(.fxe) { grid-template-columns: 80px 40px 11rem 80px 1fr 6.5rem; }
+  .fixbox :global(.fxt) { display: flex; gap: 4px; }
+  .fixbox :global(.why) { color: var(--ink-soft); }
+  .fixbox :global(.pw) { text-align: right; font-variant-numeric: tabular-nums; } .fixbox :global(.pw small) { color: var(--ink-soft); font-size: .7rem; }
+  .fixbox :global(.fxr .sm) { justify-self: end; width: 6.5rem; }
+  .fixbox :global(.sm:disabled) { opacity: .5; cursor: default; }
+  #fix.on { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2) !important; }
+  .evhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+  .evhead .sec { margin-bottom: .6rem; }
+  .bulk { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; }
+  @media (max-width: 640px) {
+    .fixbox :global(.fxm) { grid-template-columns: 40px 1fr 6.5rem; } .fixbox :global(.fxm .fxt) { display: none; }
+    .fixbox :global(.fxp li.off) { grid-template-columns: 20px 1fr; } .fixbox :global(.fxp li.off .fxt) { grid-column: 2; } .fixbox :global(.fxm .why) { grid-column: 2 / 4; grid-row: 2; font-size: .82rem; }
+    .fixbox :global(.fxv) { grid-template-columns: 40px 1fr 6.5rem; } .fixbox :global(.fxv .fxc), .fixbox :global(.fxv .pw) { display: none; } .fixbox :global(.fxv .why) { grid-column: 2 / 4; grid-row: 2; font-size: .82rem; }
+    .fixbox :global(.fxe) { grid-template-columns: 40px 1fr 80px 6.5rem; } .fixbox :global(.fxe > .fxc) { display: none; } .fixbox :global(.fxe .why) { grid-column: 2 / 5; grid-row: 2; font-size: .82rem; }
+  }
 </style>
