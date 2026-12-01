@@ -596,6 +596,8 @@ import { GAMES, meta } from '../lib/data';
     // Shared weaknesses and coverage gaps, with Pokémon, moves and Tera types that patch them. Clicking a suggestion fills an
     // empty slot / move slot (or replaces the Pokémon picked in "Replaces"); Undo puts the team back.
     let fixUndo: { id: string; mons: string; sel: number } | null = null;
+    // "Starts with" letters for the Pokémon suggestions (Alphabet Draw); starts from the pick list's letter filter if one is on
+    let fixLetters = filters.find((f) => f.t === 'letter')?.v ?? '';
     const boxImg = (s2: Sp) => `<img class="bx" src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" />`;
     const fixMove = (id: string): FixMove | null => { const x = idx.moves[id]; if (!x) return null; const md = tb.moves[id]; return { id, name: x[0], type: moveType(id), cat: x[2], pow: md?.[0] ?? null, acc: md?.[1] ?? null }; };
     const drawFix = () => {
@@ -612,6 +614,7 @@ import { GAMES, meta } from '../lib/data';
         if (onTeam.has(s2[1].split('-')[0]) || /-(Mega|Gmax|Totem|Eternamax)/.test(s2[1]) || !legal(i)) return;
         const tier = tierOf(i); if (!ctx.lcOnly && (tier === 'NFE' || tier === 'LC')) return;
         if (byGame && !learnOf(i).length) return;
+        if (fixLetters && !fixLetters.includes(letterOfName(s2[1].replace(/-.*$/, '')))) return;
         cands.push({ i, name: s2[1], types: s2[2], abilities: abilitiesOf(s2), bst: tb.stats[i].reduce((a, b) => a + b, 0) });
       });
       const r = report(members, cands, { tera: fv !== '7' && fv !== '8', learnable: (k) => learnOf(spIndex.get(t.mons[k].sp)!).map(fixMove).filter(Boolean) as FixMove[] });
@@ -624,15 +627,23 @@ import { GAMES, meta } from '../lib/data';
         ? `<ul class="fxp">${r.problems.map((p) => (p.kind === 'def' ? `<li class="bad"><span class="bang" aria-hidden="true">!</span>${chip(p.t)}<span><b>Weak to ${p.t}:</b> ${esc(p.text)}</span></li>` : `<li class="bad off"><span class="bang" aria-hidden="true">!</span><span><b>Can't hit super effectively:</b></span><span class="fxt">${p.t.split(',').map(chip).join('')}</span></li>`)).join('')}</ul>`
         : `<p class="fxok">✓ No shared weaknesses${hasMoves ? ' and every type is hit super effectively' : ''}.</p>`;
       if (!hasMoves) h += '<p class="note">Add attacking moves to check which types the team can\'t hit.</p>';
-      if (r.mons.length) {
+      if (r.mons.length || (fixLetters && r.problems.length)) {
         const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${members.map((x) => `<option value="${x.k}"${x.k === r.worst ? ' selected' : ''}>${esc(x.name)}${x.k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
-        h += `<div class="fxsec"><h4>Pokémon that patch this</h4>${rep}</div><div class="fxl">${r.mons.map((x) => { const s2 = idx.species[x.c.i]; return `<div class="fxr fxm">${boxImg(s2)}<b>${esc(s2[1])}</b><span class="fxt">${s2[2].map(chip).join('')}</span><span class="why">${esc(x.why.join(' · '))}${x.ab ? ` <i class="soft">(${esc(x.ab)})</i>` : ''}</span><button type="button" class="sm" data-fx="mon" data-i="${x.c.i}" data-ab="${esc(x.ab)}">${full ? 'Swap in' : 'Add'}</button></div>`; }).join('')}</div>`;
+        const let_ = `<label class="lab2" title="Only suggest Pokémon starting with these letters (type TC for T or C; Irons and Tapus count by their second word)">Starts with <input class="field fxlet" id="fxlet" value="${esc(fixLetters)}" placeholder="Any" maxlength="26" autocomplete="off" spellcheck="false" /></label>`;
+        const none = `<p class="note">No legal Pokémon starting with ${fixLetters.split('').join(' or ')} patch this.</p>`;
+        h += `<div class="fxsec"><h4>Pokémon that patch this</h4>${let_}${rep}</div>${r.mons.length ? '' : none}<div class="fxl">${r.mons.map((x) => { const s2 = idx.species[x.c.i]; return `<div class="fxr fxm">${boxImg(s2)}<b>${esc(s2[1])}</b><span class="fxt">${s2[2].map(chip).join('')}</span><span class="why">${esc(x.why.join(' · '))}${x.ab ? ` <i class="soft">(${esc(x.ab)})</i>` : ''}</span><button type="button" class="sm" data-fx="mon" data-i="${x.c.i}" data-ab="${esc(x.ab)}">${full ? 'Swap in' : 'Add'}</button></div>`; }).join('')}</div>`;
       }
       if (r.moves.length) h += `<div class="fxsec"><h4>Coverage moves your team can learn</h4></div><div class="fxl">${r.moves.map((x) => { const m = t.mons[x.k]; const free = m.moves.findIndex((id, q) => q < 4 && !id) >= 0 || m.moves.length < 4; return `<div class="fxr fxv">${boxImg(spOf(m))}<span><b>${nm(x.k)}</b>: ${esc(x.mv.name)}</span><span class="fxc">${chip(x.mv.type)}</span><span class="pw"><small>Pow</small> ${x.mv.pow ?? '—'}</span><span class="why">Hits ${x.gaps.join(', ')}</span><button type="button" class="sm" data-fx="move" data-k="${x.k}" data-id="${x.mv.id}" title="${free ? 'Put it in an empty move slot' : 'All 4 move slots are used: opens this Pokémon so you can swap a move'}">${free ? 'Add move' : 'Open'}</button></div>`; }).join('')}</div>`;
       if (r.tera.length) h += `<div class="fxsec"><h4>Tera types</h4></div><div class="fxl">${r.tera.map((x) => { const m = t.mons[x.k]; return `<div class="fxr fxe"><span class="fxc">${chip(x.t)}</span>${boxImg(spOf(m))}<span><b>${nm(x.k)}</b> → Tera</span>${chip(x.tera)}<span class="why">${esc(cap(x.note))}${m.tera === x.tera ? ' <i class="soft">(already set)</i>' : ''}</span><button type="button" class="sm" data-fx="tera" data-k="${x.k}" data-t="${x.tera}"${m.tera === x.tera ? ' disabled' : ''}>Set Tera</button></div>`; }).join('')}</div>`;
       box.innerHTML = h;
     };
     $('fix').addEventListener('click', () => { const box = $('fixbox'); box.hidden = !box.hidden; $('fix').setAttribute('aria-expanded', String(!box.hidden)); $('fix').classList.toggle('on', !box.hidden); fixUndo = null; drawFix(); });
+    $('fixbox').addEventListener('input', (e) => {
+      const el = e.target as HTMLInputElement; if (el.id !== 'fxlet') return;
+      fixLetters = [...new Set(el.value.toUpperCase().replace(/[^A-Z]/g, '').split(''))].join('');
+      drawFix(); // the panel is redrawn, so put the cursor back in the box
+      const f = document.getElementById('fxlet') as HTMLInputElement | null; if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
+    });
     $('fixbox').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
       if (el.closest('#fxx')) { $('fixbox').hidden = true; $('fix').setAttribute('aria-expanded', 'false'); $('fix').classList.remove('on'); return; }
@@ -1039,6 +1050,8 @@ import { GAMES, meta } from '../lib/data';
   :global(html[data-theme='dark']) .fixbox :global(.fxok) { color: #7bd35a; }
   .fixbox :global(.fxsec) { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .8rem 0 .3rem; }
   .fixbox :global(.fxsec h4) { margin: 0; font-size: .92rem; }
+  .fixbox :global(.fxlet) { width: 5.5rem; text-transform: uppercase; letter-spacing: .08em; }
+  .fixbox :global(.fxlet::placeholder) { text-transform: none; letter-spacing: 0; }
   .fixbox :global(.fxl) { display: flex; flex-direction: column; }
   .fixbox :global(.fxr) { display: grid; align-items: center; gap: .5rem; padding: .2rem .3rem; border-bottom: 1px solid var(--line); font-size: .9rem; min-height: 34px; }
   .fixbox :global(.fxr:nth-child(odd)) { background: rgb(0 0 0 / .025); }
