@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30",
+ "updated": "2026-12-01",
  "formats": [
   {
    "id": "sm-gen8doublesou_2024-09_1500",
@@ -7223,10 +7223,10 @@
    "def": true,
    "label": "Reg M-C",
    "source": "Limitless tournaments",
-   "period": "2026-11-13 to 2026-11-30",
+   "period": "2026-11-14 to 2026-11-30",
    "tours": 91,
-   "total": 4306,
-   "battles": 10563,
+   "total": 4354,
+   "battles": 10672,
    "events": []
   },
   {
