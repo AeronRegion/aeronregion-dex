@@ -64,6 +64,10 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         </nav>
         <button type="button" class="mode" id="mode" aria-label="Switch to dark mode" title="Dark mode"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
         <a class="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span aria-hidden="true">↗</span></a>
+        <div class="more hacct" id="acct">
+          <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><span class="acn">Sign in</span><span class="car">▾</span></button>
+          <div class="menu amenu" id="amenu"></div>
+        </div>
         <form class="find" action="/pokedex/" role="search"><input id="find" placeholder="Search…" autocomplete="off" aria-label="Search" /></form>
       </div>
     </header>
@@ -89,8 +93,27 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
       // Header search (and any input with data-find): themed suggestions, jump to the page on pick/enter.
       import { autocomplete, acKey } from '../lib/ac';
       // signed in (optional account): keep the saved teams current for "Add set to Teambuilder" and the calc
-      import { backgroundSync } from '../lib/sync';
+      import { backgroundSync, account, signInUrl, signOut } from '../lib/sync';
       backgroundSync();
+      // Header account menu (optional sign-in; only Teambuilder teams use it)
+      const G = '<span class="gi"><svg viewBox="0 0 48 48" width="14" height="14" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg></span>';
+      const D = '<span class="gi"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg></span>';
+      const escH = (t: string) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+      const drawAcct = () => {
+        const a = account(), btn = document.querySelector<HTMLElement>('#acct .acn')!, menu = document.getElementById('amenu')!;
+        btn.textContent = a ? a.name : 'Sign in';
+        document.querySelector('#acct .acb')!.setAttribute('aria-label', a ? `Account: ${a.name}` : 'Sign in');
+        menu.innerHTML = a
+          ? `<p>Signed in as <b>${escH(a.name)}</b>${a.ign && a.ign !== a.name ? ` <i>(${escH(a.ign)})</i>` : ''}. Your Teambuilder teams sync to every device you sign in on.</p><a href="/team/">My teams</a><button type="button" id="asignout">Sign out</button>`
+          : `<p>Optional: sign in to keep your Teambuilder teams on every device. Same account as AR Events.</p><a href="${escH(signInUrl('google'))}">${G}Sign in with Google</a><a href="${escH(signInUrl('discord'))}">${D}Sign in with Discord</a>`;
+      };
+      drawAcct();
+      window.addEventListener('ardex-account', drawAcct);
+      window.addEventListener('storage', (e) => { if (e.key === 'ardex-acct') drawAcct(); });
+      document.getElementById('amenu')!.addEventListener('click', (e) => {
+        if (!(e.target as HTMLElement).closest('#asignout')) return;
+        signOut().then(() => { drawAcct(); window.dispatchEvent(new CustomEvent('ardex-account')); });
+      });
       let names: Promise<[string, string, string, string?, string?][]> | null = null;
       const loadNames = () => (names ??= fetch('/names.json').then((r) => r.json()));
       const items = async () => (await loadNames()).map(([label, value, sub, type, cat]) => ({ label, value, sub, type, cat }));
@@ -175,6 +198,18 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .mode .sun { display: none; }
   :global(html[data-theme='dark']) .mode .sun { display: inline; }
   :global(html[data-theme='dark']) .mode .moon { display: none; }
+  /* optional account (Teambuilder sync); menu filled in by the script below */
+  .acb { max-width: 11rem; }
+  .acb:active { box-shadow: inset 0 1px 3px rgb(0 0 0 / .35); }
+  .acb:focus-visible { outline: 2px solid #59c4fb; outline-offset: 1px; }
+  .acn { overflow: hidden; text-overflow: ellipsis; }
+  .amenu { left: auto; right: 0; min-width: 240px; }
+  .amenu :global(p) { margin: .35rem .8rem .45rem; color: var(--on-brick-soft); font-size: .82rem; white-space: normal; max-width: 15rem; }
+  .amenu :global(a) { display: flex; align-items: center; gap: .55rem; padding: .5rem .8rem; text-decoration: none; color: var(--on-brick); font-weight: 600; white-space: nowrap; }
+  .amenu :global(a:hover), .amenu :global(a:focus-visible) { background: var(--brick); outline: 2px solid #fff; outline-offset: -2px; }
+  .amenu :global(button) { all: unset; display: flex; align-items: center; gap: .55rem; padding: .5rem .8rem; color: var(--on-brick); font-weight: 600; cursor: pointer; }
+  .amenu :global(button:hover), .amenu :global(button:focus-visible) { background: var(--brick); outline: 2px solid #fff; outline-offset: -2px; }
+  .amenu :global(.gi) { background: #fff; border-radius: 3px; padding: 2px; display: inline-flex; }
   .find { width: 190px; position: relative; }
   .find input { width: 100%; font: inherit; font-size: .9rem; padding: .38rem .7rem; border: 2px solid var(--brick); background: var(--card); color: var(--ink); }
   @media (max-width: 700px) {
@@ -182,11 +217,15 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     .brand { margin-right: auto; }
     .nav { flex: none; gap: .9rem; justify-content: flex-start; }
     .home, .more > button { height: 44px; font-size: .95rem; }
-    .find { flex: 1 1 200px; order: 9; padding: .1rem 0 .5rem; }
+    .find { flex: 1 1 150px; order: 9; padding: .1rem 0 .5rem; }
     .mode { order: 10; margin: -.4rem -.4rem 0 0; }
     .menu { left: auto; right: -.6rem; }
     .ar { order: 11; font-size: .85rem; padding: .32rem .5rem; margin: -.4rem 0 0 0; }
     .arl { display: none; }
+    .hacct { order: 12; margin: -.4rem -.4rem 0 0; }
+    .hacct > .menu { right: -.4rem; }
+    .more > .acb { padding: .32rem .5rem; font-size: .85rem; height: auto; margin: 0; border: 2px solid var(--brick); color: var(--on-brick); }
+    .acn, .acb .car { display: none; }
     .ar::before { content: "AR"; }
   }
   main { padding: 1.4rem 0 1rem; }

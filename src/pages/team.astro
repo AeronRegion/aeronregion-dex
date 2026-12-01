@@ -580,6 +580,7 @@ import { GAMES, meta } from '../lib/data';
       else if (JSON.stringify(teams[cur]) !== before) { drawStrip(); drawEd(); }
     };
     window.addEventListener('ardex-teams-synced', reloadTeams);
+    window.addEventListener('ardex-account', () => { if (!$('tlist').hidden) drawList(); });
     // coming back to this tab: pick up changes made on another device
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && account() && tb) syncTeams(); });
     // another ARdex tab saved: don't overwrite it with this tab's older copy

@@ -17,6 +17,8 @@ type T = { id: string; u?: number; h?: string; name?: string; mons?: { sp?: stri
 
 const get = <V>(k: string, d: V): V => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
 const put = (k: string, v: unknown) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+// header menu and Teambuilder box redraw when signing in or out
+const setAcct = (a: Acct | null) => { const was = localStorage.getItem(ACCT); put(ACCT, a); if (localStorage.getItem(ACCT) !== was) window.dispatchEvent(new CustomEvent('ardex-account')); };
 
 // small string hash (cyrb53)
 const hash = (s: string) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
@@ -27,7 +29,8 @@ const fp = (t: T) => { const { u, h, ...rest } = t; return hash(JSON.stringify(r
 const blankTeam = (t: T) => (!t.name || t.name === 'Untitled team') && !(t.mons ?? []).some((m) => m && m.sp);
 
 export const account = (): Acct | null => get<Acct | null>(ACCT, null);
-const signedInUrl = () => location.origin + '/team/?signedin=1';
+// comes back to the page you signed in from, with ?signedin=1 so it syncs straight away
+const signedInUrl = () => { const u = new URL(location.href); u.hash = ''; u.searchParams.set('signedin', '1'); return u.href; };
 export const signInUrl = (p: 'google' | 'discord') => `${API}/auth/${p}?next=${encodeURIComponent(signedInUrl())}`;
 
 /** Marks local changes since the last sync. Returns the teams to send, the deletions and whether anything changed. */
@@ -68,7 +71,7 @@ export function syncTeams(opts: { onlyIfDirty?: boolean } = {}): Promise<SyncRes
     if (res.status === 401) { forget(); return null; }
     if (!res.ok) return null;
     const data = await res.json() as { user: Acct; teams: T[]; gone: { id: string; t: number }[] };
-    put(ACCT, data.user); put(LAST, Date.now());
+    setAcct(data.user); put(LAST, Date.now());
     // edited while we were waiting: keep the edit, sync again
     if (localStorage.getItem(KEY) !== s.raw) { again = true; return { user: data.user, changed: false }; }
     // what the account has counts as unedited here (no new u until it's actually changed)
@@ -96,11 +99,16 @@ export function queueSync() {
 
 /** Pages other than the Teambuilder: refresh now and then so "Add set to team" lists are current. */
 export function backgroundSync() {
-  if (!account() || Date.now() - get<number>(LAST, 0) < 60_000) return;
+  const p = new URLSearchParams(location.search);
+  // back from signing in (the Teambuilder handles its own return)
+  if (p.has('signedin') && location.pathname !== '/team/') { p.delete('signedin'); history.replaceState(null, '', location.pathname + (p.size ? '?' + p : '') + location.hash); syncTeams(); return; }
+  if (account()) { if (Date.now() - get<number>(LAST, 0) >= 60_000) syncTeams(); return; }
+  // signed in on events.aeronregion.net but not known here yet: ask once per browser session
+  try { if (sessionStorage.getItem('ardex-acct-checked')) return; sessionStorage.setItem('ardex-acct-checked', '1'); } catch { return; }
   syncTeams();
 }
 
-function forget() { put(ACCT, null); put(SNAP, null); put(GONE, null); put(LAST, null); }
+function forget() { setAcct(null); put(SNAP, null); put(GONE, null); put(LAST, null); }
 
 /** Signs out of the account. Teams stay in this browser. */
 export async function signOut() {
