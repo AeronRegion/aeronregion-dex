@@ -59,9 +59,9 @@ import { GAMES, meta } from '../lib/data';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
-    type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
+    type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; megas: [string | null, number, number][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
-    type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string };
+    type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string; baseAb?: string };
     type Team = { id: string; name: string; fmt: string; mons: Mon[] };
 
     const $ = (id: string) => document.getElementById(id)!;
@@ -97,6 +97,37 @@ import { GAMES, meta } from '../lib/data';
     const moveName = (id: string) => { const hp = id.match(/^hiddenpower-(\w+)$/); if (hp) return `Hidden Power [${cap(hp[1])}]`; return idx.moves[id]?.[0] ?? ''; };
     const moveType = (id: string) => { const hp = id.match(/^hiddenpower-(\w+)$/); if (hp) return cap(hp[1]); return idx.moves[id]?.[1] ?? ''; };
     const newMon = (i: number): Mon => { const s = idx.species[i]; return { sp: s[0], ab: abilitiesOf(s)[0] ?? '', item: '', moves: ['', '', '', ''], nature: 'Serious', evs: [0, 0, 0, 0, 0, 0], ivs: [31, 31, 31, 31, 31, 31], level: 50, tera: s[2][0] }; };
+    // Mega Evolution: a Mega always holds its Mega Stone (Rayquaza-Mega needs Dragon Ascent instead) and can't Terastallize.
+    // tb.megas rows: [stone | null, base species index, Mega species index]
+    const megaOf = (i: number) => tb.megas?.find((x) => x[2] === i);
+    const isMega = (m: Mon) => !!megaOf(spIndex.get(m.sp) ?? -1);
+    const firstAb = (i: number) => abilitiesOf(idx.species[i])[0] ?? '';
+    // a Mega picked straight from the list comes with its stone (Rayquaza with Dragon Ascent)
+    const withStone = (m: Mon) => {
+      const me = megaOf(spIndex.get(m.sp) ?? -1); if (!me) return;
+      if (me[0]) m.item = me[0];
+      else if (!m.moves.includes('dragonascent')) { const j = m.moves.findIndex((x) => !x); m.moves[j >= 0 ? j : 0] = 'dragonascent'; }
+      if (!m.baseAb) m.baseAb = firstAb(me[1]);
+    };
+    // after an item change: the base Pokémon holding its Mega Stone becomes the Mega (EVs, moves and nature kept);
+    // a Mega given another item goes back to its base form and ability. Returns a message when the form changed.
+    const megaSync = (m: Mon): string => {
+      const i = spIndex.get(m.sp); if (i == null) return '';
+      const me = megaOf(i);
+      if (me) {
+        if (me[0] === null || me[0] === m.item) return '';
+        const other = tb.megas.find((x) => x[1] === me[1] && x[0] === m.item && x[2] !== i);
+        if (other) { m.sp = idx.species[other[2]][0]; m.ab = firstAb(other[2]); return `${m.item}: now ${idx.species[other[2]][1]}.`; }
+        const base = idx.species[me[1]], abs = abilitiesOf(base);
+        m.sp = base[0]; m.ab = m.baseAb && abs.includes(m.baseAb) ? m.baseAb : abs[0] ?? ''; delete m.baseAb;
+        return `${base[1]} went back to its normal form (a Mega needs its Mega Stone).`;
+      }
+      const mg = m.item ? tb.megas?.find((x) => x[1] === i && x[0] === m.item) : undefined;
+      if (!mg) return '';
+      m.baseAb = m.ab; m.sp = idx.species[mg[2]][0]; m.ab = firstAb(mg[2]);
+      return `${m.item}: ${idx.species[i][1]} is now ${idx.species[mg[2]][1]}. Megas can't Terastallize.`;
+    };
+    const megaFix = (m: Mon) => { if (isMega(m) && !m.item) withStone(m); return megaSync(m); };
     // Pokémon Champions: Stat Points (66 total, 32 per stat) instead of EVs; always Lv 50 with 31 IVs.
     // The first point is worth 4 EVs and each one after it 8, so 32 SP = 252 EVs.
     const champ = () => team().fmt === 'champ';
@@ -138,7 +169,7 @@ import { GAMES, meta } from '../lib/data';
       set: (v: unknown) => { try { localStorage.setItem(KEY, JSON.stringify(v)); queueSync(); return true; } catch { return false; } },
     };
     // saved teams, minus Pokémon this data doesn't know; old item names matched to current ones
-    const loadTeams = (): Team[] => (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } return m; }) }));;
+    const loadTeams = (): Team[] => (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } megaFix(m); return m; }) }));;
     const team = () => teams[cur];
     let savedTimer = 0;
     const save = () => {
@@ -159,7 +190,7 @@ import { GAMES, meta } from '../lib/data';
       const c = champ();
       const lv = c ? 50 : m.level; if (lv !== 100) lines.push(`Level: ${lv}`);
       if (m.shiny) lines.push('Shiny: Yes');
-      if (m.tera) lines.push(`Tera Type: ${m.tera}`);
+      if (m.tera && !isMega(m)) lines.push(`Tera Type: ${m.tera}`);
       const ev = statLine((c ? m.evs.map(spToEv) : m.evs) as Set6, 0); if (ev) lines.push(`EVs: ${ev}`);
       lines.push(`${m.nature} Nature`);
       const iv = c ? '' : statLine(m.ivs, 31); if (iv) lines.push(`IVs: ${iv}`);
@@ -186,6 +217,7 @@ import { GAMES, meta } from '../lib/data';
         if (x.evs) m.evs = x.evs as Set6; if (x.ivs) m.ivs = x.ivs as Set6;
         m.moves = x.moves.map((n) => moveId(n, TYPES)).filter((id) => idx.moves[id] || /^hiddenpower-\w+$/.test(id)).slice(0, 4);
         while (m.moves.length < 4) m.moves.push('');
+        megaFix(m);
         out.push(m); if (out.length >= 14) break;
       }
       return { out, miss, looksSp };
@@ -281,7 +313,7 @@ import { GAMES, meta } from '../lib/data';
               <label><small>Level</small><input class="field" id="f-lv" type="number" min="1" max="100" value="${c ? 50 : m.level}"${c ? ' disabled title="Champions battles are always Lv. 50"' : ''} /></label>
               <label><small>Gender</small><select class="field" id="f-gen"><option value=""${!m.gender ? ' selected' : ''}>—</option><option value="M"${m.gender === 'M' ? ' selected' : ''}>M</option><option value="F"${m.gender === 'F' ? ' selected' : ''}>F</option></select></label>
               <label><small>Shiny</small><span class="shinybox"><input type="checkbox" id="f-shiny"${m.shiny ? ' checked' : ''} /></span></label>
-              <label><small>Tera</small><select class="field" id="f-tera">${[...TYPES, 'Stellar'].map((x) => `<option${x === m.tera ? ' selected' : ''}>${x}</option>`).join('')}</select></label>
+              <label><small>Tera</small>${isMega(m) ? '<select class="field" id="f-tera" disabled title="Mega Evolved Pokémon can\'t Terastallize"><option>Mega</option></select>' : `<select class="field" id="f-tera">${[...TYPES, 'Stellar'].map((x) => `<option${x === m.tera ? ' selected' : ''}>${x}</option>`).join('')}</select>`}</label>
             </div>
             <div class="types">${s[2].map(chip).join(' ')} <a href="${s[5]}" class="dexl">Dex page</a></div>
           </div>
@@ -460,9 +492,9 @@ import { GAMES, meta } from '../lib/data';
       const choose = (key: string) => {
         if (field) field.dataset.picked = '1';
         if (kind === 'mv') { m.moves[slot] = key; save(); const next = slot + 1; drawEd(); if (next < 4) ed.querySelectorAll<HTMLInputElement>('.mvin')[next]?.focus(); return; }
-        if (kind === 'sp') { const n = +key; t.mons[sel] = { ...newMon(n), level: m.level }; save(); drawTeams(); drawStrip(); drawEd(); focusNext('#f-ab'); return; }
+        if (kind === 'sp') { const n = +key; t.mons[sel] = { ...newMon(n), level: m.level }; withStone(t.mons[sel]); save(); drawTeams(); drawStrip(); drawEd(); focusNext('#f-ab'); return; }
         if (kind === 'ab') { m.ab = key; save(); drawEd(); focusNext('#f-item'); return; }
-        m.item = tb.items[+key][0]; save(); drawEd(); focusNext('.mvin');
+        m.item = tb.items[+key][0]; const mm = megaSync(m); if (mm) { say(mm); drawStrip(); } save(); drawEd(); focusNext('.mvin');
       };
       // Leaving a box: typed text becomes a real entry (exact name, else the best match, like Showdown); otherwise the box goes back to what's saved.
       // No redraw here, so the click that caused the blur still lands where it was aimed.
@@ -482,6 +514,8 @@ import { GAMES, meta } from '../lib/data';
         if (k === 'item') {
           const key = v ? best(v, tb.items.map(([n]) => [n, n])) : '';
           if (key !== undefined) { m.item = key; save(); }
+          // the form changed (Mega Stone added or removed): redraw a moment later so the click that caused the blur still lands
+          const mm = megaSync(m); if (mm) { save(); say(mm); setTimeout(() => { drawStrip(); drawEd(); }, 150); }
           inp.value = m.item;
           const src = itemIcon(m.item); ed.querySelectorAll<HTMLImageElement>('.itemic, .whoitem').forEach((im) => { if (src) im.src = src; im.hidden = !src; });
           return;
@@ -581,6 +615,7 @@ import { GAMES, meta } from '../lib/data';
         cands.push({ i, name: s2[1], types: s2[2], abilities: abilitiesOf(s2), bst: tb.stats[i].reduce((a, b) => a + b, 0) });
       });
       const r = report(members, cands, { tera: fv !== '7' && fv !== '8', learnable: (k) => learnOf(spIndex.get(t.mons[k].sp)!).map(fixMove).filter(Boolean) as FixMove[] });
+      r.tera = r.tera.filter((x) => !isMega(t.mons[x.k])); // Megas can't Terastallize
       const nm = (k: number) => esc(spOf(t.mons[k])[1]);
       const full = members.length >= 6 && !t.mons.some(isEmpty);
       const hasMoves = members.some((x) => x.moves.some((mv) => mv.cat !== 'Status'));
