@@ -92,3 +92,4 @@
 - 30 NOV 2026: Mega Evolutions page: Mega Latias and Mega Latios moved from ORAS to X & Y (Bulbapedia's split: X & Y 30, ORAS 18). Z-A / Mega Dimension split checked against Serebii, no change.
 - 2026-11-30: Dynamax, Terastallization and Stellar type pages: Gen 8+ box icons that PokeAPI's Gen VII icon set lacks now fall back to the regular sprite (same data-fb fallback as the other tables), instead of showing broken images
 - 30 NOV 2026: Form icons/art fixed where PokeAPI spells forms differently (Ogerpon masks, Necrozma Dusk Mane/Dawn Wings): prepare.mjs apiForm(); generated files patched.
+- 30 NOV 2026: Teambuilder: "Starts with" letter filter (type 1-3 letters in the Pokémon box -> Filter by: Starts with M or K; Irons and Tapus count by their second word); ?letters=MK opens the builder with it (linked from events).

@@ -198,8 +198,13 @@ import { GAMES, meta } from '../lib/data';
     };
     const sortState: Record<string, { by: string; dir: number } | null> = {};
     // Showdown-style Pokémon filters: type, ability or move chips; a Pokémon must match all of them
-    type Filt = { t: 'type' | 'ability' | 'move'; v: string; label: string };
+    type Filt = { t: 'type' | 'ability' | 'move' | 'letter'; v: string; label: string };
     const filters: Filt[] = [];
+    // Letter filter (Alphabet Draw events): the letter a Pokémon counts under; Irons and Tapus use their second word.
+    // ?letters=MK opens the builder with that filter (linked from events.aeronregion.net).
+    const letterOfName = (name: string) => (/^(Iron|Tapu) /.test(name) ? name.split(' ')[1][0] : name[0]).toUpperCase();
+    const letterFilt = (ls: string): Filt => { const L = [...new Set(ls.toUpperCase().replace(/[^A-Z]/g, '').split(''))].join(''); return { t: 'letter', v: L, label: `Starts with ${L.split('').join(' or ')}` }; };
+    { const lp = new URLSearchParams(location.search).get('letters'); if (lp && /[a-z]/i.test(lp)) filters.push(letterFilt(lp)); }
     let allAb: string[] | null = null;
     const ALL_ABILITIES = () => (allAb ??= [...new Set(idx.species.flatMap((x) => [...x[6], ...(x[7] ? [x[7]] : [])]))].sort());
     const bboxCache = new Map<string, Promise<number[] | null>>();
@@ -333,19 +338,23 @@ import { GAMES, meta } from '../lib/data';
         const st = sortState[k]; if (!st) return keys;
         return [...keys].sort((a, b) => { const va = sortVal(k, a, st.by), vb = sortVal(k, b, st.by); const c = typeof va === 'number' ? (vb as number) - va : String(va).localeCompare(String(vb)); return st.dir * c || nameOf(k, a).localeCompare(nameOf(k, b)); });
       };
-      const passes = (x: number) => filters.every((f) => f.t === 'type' ? idx.species[x][2].includes(f.v) : f.t === 'ability' ? abilitiesOf(idx.species[x]).includes(f.v) : learnOf(x).includes(f.v));
+      const passes = (x: number) => filters.every((f) => f.t === 'letter' ? f.v.includes(letterOfName(idx.species[x][1].replace(/-.*$/, ''))) : f.t === 'type' ? idx.species[x][2].includes(f.v) : f.t === 'ability' ? abilitiesOf(idx.species[x]).includes(f.v) : learnOf(x).includes(f.v));
       const filtEl = list.querySelector<HTMLElement>('.mfilt')!;
       const drawFilt = () => {
         filtEl.hidden = kind !== 'sp' || !filters.length;
         filtEl.innerHTML = 'Filters: ' + filters.map((f, q) => `<button type="button" class="fchip" data-q="${q}" title="Remove this filter">${esc(f.label)} ×</button>`).join('') + '<span class="soft"> (Backspace in an empty box removes the last one)</span>';
       };
       const suggest = (v: string) => {
-        if (kind !== 'sp' || v.length < 2) return '';
+        if (kind !== 'sp' || !v) return '';
         const has = (t: string, val: string) => filters.some((f) => f.t === t && f.v === val);
+        // one to three letters typed: offer "Starts with M or K" (Alphabet Draw)
+        const lf = /^[a-z]{1,3}$/.test(v) ? letterFilt(v) : null;
+        const lt = lf && !has('letter', lf.v) ? [['letter', lf.v, lf.label]] : [];
+        if (v.length < 2) return lt.length ? `<div class="fsug">Filter by: <button type="button" class="fadd" data-t="letter" data-v="${lf!.v}" data-l="${esc(lf!.label)}">${esc(lf!.label)}</button></div>` : '';
         const ty = TYPES.filter((x) => x.toLowerCase().startsWith(v) && !has('type', x)).map((x) => ['type', x, x + ' type']);
         const ab = ALL_ABILITIES().filter((x) => x.toLowerCase().startsWith(v) && !has('ability', x)).slice(0, 3).map((x) => ['ability', x, x + ' (ability)']);
         const mv = Object.keys(idx.moves).filter((x) => idx.moves[x][0].toLowerCase().startsWith(v) && !has('move', x)).slice(0, 3).map((x) => ['move', x, idx.moves[x][0] + ' (move)']);
-        const all = [...ty, ...ab, ...mv];
+        const all = [...lt, ...ty, ...ab, ...mv];
         return all.length ? `<div class="fsug">Filter by: ${all.map(([t, val, label]) => `<button type="button" class="fadd" data-t="${t}" data-v="${esc(val)}" data-l="${esc(label.replace(/ \((ability|move)\)$/, '').replace(/ type$/, ''))}">${esc(label)}</button>`).join('')}</div>` : '';
       };
       const poolOf = (k: Kind): string[] => k === 'mv' ? movePool : k === 'sp' ? idx.species.map((_, x) => String(x)).filter((x) => !filters.length || passes(+x)) : k === 'ab' ? abilitiesOf(s) : tb.items.map((_, x) => String(x));
