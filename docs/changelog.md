@@ -91,3 +91,4 @@
 - 2026-11-29: New Terastallization and Dynamax & G-Max pages (rules, Max Move power table, every Max and G-Max Move, Tera picks from VGC)
 - 30 NOV 2026: Mega Evolutions page: Mega Latias and Mega Latios moved from ORAS to X & Y (Bulbapedia's split: X & Y 30, ORAS 18). Z-A / Mega Dimension split checked against Serebii, no change.
 - 2026-11-30: Dynamax, Terastallization and Stellar type pages: Gen 8+ box icons that PokeAPI's Gen VII icon set lacks now fall back to the regular sprite (same data-fb fallback as the other tables), instead of showing broken images
+- 30 NOV 2026: Form icons/art fixed where PokeAPI spells forms differently (Ogerpon masks, Necrozma Dusk Mane/Dawn Wings): prepare.mjs apiForm(); generated files patched.

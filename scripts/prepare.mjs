@@ -45,8 +45,15 @@ const areaLoc = Object.fromEntries(T.location_areas.map((r) => [r.id, r.location
 const encBy = by(T.encounters, 'pokemon_id');
 
 const apiById = new Map(T.pokemon.map((r) => [r.id, r]));
+// Forms PokéAPI spells differently from Showdown: "ogerpon-wellspring-mask", "necrozma-dusk" (Dusk-Mane)
+function apiForm(sp) {
+  if (!sp.forme) return null;
+  const b = Dex.species.get(sp.baseSpecies).id, f = sp.forme.toLowerCase().replace(/[^a-z0-9-]/g, '');
+  for (const k of [`${b}${f.replace(/-/g, '')}mask`, `${b}${f.split('-')[0]}`]) if (apiPokemon.has(k)) return apiPokemon.get(k);
+  return null;
+}
 function apiFor(sp) {
-  return apiPokemon.get(sp.id) ?? (sp.forme ? null : apiById.get(String(sp.num)))
+  return apiPokemon.get(sp.id) ?? apiForm(sp) ?? (sp.forme ? null : apiById.get(String(sp.num)))
     ?? apiPokemon.get(Dex.species.get(sp.baseSpecies).id) ?? apiById.get(String(sp.num));
 }
 function locations(apiId) {
