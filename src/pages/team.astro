@@ -340,25 +340,9 @@ import { GAMES, meta } from '../lib/data';
       };
       const passes = (x: number) => filters.every((f) => f.t === 'letter' ? f.v.includes(letterOfName(idx.species[x][1].replace(/-.*$/, ''))) : f.t === 'type' ? idx.species[x][2].includes(f.v) : f.t === 'ability' ? abilitiesOf(idx.species[x]).includes(f.v) : learnOf(x).includes(f.v));
       const filtEl = list.querySelector<HTMLElement>('.mfilt')!;
-      // Always-visible "Starts with" box for Alphabet Draw (events.aeronregion.net): type TC to list only T and C Pokémon
       const drawFilt = () => {
-        filtEl.hidden = kind !== 'sp';
-        let lbox = filtEl.querySelector<HTMLElement>('.fletters'), chipsEl = filtEl.querySelector<HTMLElement>('.fchips');
-        if (!lbox) {
-          filtEl.innerHTML = '<label class="fletters">Starts with <input class="field lfin" maxlength="8" placeholder="e.g. TC" autocomplete="off" aria-label="Only Pokémon starting with these letters" /></label><span class="fchips"></span>';
-          lbox = filtEl.querySelector<HTMLElement>('.fletters')!; chipsEl = filtEl.querySelector<HTMLElement>('.fchips')!;
-          const lin = lbox.querySelector<HTMLInputElement>('input')!;
-          lin.addEventListener('input', () => {
-            const at = filters.findIndex((f) => f.t === 'letter'); if (at >= 0) filters.splice(at, 1);
-            if (/[a-z]/i.test(lin.value)) filters.unshift(letterFilt(lin.value));
-            fill(field?.value ?? '');
-          });
-          lin.addEventListener('mousedown', (e) => e.stopPropagation());
-        }
-        const lin = lbox.querySelector<HTMLInputElement>('input')!; const lf = filters.find((f) => f.t === 'letter');
-        if (document.activeElement !== lin) lin.value = lf ? lf.v : '';
-        const others = filters.map((f, q) => [f, q] as const).filter(([f]) => f.t !== 'letter');
-        chipsEl!.innerHTML = others.length ? ' Filters: ' + others.map(([f, q]) => `<button type="button" class="fchip" data-q="${q}" title="Remove this filter">${esc(f.label)} ×</button>`).join('') + '<span class="soft"> (Backspace in an empty box removes the last one)</span>' : '';
+        filtEl.hidden = kind !== 'sp' || !filters.length;
+        filtEl.innerHTML = 'Filters: ' + filters.map((f, q) => `<button type="button" class="fchip" data-q="${q}" title="Remove this filter">${esc(f.label)} ×</button>`).join('') + '<span class="soft"> (Backspace in an empty box removes the last one)</span>';
       };
       const suggest = (v: string) => {
         if (kind !== 'sp' || !v) return '';

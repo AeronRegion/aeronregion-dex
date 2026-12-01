@@ -94,4 +94,5 @@
 - 30 NOV 2026: Form icons/art fixed where PokeAPI spells forms differently (Ogerpon masks, Necrozma Dusk Mane/Dawn Wings): prepare.mjs apiForm(); generated files patched.
 - 30 NOV 2026: Teambuilder: "Starts with" letter filter (type 1-3 letters in the Pokémon box -> Filter by: Starts with M or K; Irons and Tapus count by their second word); ?letters=MK opens the builder with it (linked from events).
 - 30 NOV 2026: Teambuilder pick list has an always-visible "Starts with" box (type TC).
+- 01 DEC 2026: Removed the always-visible "Starts with" box again; back to the "Filter by: Starts with ..." button that appears after typing 1-3 letters (Grant preferred the button). ?letters= still opens with the filter chip.
 - 30 NOV 2026: VGC usage keeps rarely used Pokémon (under 0.5%: Showdown 20+ uses, team sheets 2+) with short lists, so Torracat etc. get a Usage row; data version 2 re-downloads every saved Showdown month once
