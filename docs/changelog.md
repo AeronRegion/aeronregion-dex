@@ -96,3 +96,4 @@
 - 30 NOV 2026: Teambuilder pick list has an always-visible "Starts with" box (type TC).
 - 01 DEC 2026: Removed the always-visible "Starts with" box again; back to the "Filter by: Starts with ..." button that appears after typing 1-3 letters (Grant preferred the button). ?letters= still opens with the filter chip.
 - 30 NOV 2026: VGC usage keeps rarely used Pokémon (under 0.5%: Showdown 20+ uses, team sheets 2+) with short lists, so Torracat etc. get a Usage row; data version 2 re-downloads every saved Showdown month once
+- 2026-12-01: Optional sign-in (Google/Discord, the same Aeron Region account as events.aeronregion.net) under the Teambuilder's team list: signed in, teams sync to the account and show up on every device (src/lib/sync.ts; also refreshed in the background on other pages, at most once a minute). Signed out, nothing changes

@@ -52,6 +52,7 @@ import { GAMES, meta } from '../lib/data';
   <script>
     import { autocomplete, CAT_SVG } from '../lib/ac';
     import { parseShowdown, moveId } from '../lib/showdown';
+    import { syncTeams, queueSync, account, signInUrl, signOut } from '../lib/sync';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
@@ -131,13 +132,15 @@ import { GAMES, meta } from '../lib/data';
     let cur = 0, sel = 0;
     const store = {
       get: () => { try { return JSON.parse(localStorage.getItem(KEY) ?? '[]'); } catch { return []; } },
-      set: (v: unknown) => { try { localStorage.setItem(KEY, JSON.stringify(v)); return true; } catch { return false; } },
+      set: (v: unknown) => { try { localStorage.setItem(KEY, JSON.stringify(v)); queueSync(); return true; } catch { return false; } },
     };
+    // saved teams, minus Pokémon this data doesn't know; old item names matched to current ones
+    const loadTeams = (): Team[] => (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } return m; }) }));;
     const team = () => teams[cur];
     let savedTimer = 0;
     const save = () => {
       const ok = store.set(teams);
-      $('saved').textContent = ok ? 'Saved in this browser' : "Couldn't save in this browser. Use Copy link to keep this team.";
+      $('saved').textContent = ok ? (account() ? 'Saved' : 'Saved in this browser') : "Couldn't save in this browser. Use Copy link to keep this team.";
       clearTimeout(savedTimer); savedTimer = window.setTimeout(() => ($('saved').textContent = ''), 2500);
       ($('cov') as HTMLAnchorElement).href = team().mons.some((m) => !isEmpty(m)) ? '/coverage/?team=' + encodeURIComponent(b64(exportText())) : '/coverage/';
     };
@@ -553,11 +556,38 @@ import { GAMES, meta } from '../lib/data';
         <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
         <div class="tboxes">${list2.map(({ t, k }) => `<div class="trow"><button type="button" class="tbox" data-k="${k}"><span class="tt"><span class="soft">[${esc(fmtLabel(t.fmt))}]</span> <b>${esc(t.name || 'Untitled team')}</b></span><span class="ti">${t.mons.map(boxIcon).join('')}</span></button>
           <button type="button" class="ta" data-a="edit" data-k="${k}" title="Edit">✎ Edit</button><button type="button" class="ta" data-a="dup" data-k="${k}" title="Duplicate">⧉ Copy</button><button type="button" class="ta del" data-a="del" data-k="${k}">${delArm === k ? 'Click again' : '🗑 Delete'}</button></div>`).join('') || '<p class="note">No teams here yet.</p>'}</div>
-        <p class="note">Teams are saved in this browser. Clearing your browser data (localStorage) deletes them, so use Copy link or Export to PokéPaste to keep a copy.</p></section>`;
+        ${acctBox()}</section>`;
     };
+    // Optional account (same as events.aeronregion.net): teams then follow you to every device. Nothing changes when signed out.
+    const G_SVG = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.3 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.3 0-9.7-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+    const D_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="#5865F2" d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.5 0L8.6 3a19.7 19.7 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.9 19.9 0 0 0 6 3l1.3-2.1a12.9 12.9 0 0 1-2-1l.5-.4a14.2 14.2 0 0 0 12.2 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>';
+    let acctMsg = '';
+    const acctBox = () => {
+      const a = account();
+      if (a) return `<div class="acct"><p>Signed in as <b>${esc(a.name)}</b>${a.ign && a.ign !== a.name ? ` <i class="soft">(${esc(a.ign)})</i>` : ''}. Your teams are saved to your Aeron Region account and show up on every device you sign in on.${acctMsg ? ` <span class="ok">${esc(acctMsg)}</span>` : ''}</p>
+        <button type="button" class="sm" id="signout">Sign out</button></div>`;
+      return `<div class="acct"><p>Teams are saved in this browser. Clearing your browser data deletes them. <b>Optional:</b> sign in to keep them on every device (same account as <a href="https://events.aeronregion.net">AR Events</a>).</p>
+        <div class="signins"><a class="sm signin" href="${esc(signInUrl('google'))}">${G_SVG}Sign in with Google</a><a class="sm signin" href="${esc(signInUrl('discord'))}">${D_SVG}Sign in with Discord</a></div></div>`;
+    };
+    // the account's teams came in: take them, staying on the same team
+    const reloadTeams = () => {
+      const id = teams[cur]?.id, before = JSON.stringify(teams[cur]);
+      teams = loadTeams(); if (!teams.length) teams.push(blank());
+      const k = teams.findIndex((t) => t.id === id); cur = k >= 0 ? k : Math.min(cur, teams.length - 1);
+      if (!teams[cur].mons[sel]) sel = 0;
+      drawTeams();
+      if (!$('tlist').hidden) drawList();
+      else if (JSON.stringify(teams[cur]) !== before) { drawStrip(); drawEd(); }
+    };
+    window.addEventListener('ardex-teams-synced', reloadTeams);
+    // coming back to this tab: pick up changes made on another device
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && account() && tb) syncTeams(); });
+    // another ARdex tab saved: don't overwrite it with this tab's older copy
+    window.addEventListener('storage', (e) => { if (e.key === KEY && tb) reloadTeams(); });
     $('tlist').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
       const f = el.closest<HTMLElement>('.tf'); if (f) { folder = f.dataset.f!; drawList(); return; }
+      if (el.closest('#signout')) { (el as HTMLButtonElement).disabled = true; signOut().then(() => { acctMsg = ''; drawList(); say('Signed out. Your teams are still saved in this browser.'); }); return; }
       if (el.closest('#tnew')) { const t = blank(); if (folder) t.fmt = folder; teams.push(t); openTeam(teams.length - 1); ($('tname') as HTMLInputElement).select(); return; }
       const b = el.closest<HTMLElement>('.tbox'); if (b) { openTeam(+b.dataset.k!); return; }
       const a = el.closest<HTMLElement>('.ta'); if (!a) return; const k = +a.dataset.k!;
@@ -635,7 +665,7 @@ import { GAMES, meta } from '../lib/data';
 
     Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json())]).then(([a, b]) => {
       idx = a; tb = b; idx.species.forEach((s, i) => spIndex.set(s[0], i));
-      teams = (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } return m; }) }));
+      teams = loadTeams();
       { const lc = +(localStorage.getItem('ardex-cur') ?? 0), ls = +(localStorage.getItem('ardex-sel') ?? 0);
         if (teams[lc]) { cur = lc; sel = teams[lc].mons[ls] ? ls : 0; } }
       const p = new URLSearchParams(location.search);
@@ -672,6 +702,13 @@ import { GAMES, meta } from '../lib/data';
       if (!teams.length) teams.push(blank());
       drawAll();
       showView(shared || add ? 'edit' : 'list');
+      // back from signing in: say so, then take the account's teams (and send this browser's)
+      const back = p.get('signedin');
+      if (back) history.replaceState(null, '', location.pathname);
+      syncTeams().then((r) => {
+        if (back) { acctMsg = r ? 'Teams synced.' : ''; if (!r) say("Couldn't reach your account. Your teams are still saved in this browser."); }
+        if (!$('tlist').hidden) drawList();
+      });
     });
   </script>
 </Base>
@@ -709,6 +746,13 @@ import { GAMES, meta } from '../lib/data';
   .tlist :global(.tf:focus-visible), .tlist :global(.tbox:focus-visible), .tlist :global(.ta:focus-visible) { outline: 2px solid #2f8fd8; }
   .tlist :global(h2) { margin: 0 0 .5rem; font-size: 1.3rem; }
   .tlist :global(.tbar) { display: flex; gap: .6rem; align-items: center; margin-bottom: .6rem; }
+  /* optional account box under the team list */
+  .tlist :global(.acct) { margin-top: 1rem; padding: .6rem .75rem; border: 1px solid var(--line); border-radius: 4px; background: var(--card); display: flex; gap: .5rem 1rem; align-items: center; flex-wrap: wrap; }
+  .tlist :global(.acct p) { margin: 0; flex: 1 1 22rem; font-size: .9rem; color: var(--ink-soft); }
+  .tlist :global(.acct .ok) { color: #2e7d32; }
+  html[data-theme='dark'] .tlist :global(.acct .ok) { color: #7bc67e; }
+  .tlist :global(.signins) { display: flex; gap: .5rem; flex-wrap: wrap; }
+  .tlist :global(a.signin) { display: inline-flex; align-items: center; gap: .45rem; text-decoration: none !important; padding: 4px 10px !important; }
   .tlist :global(.tsearch) { width: 14rem; }
   .tlist :global(.tboxes) { display: flex; flex-direction: column; gap: 4px; }
   .tlist :global(.trow) { display: flex; align-items: center; gap: .4rem; }

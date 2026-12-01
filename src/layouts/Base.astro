@@ -88,6 +88,9 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
       });
       // Header search (and any input with data-find): themed suggestions, jump to the page on pick/enter.
       import { autocomplete } from '../lib/ac';
+      // signed in (optional account): keep the saved teams current for "Add set to Teambuilder" and the calc
+      import { backgroundSync } from '../lib/sync';
+      backgroundSync();
       let names: Promise<[string, string, string, string?, string?][]> | null = null;
       const loadNames = () => (names ??= fetch('/names.json').then((r) => r.json()));
       const items = async () => (await loadNames()).map(([label, value, sub, type, cat]) => ({ label, value, sub, type, cat }));
