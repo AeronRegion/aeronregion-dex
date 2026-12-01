@@ -82,8 +82,8 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 </script>
 
 <style>
-  /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways */
-  :global(body:has(#potd)) { overflow-x: clip; }
+  /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways (on html: clip on body still let the window scroll) */
+  :global(html:has(#potd)) { overflow-x: clip; }
   .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 2.8rem 1.25rem 5.4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); min-height: 520px; }
   .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 420px; gap: 2rem; align-items: center; }
   .hero a { color: #fff; }
