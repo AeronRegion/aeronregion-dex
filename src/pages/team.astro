@@ -408,7 +408,7 @@ import { GAMES, meta } from '../lib/data';
       const baseByNum = new Map<number, string>(); idx.species.forEach((y) => { if (!baseByNum.has(y[4])) baseByNum.set(y[4], y[1]); });
       const nameHtml = (y: Sp) => {
         // while searching, the typed part is bold and underlined (Showdown)
-        if (hl) { const i = y[1].toLowerCase().indexOf(hl); if (i >= 0) return `${esc(y[1].slice(0, i))}<u>${esc(y[1].slice(i, i + hl.length))}</u>${esc(y[1].slice(i + hl.length))}`; }
+        if (hl) { const nm = y[1].normalize('NFC'), i = nm.toLowerCase().indexOf(hl); if (i >= 0) return `${esc(nm.slice(0, i))}<u>${esc(nm.slice(i, i + hl.length))}</u>${esc(nm.slice(i + hl.length))}`; } // NFC: an accent stored as a separate mark must not be split off (Flabébé)
         const b = baseByNum.get(y[4]) ?? ''; return b && y[1] !== b && y[1].startsWith(b + '-') ? `${esc(b)}<small>${esc(y[1].slice(b.length))}</small>` : esc(y[1]);
       };
       // Types / Abilities headings: like Showdown, they open a list of every type or ability with a Filter button

@@ -1,4 +1,4 @@
-// Teambuilder phone check: opens /team/ at iPhone size (390x844, touch, dark mode), starts a new team,
+// Teambuilder phone check: opens /team/ at Grant's iPhone size (402x874, touch, dark mode), starts a new team,
 // types into the Pokémon box and fails if the pick list is hidden or empty, then picks a Pokémon and
 // checks the move list too. Screenshots go to .cache/team-mobile/.
 // Usage: npm run build && npm run check:team
@@ -8,7 +8,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const OUT = '.cache/team-mobile', W = 390, H = 844, PORT = 4512, DBG = 9412;
+const OUT = '.cache/team-mobile', W = 402, H = 874, PORT = 4512, DBG = 9412;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 if (!existsSync('dist')) { console.error('No dist/ folder: run npm run build first.'); process.exit(1); }
 await mkdir(OUT, { recursive: true });
