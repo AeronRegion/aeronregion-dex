@@ -17,6 +17,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Before changing anything visual, check "Locked decisions" below. If a request conflicts with one, ask first.
 - After every change: add a line to docs/changelog.md, and if it was a design decision, add it below.
 - Before pushing any visual change: `npm run build && npm run check:mobile`. It opens the main pages at iPhone size (390px) and fails if anything runs off the screen or needs sideways scrolling; look at the screenshots it saves in .cache/mobile/ too. Don't push until it passes. New pages go in its PAGES list.
+- After any Teambuilder change, also run `npm run check:team`: at iPhone size it adds a Pokémon, types in the Pokémon box and a move box, and fails if the pick list is hidden or empty (on phones the list sits inside the set card, so CSS that hides parts of an empty slot must not hide .mlist). Screenshots in .cache/team-mobile/.
 - Also run `npm run check:links` after building: it lists every link to a page that doesn't exist (including usage-page moves/items/abilities). Names we have no page for are shown as plain text, never as a dead link.
 - Verify on the live site after deploy (hard refresh: Ctrl+Shift+R).
 - Check Grant's real width too: 1920 screen at 75% = 1277px CSS window, so media queries see 1277 while the page is drawn 1.3x (~980px of room). Breakpoints for multi-column layouts must allow for the 1.3x. Headless screenshots hide scrollbars: check sideways scroll in a real browser (50vw/100vw count the scrollbar).

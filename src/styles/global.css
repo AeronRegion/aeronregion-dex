@@ -403,7 +403,7 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
 #ed.sd .tip kbd { border: 1px solid var(--line-2); border-radius: 3px; padding: 0 4px; font-size: .75rem; background: var(--field, #fff); }
 #ed.sd .edel { top: .4rem !important; right: .6rem !important; }
 /* empty slot: only the Pokémon box and the list */
-#ed.sd.empty > .evp, #ed.sd.empty .setcard > :not(.c-nm), #ed.sd.empty .c-nm > :not(:first-child) { display: none !important; }
+#ed.sd.empty > .evp, #ed.sd.empty .setcard > :not(.c-nm), #ed.sd.empty .c-nm > :not(:first-child):not(.mlist) { display: none !important; }
 #ed.sd.empty { grid-template-areas: "card card" "list list"; }
 #ed.sd.empty .c-nm { grid-template-columns: minmax(0, 320px); }
 /* narrower screens: stack */
