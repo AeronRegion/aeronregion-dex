@@ -581,3 +581,7 @@ html[data-theme='dark'] .data tbody tr:hover td { background: rgb(255 255 255 / 
 html[data-theme='dark'] .card:hover { background: rgb(255 255 255 / .06); color: inherit; }
 /* PokemonDB's physical icon is dark red with a see-through middle; a faint light edge keeps it visible on dark backgrounds */
 html[data-theme='dark'] svg image[href$='move-physical.png'] { filter: drop-shadow(0 0 .5px rgb(255 255 255 / .55)); }
+/* Teambuilder pick list: "Starts with" letters box (Alphabet Draw) */
+#ed .mfilt .fletters { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; margin-right: .6rem; }
+#ed .mfilt .lfin { width: 6.5rem !important; min-width: 0 !important; height: 1.7rem; padding: .1rem .45rem; text-transform: uppercase; letter-spacing: .08em; }
+#ed .mfilt .fchips { display: inline-flex; flex-wrap: wrap; gap: .3rem; align-items: center; }
