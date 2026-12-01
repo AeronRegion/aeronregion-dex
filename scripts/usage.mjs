@@ -44,6 +44,12 @@ const round = (x) => Math.round(x * 100) / 100;
 // top entries of a {key: weight} map as [[key, percent]], percent of `total`
 const top = (obj, total, n, min = 0.5) => Object.entries(obj ?? {}).map(([k, v]) => [k, round((v / total) * 100)]).filter(([k, p]) => p >= min && k !== 'nothing' && k !== '').sort((a, b) => b[1] - a[1]).slice(0, n);
 const index = [];
+// Data version: bump to re-download every saved Showdown month once (finished months are otherwise kept).
+const V = 2;
+// Rare Pokémon (under 0.5% usage) are kept too, so every Pokémon that was actually used has a Usage row
+// (e.g. Torracat), but with short lists to keep the files small.
+const RARE = 0.5;
+const slim = (m) => m.usage >= RARE ? m : { ...m, moves: m.moves.slice(0, 8), items: m.items.slice(0, 4), abilities: m.abilities.slice(0, 2), tera: m.tera.slice(0, 4), natures: m.natures?.slice(0, 4), spreads: m.spreads.slice(0, 4), mates: m.mates.slice(0, 8) };
 // team-sheet aggregation (Limitless + official majors): F = { teams, mons: Map }
 const addTeam = (F, team, w, l) => {
   F.teams++;
@@ -73,7 +79,7 @@ const sheetMons = (F) => [...F.mons].map(([name, M]) => ({
   name, usage: round((M.n / F.teams) * 100), n: M.n, wr: M.w + M.l ? round((M.w / (M.w + M.l)) * 100) : null,
   moves: top(M.moves, M.n, 30, 0.3), items: top(M.items, M.n, 20, 0.3), abilities: top(M.abilities, M.n, 5, 0.3),
   tera: top(M.tera, M.n, 18, 0.3), natures: top(M.natures, M.n, 12, 0.3), spreads: [], mates: top(M.mates, M.n, 30, 0.5),
-})).filter((m) => m.usage >= 0.5).sort((a, b) => b.usage - a.usage);
+})).filter((m) => m.n >= 2).map(slim).sort((a, b) => b.usage - a.usage);
 
 // ---------- 1. Showdown ladder: every VGC format from gen 8 on ----------
 // Each format uses its last full month (current formats: the latest month). Finished formats are only
@@ -110,7 +116,7 @@ try {
       moves: top(x.Moves, total, 30, 0.3), items: top(x.Items, total, 20, 0.3), abilities: top(x.Abilities, total, 5, 0.3),
       tera: top(x['Tera Types'], total, 18, 0.3), spreads: top(x.Spreads, total, 30, 0.3), mates: top(x.Teammates, total, 30, 0.5),
     };
-  }).filter((m) => m.usage >= 0.5).sort((a, b) => b.usage - a.usage);
+  }).filter((m) => m.usage >= 0.01 && m.n >= 20).map(slim).sort((a, b) => b.usage - a.usage);
   for (const [fmt, ms] of seen) {
     const max = Math.max(...ms.map((x) => x.size));
     const tier = TIER_RE.test(fmt), pre = tier ? 'sm' : 'sd';
@@ -124,12 +130,12 @@ try {
       const meta0 = { id, base: `${pre}-${fmt}`, label: fmt, source: 'Showdown ladder', period: c.month, cutoff: cut, current, def: isDef };
       const file = `${OUT}/${id}.json`;
       const prev = fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : null;
-      if (prev && prev.period === c.month && prev.cutoff === cut && !c.current) { index.push({ ...meta0, total: prev.total }); continue; }
+      if (prev && prev.period === c.month && prev.cutoff === cut && prev.v === V && !c.current) { index.push({ ...meta0, total: prev.total }); continue; }
       let d; try { d = await get(`${SD}/${c.month}/chaos/${fmt}-${cut}.json`); } catch (e) { console.error(e.message); if (prev) index.push({ ...meta0, period: prev.period, total: prev.total }); continue; }
       const battles = d.info?.['number of battles'] ?? 0;
       if (battles < 500) continue; // too few games to mean anything
       const meta = { ...meta0, total: battles };
-      fs.writeFileSync(file, JSON.stringify({ ...meta, mons: parse(fmt, d) }));
+      fs.writeFileSync(file, JSON.stringify({ ...meta, v: V, mons: parse(fmt, d) }));
       index.push(meta);
       console.log('showdown', fmt, c.month, cut, battles);
     }
