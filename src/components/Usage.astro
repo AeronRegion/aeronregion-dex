@@ -378,7 +378,8 @@ const pct = (p: number) => (p ?? 0).toFixed(2) + '%';
   .upanel :global(.c-sp .nat) { width: auto !important; overflow: hidden; text-overflow: ellipsis; }
   .upanel :global(.c-sp .sv) { width: auto !important; }
   .upanel :global(.c-sp .p) { width: 3.5rem !important; }
-  @media (max-width: 1250px) { .upanel :global(.ugrid) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* 3 cards only when there's room at the 1.3x desktop scale (1920 screen at 75% = 1277px gets 2) */
+  @media (max-width: 1749px) { .upanel :global(.ugrid) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 900px) {
     .uwrap { grid-template-columns: 1fr; }
     .usrc { width: 100%; } .usrc a { flex: 1; text-align: center; padding: .3rem .3rem; font-size: .8rem; }

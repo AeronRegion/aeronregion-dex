@@ -87,7 +87,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         document.cookie = `theme=${next}; path=/; max-age=31536000; samesite=lax${host}`; setLabel();
       });
       // Header search (and any input with data-find): themed suggestions, jump to the page on pick/enter.
-      import { autocomplete } from '../lib/ac';
+      import { autocomplete, acKey } from '../lib/ac';
       // signed in (optional account): keep the saved teams current for "Add set to Teambuilder" and the calc
       import { backgroundSync } from '../lib/sync';
       backgroundSync();
@@ -98,9 +98,9 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         autocomplete(input, items, (it) => { location.href = it.value!; }, 14);
         input.form?.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const v = input.value.trim().toLowerCase(); if (!v) return;
+          const v = acKey(input.value.trim()); if (!v) return;
           const list = await loadNames();
-          const hit = list.find(([n]) => n.toLowerCase() === v) ?? list.find(([n]) => n.toLowerCase().startsWith(v)) ?? list.find(([n]) => n.toLowerCase().includes(v));
+          const hit = list.find(([n]) => acKey(n) === v) ?? list.find(([n]) => acKey(n).startsWith(v)) ?? list.find(([n]) => acKey(n).includes(v));
           if (hit) location.href = hit[1];
         });
       }

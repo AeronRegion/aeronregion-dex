@@ -71,7 +71,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
     card.style.background = `radial-gradient(circle at 78% 42%, rgb(255 255 255 / .16), transparent 38%), linear-gradient(110deg, ${c}, ${shade(c, .55)} 58%, ${shade(c, .32)})`;
     document.getElementById('pnum')!.textContent = '#' + String(num).padStart(4, '0');
     document.getElementById('pname')!.textContent = name;
-    document.getElementById('ptypes')!.innerHTML = types.map((t) => `<a href="/types/${t.toLowerCase()}/" style="background:${TC[t]};color:#fff">${t}</a>`).join('');
+    document.getElementById('ptypes')!.innerHTML = types.map((t) => `<a class="chip" data-type="${t}" href="/types/${t.toLowerCase()}/" style="--c:${TC[t]};--t:#fff">${t}</a>`).join('');
     (document.getElementById('part') as HTMLImageElement).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${art}.png`;
     const labels = ['HP', 'Attack', 'Defense', 'Sp. Atk.', 'Sp. Def.', 'Speed'];
     document.getElementById('pstats')!.innerHTML = stats.map((v, i) => `<span class="ps"><span>${labels[i]}</span><b>${v}</b><i><u style="width:${Math.min(100, v / 1.6)}%;background:${col(v)}"></u></i></span>`).join('') + `<span class="ps tot"><span>Total</span><b>${stats.reduce((a, b) => a + b, 0)}</b><i></i></span>`;
@@ -82,6 +82,8 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 </script>
 
 <style>
+  /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways */
+  :global(body:has(#potd)) { overflow-x: clip; }
   .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 2.8rem 1.25rem 5.4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); min-height: 520px; }
   .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 420px; gap: 2rem; align-items: center; }
   .hero a { color: #fff; }

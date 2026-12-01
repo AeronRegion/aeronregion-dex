@@ -10,6 +10,9 @@ export const CAT_SVG: Record<string, string> = {
   Status: '<g transform="rotate(-28 14 7)"><ellipse cx="14" cy="7" rx="7.4" ry="4.4" fill="#4d4d4d"/><ellipse cx="15.9" cy="7" rx="5.1" ry="3.6" fill="#ececec"/><ellipse cx="14" cy="7" rx="7.4" ry="4.4" fill="none" stroke="#4d4d4d" stroke-width=".9"/></g>',
 };
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+// search key: lowercase, no accents, only letters/digits/% ("Flabébé" -> "flabebe", "Mr. Mime" -> "mrmime"); cached per label
+const keyCache = new Map<string, string>();
+export const acKey = (s: string) => { let k = keyCache.get(s); if (k === undefined) { k = s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9%]/g, ''); keyCache.set(s, k); } return k; };
 
 // openEmpty: clicking or focusing the box lists every item (scrollable), and typing narrows it down
 export function autocomplete(input: HTMLInputElement, getItems: () => Promise<AcItem[]> | AcItem[], onPick: (item: AcItem) => void, max = 12, openEmpty = false) {
@@ -48,10 +51,13 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
   };
   const update = async () => {
     items = await getItems();
-    const q = input.value.trim().toLowerCase();
-    if (!q) { shown = openEmpty ? items.slice() : []; active = -1; render(); return; }
-    const starts = items.filter((it) => it.label.toLowerCase().startsWith(q));
-    const has = items.filter((it) => !it.label.toLowerCase().startsWith(q) && it.label.toLowerCase().includes(q));
+    const raw = input.value.trim();
+    if (!raw) { shown = openEmpty ? items.slice() : []; active = -1; render(); return; }
+    // match ignoring accents, spaces and punctuation: "flabebe", "mr mime", "farfetchd", "uturn" all find their entry
+    const q = acKey(raw);
+    if (!q) { shown = []; active = -1; render(); return; }
+    const starts = items.filter((it) => acKey(it.label).startsWith(q));
+    const has = items.filter((it) => { const k = acKey(it.label); return !k.startsWith(q) && k.includes(q); });
     shown = [...starts, ...has].slice(0, openEmpty ? 400 : max); active = shown.length ? 0 : -1; render();
   };
   const pick = (i: number) => { const it = shown[i]; if (!it) return; input.value = it.label; shown = []; render(); onPick(it); };

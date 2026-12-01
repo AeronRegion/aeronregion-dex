@@ -50,7 +50,7 @@ import { GAMES, meta } from '../lib/data';
     window.__TB = { TYPES, COLORS };
   </script>
   <script>
-    import { autocomplete, CAT_SVG } from '../lib/ac';
+    import { autocomplete, CAT_SVG, acKey } from '../lib/ac';
     import { parseShowdown, moveId } from '../lib/showdown';
     import { syncTeams, queueSync, account, signInUrl, signOut } from '../lib/sync';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
@@ -417,11 +417,11 @@ import { GAMES, meta } from '../lib/data';
         return list2.map((n) => `<div class="mr brw"><span>${esc(n)}</span>${by === 'type' ? `<span class="sdty"><span class="sdt" style="background:${COLORS[n] ?? '#888'}">${n === 'Fighting' ? 'FIGHT' : n.toUpperCase()}</span></span>` : '<span></span>'}<button type="button" class="fadd fbtn" data-t="${by === 'type' ? 'type' : 'ability'}" data-v="${esc(n)}" data-l="${esc(n)}">Filter</button></div>`).join('');
       };
       const fill = (q: string) => {
-        const v = q.trim().toLowerCase(), pool = poolOf(kind);
+        const v = q.trim().toLowerCase(), vk = acKey(q.trim()) || v, pool = poolOf(kind);
         const st0 = sortState[kind];
         if (kind === 'sp' && !v && st0 && (st0.by === 'type' || st0.by === 'ab')) { shown = []; act = -1; drawFilt(); body.innerHTML = browse(st0.by); return; }
         hl = kind === 'sp' ? v : '';
-        shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => nameOf(kind, x).toLowerCase().startsWith(v)), ...pool.filter((x) => { const n = nameOf(kind, x).toLowerCase(); return !n.startsWith(v) && (n.includes(v) || extraMatch(kind, x, v)); })];
+        shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => acKey(nameOf(kind, x)).startsWith(vk)), ...pool.filter((x) => { const n = acKey(nameOf(kind, x)); return !n.startsWith(vk) && (n.includes(vk) || extraMatch(kind, x, v)); })];
         act = v && shown.length ? 0 : -1;
         drawFilt();
         const lim = kind === 'sp' ? 5000 : LIMIT;
