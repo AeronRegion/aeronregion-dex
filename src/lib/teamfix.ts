@@ -98,7 +98,7 @@ export const report = (team: FixMember[], cands: FixCand[], o: FixOpts): Report 
   // the member that adds most to the team's bad matchups (suggested slot to swap out when the team is full)
   let worst = -1, ws = -Infinity;
   for (const m of team) { const s = bad.filter((r) => r.weak.includes(m.k)).length * 2 + shaky.filter((r) => r.weak.includes(m.k)).length - bad.filter((r) => r.resist.includes(m.k)).length * 2; if (s > ws) { ws = s; worst = m.k; } }
-  return { problems, mons: mons.slice(0, 6), moves, tera, worst };
+  return { problems, mons: mons.slice(0, 60), moves, tera, worst }; // the Teambuilder shows 6 at a time (Reroll shows the next 6)
 };
 
 // Max bulk: spend the points not in Atk/SpA/Spe on HP/Def/SpD to make the Pokémon as hard to KO as possible.

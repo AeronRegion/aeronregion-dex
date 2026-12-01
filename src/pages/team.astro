@@ -598,6 +598,8 @@ import { GAMES, meta } from '../lib/data';
     let fixUndo: { id: string; mons: string; sel: number } | null = null;
     // "Starts with" letters for the Pokémon suggestions (Alphabet Draw); starts from the pick list's letter filter if one is on
     let fixLetters = filters.find((f) => f.t === 'letter')?.v ?? '';
+    // Reroll: which batch of 6 Pokémon suggestions is shown (next-best 6 each click, back to the best after the last batch)
+    let fixPage = 0;
     const boxImg = (s2: Sp) => `<img class="bx" src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" />`;
     const fixMove = (id: string): FixMove | null => { const x = idx.moves[id]; if (!x) return null; const md = tb.moves[id]; return { id, name: x[0], type: moveType(id), cat: x[2], pow: md?.[0] ?? null, acc: md?.[1] ?? null }; };
     const drawFix = () => {
@@ -631,21 +633,26 @@ import { GAMES, meta } from '../lib/data';
         const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${members.map((x) => `<option value="${x.k}"${x.k === r.worst ? ' selected' : ''}>${esc(x.name)}${x.k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
         const let_ = `<label class="lab2" title="Only suggest Pokémon starting with these letters (type TC for T or C; Irons and Tapus count by their second word)">Starts with <input class="field fxlet" id="fxlet" value="${esc(fixLetters)}" placeholder="Any" maxlength="26" autocomplete="off" spellcheck="false" /></label>`;
         const none = `<p class="note">No legal Pokémon starting with ${fixLetters.split('').join(' or ')} patch this.</p>`;
-        h += `<div class="fxsec"><h4>Pokémon that patch this</h4>${let_}${rep}</div>${r.mons.length ? '' : none}<div class="fxl">${r.mons.map((x) => { const s2 = idx.species[x.c.i]; return `<div class="fxr fxm">${boxImg(s2)}<b>${esc(s2[1])}</b><span class="fxt">${s2[2].map(chip).join('')}</span><span class="why">${esc(x.why.join(' · '))}${x.ab ? ` <i class="soft">(${esc(x.ab)})</i>` : ''}</span><button type="button" class="sm" data-fx="mon" data-i="${x.c.i}" data-ab="${esc(x.ab)}">${full ? 'Swap in' : 'Add'}</button></div>`; }).join('')}</div>`;
+        const pages = Math.max(1, Math.ceil(r.mons.length / 6)); fixPage %= pages;
+        const shownMons = r.mons.slice(fixPage * 6, fixPage * 6 + 6);
+        const reroll = r.mons.length > 6 ? `<button type="button" class="sm" id="fxroll" title="Show the next 6 suggestions">↻ Reroll</button><span class="soft fxcount">${fixPage * 6 + 1}–${fixPage * 6 + shownMons.length} of ${r.mons.length}</span>` : '';
+        h += `<div class="fxsec"><h4>Pokémon that patch this</h4>${let_}${rep}${reroll}</div>${r.mons.length ? '' : none}<div class="fxl">${shownMons.map((x) => { const s2 = idx.species[x.c.i]; return `<div class="fxr fxm">${boxImg(s2)}<b>${esc(s2[1])}</b><span class="fxt">${s2[2].map(chip).join('')}</span><span class="why">${esc(x.why.join(' · '))}${x.ab ? ` <i class="soft">(${esc(x.ab)})</i>` : ''}</span><button type="button" class="sm" data-fx="mon" data-i="${x.c.i}" data-ab="${esc(x.ab)}">${full ? 'Swap in' : 'Add'}</button></div>`; }).join('')}</div>`;
       }
       if (r.moves.length) h += `<div class="fxsec"><h4>Coverage moves your team can learn</h4></div><div class="fxl">${r.moves.map((x) => { const m = t.mons[x.k]; const free = m.moves.findIndex((id, q) => q < 4 && !id) >= 0 || m.moves.length < 4; return `<div class="fxr fxv">${boxImg(spOf(m))}<span><b>${nm(x.k)}</b>: ${esc(x.mv.name)}</span><span class="fxc">${chip(x.mv.type)}</span><span class="pw"><small>Pow</small> ${x.mv.pow ?? '—'}</span><span class="why">Hits ${x.gaps.join(', ')}</span><button type="button" class="sm" data-fx="move" data-k="${x.k}" data-id="${x.mv.id}" title="${free ? 'Put it in an empty move slot' : 'All 4 move slots are used: opens this Pokémon so you can swap a move'}">${free ? 'Add move' : 'Open'}</button></div>`; }).join('')}</div>`;
       if (r.tera.length) h += `<div class="fxsec"><h4>Tera types</h4></div><div class="fxl">${r.tera.map((x) => { const m = t.mons[x.k]; return `<div class="fxr fxe"><span class="fxc">${chip(x.t)}</span>${boxImg(spOf(m))}<span><b>${nm(x.k)}</b> → Tera</span>${chip(x.tera)}<span class="why">${esc(cap(x.note))}${m.tera === x.tera ? ' <i class="soft">(already set)</i>' : ''}</span><button type="button" class="sm" data-fx="tera" data-k="${x.k}" data-t="${x.tera}"${m.tera === x.tera ? ' disabled' : ''}>Set Tera</button></div>`; }).join('')}</div>`;
       box.innerHTML = h;
     };
-    $('fix').addEventListener('click', () => { const box = $('fixbox'); box.hidden = !box.hidden; $('fix').setAttribute('aria-expanded', String(!box.hidden)); $('fix').classList.toggle('on', !box.hidden); fixUndo = null; drawFix(); });
+    $('fix').addEventListener('click', () => { const box = $('fixbox'); box.hidden = !box.hidden; $('fix').setAttribute('aria-expanded', String(!box.hidden)); $('fix').classList.toggle('on', !box.hidden); fixUndo = null; fixPage = 0; drawFix(); });
     $('fixbox').addEventListener('input', (e) => {
       const el = e.target as HTMLInputElement; if (el.id !== 'fxlet') return;
       fixLetters = [...new Set(el.value.toUpperCase().replace(/[^A-Z]/g, '').split(''))].join('');
+      fixPage = 0;
       drawFix(); // the panel is redrawn, so put the cursor back in the box
       const f = document.getElementById('fxlet') as HTMLInputElement | null; if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); }
     });
     $('fixbox').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
+      if (el.closest('#fxroll')) { fixPage++; drawFix(); return; }
       if (el.closest('#fxx')) { $('fixbox').hidden = true; $('fix').setAttribute('aria-expanded', 'false'); $('fix').classList.remove('on'); return; }
       const t = team();
       if (el.closest('#fxundo') && fixUndo?.id === t.id) { t.mons = JSON.parse(fixUndo.mons); sel = Math.min(fixUndo.sel, t.mons.length - 1); fixUndo = null; drawAll(); drawFix(); say('Undone.'); return; }
@@ -665,7 +672,7 @@ import { GAMES, meta } from '../lib/data';
         if (j >= 0) { m.moves[j] = b.dataset.id!; say(`${spOf(m)[1]} learned ${moveName(b.dataset.id!)}.`); }
         else { fixUndo = null; drawAll(); say(`${spOf(m)[1]} has 4 moves. Click one of them and choose ${moveName(b.dataset.id!)} to swap it in.`); return; }
       } else if (b.dataset.fx === 'tera') { const k = +b.dataset.k!; t.mons[k].tera = b.dataset.t!; sel = k; say(`${spOf(t.mons[k])[1]} is now Tera ${b.dataset.t}.`); }
-      fixUndo = snap; drawAll(); drawFix();
+      fixUndo = snap; fixPage = 0; drawAll(); drawFix();
     });
 
     // ---------- controls ----------
@@ -1050,6 +1057,7 @@ import { GAMES, meta } from '../lib/data';
   :global(html[data-theme='dark']) .fixbox :global(.fxok) { color: #7bd35a; }
   .fixbox :global(.fxsec) { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: .8rem 0 .3rem; }
   .fixbox :global(.fxsec h4) { margin: 0; font-size: .92rem; }
+  .fixbox :global(.fxcount) { font-size: .82rem; font-variant-numeric: tabular-nums; margin-left: -.4rem; }
   .fixbox :global(.fxlet) { width: 5.5rem; text-transform: uppercase; letter-spacing: .08em; }
   .fixbox :global(.fxlet::placeholder) { text-transform: none; letter-spacing: 0; }
   .fixbox :global(.fxl) { display: flex; flex-direction: column; }
