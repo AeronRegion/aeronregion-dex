@@ -42,6 +42,7 @@ import { GAMES, meta } from '../lib/data';
     <div><button class="sm" id="impgo" type="button">Replace team</button> <button class="sm" id="impadd" type="button">Add to team</button> <button class="sm" id="impx" type="button">Cancel</button></div>
   </div>
   <div id="fixbox" class="fixbox" hidden></div>
+  <div id="usebox" class="fixbox usebox" hidden></div>
   <p class="note" id="msg" aria-live="polite"></p>
 
   <div class="strip" id="strip"></div>
@@ -304,7 +305,7 @@ import { GAMES, meta } from '../lib/data';
       // Showdown's compact layout: one set card on top (art, details, names, moves, stat summary), then the stat editor and the pick list side by side
       ed.classList.add('sd');
       ed.innerHTML = `
-        <button type="button" class="ecalc" id="f-calc" title="Open this Pokémon in the damage calculator">Damage calc</button><button type="button" class="edel" id="f-rm" title="Delete this Pokémon from the team">🗑 Delete</button>
+        <span class="etools">${empty ? '' : `<button type="button" class="ecalc${$('usebox').hidden ? '' : ' on'}" id="f-use" title="Find this Pokémon's most common set in each VGC format and Smogon tier, and use it in this slot">Usage sets</button>`}<button type="button" class="ecalc" id="f-calc" title="Open this Pokémon in the damage calculator">Damage calc</button><button type="button" class="edel" id="f-rm" title="Delete this Pokémon from the team">🗑 Delete</button></span>
         <div class="setcard">
           <div class="c-art who">${itemIcon(m.item) ? `<img class="whoitem" src="${itemIcon(m.item)}" alt="${esc(m.item)}" title="${esc(m.item)}" width="32" height="32" />` : ''}<img src="${s[3] ? SPR + 'pokemon/other/home/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" data-fb="${s[3] ? SPR + 'pokemon/other/official-artwork/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb)this.src=this.dataset.fb" alt="${m.shiny ? 'Shiny ' : ''}${esc(s[1])}" width="104" height="104" />${m.shiny ? '<span class="shinytag" title="Shiny">★</span>' : ''}</div>
           <div class="c-det">
@@ -370,6 +371,7 @@ import { GAMES, meta } from '../lib/data';
       };
       const shift = (dir: number) => { const to = sel + dir; if (to < 0 || to >= t.mons.length) return; [t.mons[sel], t.mons[to]] = [t.mons[to], t.mons[sel]]; sel = to; save(); drawStrip(); drawEd(); };
       ed.querySelector('#f-calc')!.addEventListener('click', () => { try { localStorage.setItem('ardex-calc-in', JSON.stringify({ text: monText(t.mons[sel]), gen: 9 })); } catch {} location.href = '/calc/'; });
+      ed.querySelector('#f-use')?.addEventListener('click', () => { const box = $('usebox'); box.hidden = !box.hidden; useUndo = null; useAll = false; useQ = ''; drawUse(); drawEd(); if (!box.hidden) box.scrollIntoView({ block: 'nearest' }); });
       ed.querySelector('#f-rm')!.addEventListener('click', () => { t.mons.splice(sel, 1); sel = Math.max(0, sel - 1); save(); drawTeams(); drawStrip(); drawEd(); });
       const i = spIndex.get(m.sp) ?? 0;
       // Showdown-style picker: a list under the editor for whichever box has focus (Pokémon, ability, item or a move).
@@ -674,6 +676,63 @@ import { GAMES, meta } from '../lib/data';
       } else if (b.dataset.fx === 'tera') { const k = +b.dataset.k!; t.mons[k].tera = b.dataset.t!; sel = k; say(`${spOf(t.mons[k])[1]} is now Tera ${b.dataset.t}.`); }
       fixUndo = snap; fixPage = 0; drawAll(); drawFix();
     });
+
+    // ---------- usage sets ("Usage sets" on the set card) ----------
+    // The selected Pokémon's most common set in every format we have usage data for (/sets/<id>.json, one file per
+    // Pokémon). "Use set" replaces the selected slot with that set (converted to the team's EVs / Stat Points); Undo puts it back.
+    const useCache = new Map<string, Promise<any[]>>();
+    let useUndo: { id: string; k: number; mon: string } | null = null, useAll = false, useQ = '';
+    const USE_TIER: Record<string, string> = { ou: 'OU', ubers: 'Ubers', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', lc: 'LC', mono: 'Monotype' };
+    const useOrder = (rows: any[]) => { // formats that match the team's format first
+      const f = team().fmt, [g, tier] = f.split('-');
+      const hit = (r: any) => f === 'champ' ? /^Champions/.test(r.name) : g === 'sv' ? r.name === `Scarlet & Violet ${USE_TIER[tier]}` : f === 'dbl-ou' ? r.name === 'Scarlet & Violet Doubles OU' : false;
+      return [...rows.filter(hit), ...rows.filter((r) => !hit(r))];
+    };
+    const drawUse = () => {
+      const box = $('usebox'); if (box.hidden) return;
+      const t = team(), m = t.mons[sel];
+      const head = (name: string) => `<div class="fxhead"><h3>Usage sets${name ? ` <span class="soft">for</span> ${esc(name)}` : ''}</h3>${useUndo?.id === t.id ? '<button type="button" class="sm" id="usundo">Undo</button>' : ''}<span class="grow"></span><button type="button" class="sm" id="usx">Close</button></div>`;
+      if (!m || isEmpty(m)) { box.innerHTML = head('') + '<p class="note">Choose a Pokémon first.</p>'; return; }
+      const s = spOf(m), id = s[0];
+      if (!useCache.has(id)) useCache.set(id, fetch(`/sets/${id}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+      box.innerHTML = head(s[1]) + '<p class="note">Loading…</p>';
+      useCache.get(id)!.then((rows0) => {
+        if ($('usebox').hidden || spOf(team().mons[sel] ?? m)[0] !== id) return;
+        const q = acKey(useQ), rows = useOrder(rows0).filter((r) => !q || acKey(r.name).includes(q));
+        const shown = useAll || q ? rows : rows.slice(0, 8);
+        const filt = rows0.length > 8 ? `<input class="field usq" id="usq" placeholder="Filter formats" value="${esc(useQ)}" aria-label="Filter formats" />` : '';
+        const row = (r: any, k: number) => {
+          const x = parseTeam(r.text).out[0]; if (!x) return '';
+          const it = x.item ? `${itemIcon(x.item) ? `<img src="${itemIcon(x.item)}" alt="" width="24" height="24" />` : ''}${esc(x.item)}` : '<i class="soft">No item</i>';
+          const evs = x.evs.some((v) => v) ? `${x.nature}<span class="soft usev">${x.evs.join('/')}</span>` : '';
+          const line1 = [it, esc(x.ab), r.text.includes('Tera Type:') ? `Tera ${esc(x.tera)}` : '', evs].filter(Boolean).join('<span class="dot">·</span>');
+          return `<div class="fxr usr"><span class="usf">${esc(r.name)}<small class="soft">${esc(r.when)}</small></span><span class="usu">${r.usage.toFixed(2)}%</span><span class="usk soft">#${r.rank}</span><span class="uss" title="${esc(r.text)}"><span>${line1}</span><span>${x.moves.filter(Boolean).map((mv) => esc(moveName(mv))).join(' / ')}</span></span><span class="usb"><a class="sm" href="${r.href}" target="_blank" rel="noopener" title="Open this format's usage page to build a different set">Usage ↗</a><button type="button" class="sm" data-use="${k}">Use set</button></span></div>`;
+        };
+        const idxOf = new Map(useOrder(rows0).map((r, k) => [r, k]));
+        const more = !useAll && !q && rows.length > 8 ? `<button type="button" class="sm" id="usall">Show all formats (${rows.length})</button>` : '';
+        $('usebox').innerHTML = head(s[1]) + (rows0.length
+          ? `<div class="fxsec"><span class="soft">Most common set in each format, latest data. Use set replaces ${esc(s[1])} in this slot.</span>${filt}</div><div class="fxl">${shown.map((r) => row(r, idxOf.get(r)!)).join('') || '<p class="note">No format matches that.</p>'}</div>${more}`
+          : `<p class="note">${esc(s[1])} isn't used in any recorded VGC format or Smogon tier.</p>`);
+        (box as any)._rows = useOrder(rows0);
+        if (useQ) { const f = document.getElementById('usq') as HTMLInputElement | null; if (f) { f.focus(); f.setSelectionRange(f.value.length, f.value.length); } }
+      });
+    };
+    $('usebox').addEventListener('input', (e) => { const el = e.target as HTMLInputElement; if (el.id !== 'usq') return; useQ = el.value; drawUse(); });
+    $('usebox').addEventListener('click', (e) => {
+      const el = e.target as HTMLElement, t = team(), box = $('usebox');
+      if (el.closest('#usx')) { box.hidden = true; drawEd(); return; }
+      if (el.closest('#usall')) { useAll = true; drawUse(); return; }
+      if (el.closest('#usundo') && useUndo?.id === t.id) { t.mons[useUndo.k] = JSON.parse(useUndo.mon); sel = useUndo.k; useUndo = null; drawAll(); drawUse(); say('Undone.'); return; }
+      const b = el.closest<HTMLButtonElement>('[data-use]'); if (!b) return;
+      const r = (box as any)._rows?.[+b.dataset.use!]; if (!r) return;
+      const x = parseTeam(r.text).out[0]; if (!x) return;
+      const old = t.mons[sel]; x.shiny = old.shiny; x.gender = old.gender;
+      const conv = fitTo(x, champ(), r.sp);
+      useUndo = { id: t.id, k: sel, mon: JSON.stringify(old) };
+      t.mons[sel] = x; drawAll(); drawUse();
+      say(`${spOf(x)[1]} now has its most common ${r.name} set${conv ? (champ() ? ' (EVs converted to Stat Points)' : ' (Stat Points converted to EVs)') : ''}.`);
+    });
+    $('strip').addEventListener('click', () => { if (!$('usebox').hidden) setTimeout(() => { useAll = false; useQ = ''; drawUse(); }); }); // after the slot switch below
 
     // ---------- controls ----------
     // ---------- team list (Showdown's "All teams" screen) ----------
@@ -1020,8 +1079,10 @@ import { GAMES, meta } from '../lib/data';
     .ed :global(.mlist[data-kind='ab'] .mhead), .ed :global(.mlist[data-kind='ab'] .mr), .ed :global(.mlist[data-kind='item'] .mr) { grid-template-columns: 30px 1fr; }
     .ed :global(.mlist[data-kind='ab'] .mr) { grid-template-columns: 1fr; } .ed :global(.mlist[data-kind='item'] .mr .d) { grid-column: 2; }
   }
-  .ed :global(.edel) { position: absolute; top: .4rem; right: .5rem; font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: #b3261e; cursor: pointer; padding: 2px 6px; border-radius: 3px; z-index: 2; }
-  .ed :global(.ecalc) { position: absolute; top: .4rem; right: 5.2rem; font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: var(--link); cursor: pointer; padding: 2px 6px; border-radius: 3px; z-index: 2; }
+  .ed :global(.etools) { position: absolute; top: .4rem; right: .5rem; display: flex; gap: .3rem; z-index: 2; }
+  .ed :global(.edel) { font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: #b3261e; cursor: pointer; padding: 2px 6px; border-radius: 3px; }
+  .ed :global(.ecalc.on) { border-color: var(--link); background: var(--petal-deep); }
+  .ed :global(.ecalc) { font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: var(--link); cursor: pointer; padding: 2px 6px; border-radius: 3px; }
   .ed :global(.ecalc:hover) { border-color: var(--link); background: var(--petal-deep); }
   .ed :global(.ecalc:active), .ed :global(.edel:active) { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
   .ed :global(.ecalc:focus-visible) { outline: 2px solid #2b7bd6; }
@@ -1068,6 +1129,27 @@ import { GAMES, meta } from '../lib/data';
   .fixbox :global(.fxv) { grid-template-columns: 40px 15rem 80px 4.5rem 1fr 6.5rem; }
   .fixbox :global(.fxe) { grid-template-columns: 80px 40px 11rem 80px 1fr 6.5rem; }
   .fixbox :global(.fxt) { display: flex; gap: 4px; }
+  /* Usage sets panel: format | usage | rank | set (two lines: item · ability · Tera · spread, then moves) | buttons */
+  .usebox :global(.usq) { width: 13rem; margin-left: auto; }
+  .usebox :global(.usr) { grid-template-columns: 12.5rem 4.4rem 2.8rem 1fr auto; min-height: 46px; }
+  .usebox :global(.usf) { display: flex; flex-direction: column; line-height: 1.25; font-weight: 600; }
+  .usebox :global(.usf small) { font-weight: 400; font-size: .78rem; min-height: 1em; }
+  .usebox :global(.usu), .usebox :global(.usk) { text-align: right; font-variant-numeric: tabular-nums; }
+  .usebox :global(.uss) { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+  .usebox :global(.uss > span) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; }
+  .usebox :global(.uss img) { margin: -4px 2px -4px -2px; }
+  .usebox :global(.usev) { margin-left: .35rem; }
+  .usebox :global(.uss .dot) { color: var(--ink-soft); margin: 0 .4rem; }
+  .usebox :global(.usb) { display: flex; gap: .3rem; }
+  .usebox :global(.usb .sm) { font-size: .8rem; padding: .2rem .5rem; }
+  .usebox > :global(.sm) { margin-top: .5rem; }
+  @media (max-width: 700px) {
+    .usebox :global(.usq) { width: 100%; margin-left: 0; }
+    .usebox :global(.usr) { grid-template-columns: 1fr 4.6rem 2.6rem; padding: .35rem .3rem; }
+    .usebox :global(.uss) { grid-column: 1 / -1; }
+    .usebox :global(.uss > span) { white-space: normal; flex-wrap: wrap; }
+    .usebox :global(.usb) { grid-column: 1 / -1; justify-content: flex-end; }
+  }
   .fixbox :global(.why) { color: var(--ink-soft); }
   .fixbox :global(.pw) { text-align: right; font-variant-numeric: tabular-nums; } .fixbox :global(.pw small) { color: var(--ink-soft); font-size: .7rem; }
   .fixbox :global(.fxr .sm) { justify-self: end; width: 6.5rem; }
