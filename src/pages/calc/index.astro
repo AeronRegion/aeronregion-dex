@@ -317,6 +317,10 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
         (q(p, `ev-${k}`) as HTMLInputElement).value = String(m.evs[k]);
         const [up, dn] = (() => { const n = gen.natures.get(toID(m.nat) as any); return n ? [n.plus, n.minus] : ['', '']; })();
         q(p, `s-${k}`).className = 'n tot' + (up !== dn && k === up ? ' up' : up !== dn && k === dn ? ' dn' : '');
+        // Atk/Def/SpA/SpD show the stat after the Boost stage (Showdown's x(2+n)/2 or x2/(2-n)); raw stat in the tooltip. Spe gets its final Speed in compute().
+        const b = k === 'hp' || k === 'spe' ? 0 : +m.bo[k] || 0, cell = q(p, `s-${k}`) as HTMLElement;
+        if (st && b) { const raw = (st.raw as any)[k]; cell.textContent = String(Math.floor(b > 0 ? raw * (2 + b) / 2 : raw * 2 / (2 - b))); cell.classList.add('fin'); cell.title = `${raw} before the ${b > 0 ? '+' : ''}${b} boost`; }
+        else cell.title = '';
       }
       const used = STAT.reduce((a, k) => a + (+m.evs[k] || 0), 0);
       q(p, 'evleft').textContent = gen.num >= 3 ? `${510 - used} EVs left` : ''; q(p, 'evleft').classList.toggle('over', used > 510);
