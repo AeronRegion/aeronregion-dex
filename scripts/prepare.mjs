@@ -269,15 +269,19 @@ const moveNames = new Set(moves.map((m) => m.name)), monNames = new Set(out.map(
 const firstOfNum = new Map(); for (const s of out) if (!firstOfNum.has(s.num) || !s.forme) if (!firstOfNum.has(s.num) || firstOfNum.get(s.num).forme) firstOfNum.set(s.num, s);
 const urlOf = (s) => { const b = firstOfNum.get(s.num); return `/pokemon/${sl(b.name)}/${b.id !== s.id && s.forme ? '#' + sl(s.forme) : ''}`; };
 fs.mkdirSync('public', { recursive: true });
+const STATUSES = JSON.parse(fs.readFileSync('src/data/statuses.json', 'utf8')).list;
 const TYPE_NAMES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
 fs.writeFileSync('public/names.json', JSON.stringify([
   // types first, so typing "fire" offers the Fire type page before Fire Fang etc.
   ...TYPE_NAMES.map((t) => [t, `/types/${t.toLowerCase()}/`, 'Type', t]),
   ['Stellar', '/types/stellar/', 'Type', 'Stellar'],
+  // status conditions (src/data/statuses.json); ones named like a move (Taunt, Leech Seed…) are listed after the moves
+  ...STATUSES.filter((x) => !moves.some((m) => m.name === x.name)).map((x) => [x.name, `/status/${x.slug}/`, 'Status']),
   ...out.map((s) => [s.name, urlOf(s), 'Pokémon', s.types.join('/')]),
   ...moves.map((m) => [m.name, `/moves/${sl(m.name)}/`, 'Move', m.type, m.cat]),
   ...abilities.map((a) => [a.name, `/abilities/${sl(a.name)}/`, 'Ability']),
   ...items.map((i) => [i.name, `/items/${sl(i.name)}/`, 'Item']),
+  ...STATUSES.filter((x) => moves.some((m) => m.name === x.name)).map((x) => [x.name, `/status/${x.slug}/`, 'Status']),
 ]));
 // Pokémon of the day pool: one entry per Pokédex number
 fs.writeFileSync('public/potd.json', JSON.stringify([...firstOfNum.values()].sort((a, b) => a.num - b.num).map((s) => {

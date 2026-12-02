@@ -1,0 +1,49 @@
+---
+// Status conditions: the six main ones (one at a time, stay after switching) and the other conditions a Pokémon can carry in battle.
+import Base from '../../layouts/Base.astro';
+import { statuses, statusUrl } from '../../lib/status';
+const major = statuses.filter((s) => s.kind === 'major'), other = statuses.filter((s) => s.kind === 'volatile');
+---
+<Base title="Status conditions: burn, paralysis, sleep, confusion and more" description="Every status condition in Pokémon battles: what burn, freeze, paralysis, poison, sleep, confusion and the rest do, how long they last, and what causes, prevents and cures them.">
+  <h1>Status conditions <em class="kind">(mechanic)</em></h1>
+  <p>A Pokémon can have only one of the six main status conditions at a time, and it stays after switching out. The other conditions wear off when the Pokémon switches out (or after a few turns), and can stack with a main status. Rules follow Scarlet &amp; Violet and Showdown; Pokémon Champions changes are noted. Other mechanics: <a href="/megas/">Mega Evolution</a> · <a href="/terastallization/">Terastallization</a> · <a href="/dynamax/">Dynamax &amp; Gigantamax</a></p>
+
+  <h2>Main status conditions</h2>
+  <table class="data stl">
+    <thead><tr><th>Condition</th><th>Effect</th><th>In Champions</th></tr></thead>
+    <tbody>{major.map((s) => (
+      <tr><td class="sn"><span class="stb" style={`background:${s.color}${(s as any).ink ? `;color:${(s as any).ink}` : ""}`}>{s.badge}</span><a href={statusUrl(s.slug)}>{s.name}</a></td><td class="eff">{s.short}</td><td class="eff soft">{s.champ ? 'Changed: see page' : 'Same'}</td></tr>
+    ))}</tbody>
+  </table>
+
+  <h2>Other conditions</h2>
+  <table class="data stl">
+    <thead><tr><th>Condition</th><th>Effect</th></tr></thead>
+    <tbody>{other.map((s) => (
+      <tr><td class="sn"><a href={statusUrl(s.slug)}>{s.name}</a></td><td class="eff">{s.short}</td></tr>
+    ))}</tbody>
+  </table>
+
+  <h2>Pokémon Champions changes</h2>
+  <table class="data mech">
+    <tbody>{major.filter((s) => s.champ).map((s) => <tr><th><a href={statusUrl(s.slug)}>{s.name}</a></th><td set:html={s.champ!.replace(/\[\[(.+?)\]\]/g, '$1')} /></tr>)}</tbody>
+  </table>
+</Base>
+
+<style>
+  .stl { width: 100%; }
+  .stl tbody tr:nth-child(even) { background: var(--zebra); }
+  .sn { white-space: nowrap; width: 15rem; }
+  .sn a { text-decoration: none; font-weight: 600; }
+  .sn a:hover { text-decoration: underline; }
+  .eff { white-space: normal !important; }
+  .soft { color: var(--ink-soft); }
+  .stb { display: inline-block; width: 2.6rem; margin-right: .5rem; padding: 1px 0; border-radius: 3px; color: #fff; font-size: .72rem; font-weight: 700; text-align: center; letter-spacing: .03em; vertical-align: 1px; }
+  .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .mech td { line-height: 1.5; white-space: normal !important; }
+  @media (max-width: 640px) {
+    .sn { width: auto; white-space: normal; }
+    .stl .col-in-champions { display: none !important; }
+    .mech, .mech tbody, .mech tr { display: block; } .mech th, .mech td { display: block; width: auto; } .mech th { border-bottom: 0; padding-bottom: 0; }
+  }
+</style>

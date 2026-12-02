@@ -4,6 +4,7 @@ import Type from '../../components/Type.astro';
 import Cat from '../../components/Cat.astro';
 import { moves, speciesById, slug, pokeUrl, iconUrl, boxIconUrl, GAMES, meta } from '../../lib/data';
 import learnedByData from '../../data/learnedBy.json';
+import { statusesOfMove, statusUrl } from '../../lib/status';
 
 export function getStaticPaths() {
   return moves.map((m) => ({ params: { slug: slug(m.name) }, props: { m } }));
@@ -20,6 +21,7 @@ const h = hits[m.targetKey] ?? [];
 const single = ['normal', 'adjacentFoe', 'any', 'adjacentAllyOrSelf', 'randomNormal'].includes(m.targetKey);
 const gens = [9, 8, 7, 6, 5, 4, 3, 2, 1].filter((g) => learners.some((l) => l.mask & (1 << g)));
 const hasC = learners.some((l) => l.mask & 1);
+const causes = statusesOfMove(m.id);
 ---
 <Base title={`${m.name} | Pokémon moves`} description={`${m.name}: ${m.short}`}>
   <h1>{m.name} <em class="kind">(move)</em></h1>
@@ -34,6 +36,7 @@ const hasC = learners.some((l) => l.mask & 1);
         <tr><th>PP</th><td>{m.pp} (max. {m.maxpp})</td></tr>
         <tr><th>Priority</th><td class={m.pri > 0 ? 'pri pos' : m.pri < 0 ? 'pri neg' : ''} style="text-align:left!important">{m.pri > 0 ? `+${m.pri}` : m.pri}</td></tr>
         <tr><th>Makes contact?</th><td>{m.contact ? 'Yes' : 'No'}</td></tr>
+        {causes.length > 0 && <tr><th>Causes</th><td>{causes.map(({ s, chance }, i) => <>{i > 0 && ', '}<a href={statusUrl(s.slug)}>{s.name}</a>{chance < 100 && <span class="soft"> ({chance.toFixed(2)}%)</span>}</>)}</td></tr>}
         {m.hits && <tr><th>Hits</th><td>{m.hits} times</td></tr>}
         <tr><th>Introduced</th><td>Generation {m.gen}</td></tr>
         {m.tags.length > 0 && <tr><th>Tags</th><td>{m.tags.map((t: string, i: number) => <>{i > 0 && ', '}<a href={`/moves/?tag=${encodeURIComponent(t)}`}>{t}</a></>)}</td></tr>}

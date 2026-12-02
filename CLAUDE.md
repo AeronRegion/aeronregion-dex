@@ -65,6 +65,9 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 ### Mechanics pages
 - /terastallization/ and /dynamax/ (Pokémon menu, after Mega Evolutions; the three link to each other, Stellar links to Tera). Rules in a two-column table (.mech), then data: Tera picks from the latest VGC Bo3 1760+; Max Moves and G-Max Moves from @pkmn/dex (isMax), effects from moves.json short text without the "Base move affects power." prefix. Don't name a table class .mx (global type-chart CSS).
 
+### Status conditions
+- /status/ (Pokémon menu, after Dynamax & G-Max; Grant asked 01 DEC 2026): main statuses (badge colored like Showdown's BRN/FRZ/PAR/PSN/TOX/SLP; PAR uses dark text) + other conditions + a Pokémon Champions changes table (freeze 25% thaw / thaws on turn 3, paralysis 12.5%, sleep wakes by turn 3; source Serebii). One page per condition from src/data/statuses.json (text markup [[Move]] {{Ability}} <<Item>> ((slug|Text)) rendered by md() in src/lib/status.ts, unknown names stay plain text). Moves list is read from @pkmn/dex (status / volatileStatus / secondaries) plus hand-added extras; non-volatile pages also get the abilities that affect every status (Comatose, Purifying Salt, Leaf Guard, Flower Veil, Shields Down, Natural Cure, Shed Skin, Hydration, Healer). Move pages show a "Causes" row. Mechanics follow Scarlet & Violet / Showdown. Search entries come from prepare.mjs (statuses named like a move are listed after moves).
+
 ### Pokémon pages
 - Type effectiveness: small fixed squares (32px), 2 rows of 9 (PokemonDB style).
 - Base stats: PokemonDB-style table (min/max columns) with Showdown's flat bars and bar colors.

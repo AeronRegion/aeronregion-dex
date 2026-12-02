@@ -1,0 +1,306 @@
+{
+  "_note": "Status conditions for /status/. Text markup: [[Move]] links a move, {{Ability}} an ability, <<Item>> an item, ((slug|Text)) another status page. major = non-volatile status (one at a time, stays after switching). moves: status = Showdown status id, vol = volatile ids; extra = [move, chance %, note] added by hand (moves the data can't see). Mechanics follow Scarlet & Violet / Showdown; champ = how Pokémon Champions differs.",
+  "list": [
+    {
+      "slug": "burn", "name": "Burn", "kind": "major", "badge": "BRN", "color": "#ee5533",
+      "short": "Loses 1/16 of max HP each turn; physical attacks do half damage.",
+      "rules": [
+        ["Damage", "Loses 1/16 of its max HP at the end of every turn."],
+        ["Attack", "Its physical moves do half damage. {{Guts}} ignores the drop (and boosts Attack instead), and [[Facade]] ignores it while doubling its own power."],
+        ["Lasts", "Until cured. Stays after switching out."],
+        ["Can't get it", "Fire types. {{Water Veil}}, {{Water Bubble}}, {{Thermal Exchange}}, {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}} (Grass-type allies), {{Shields Down}} (Meteor Form). Grounded Pokémon on [[Misty Terrain]], or behind [[Safeguard]]."],
+        ["Cured by", "<<Rawst Berry>>, <<Lum Berry>>, [[Rest]], [[Refresh]], [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}} (on switching out), {{Shed Skin}}, {{Hydration}} (rain), {{Healer}} (ally). [[Sparkling Aria]] cures the Pokémon it hits."]
+      ],
+      "moves": { "status": "brn", "extra": [["Tri Attack", 6.67, "20% for burn, paralysis or freeze"], ["Psycho Shift", 100, "passes the user's burn on"], ["Fling", 100, "while holding a Flame Orb"]] },
+      "abilities": [["Flame Body", "Causes", "30% to burn a Pokémon that makes contact"], ["Synchronize", "Causes", "burns the Pokémon that burned it"], ["Guts", "Works with", "1.5× Attack while statused, no burn drop"], ["Flare Boost", "Works with", "1.5× Sp. Atk while burned"], ["Heatproof", "Works with", "burn damage halved"], ["Magic Guard", "Works with", "takes no burn damage"], ["Marvel Scale", "Works with", "1.5× Defense while statused"]],
+      "items": [["Flame Orb", "Causes", "burns the holder at the end of the turn"], ["Rawst Berry", "Cures", "eaten when burned"], ["Lum Berry", "Cures", "cures any status, once"]]
+    },
+    {
+      "slug": "freeze", "name": "Freeze", "kind": "major", "badge": "FRZ", "color": "#7fb6e0",
+      "short": "Can't move; 20% chance to thaw each turn.",
+      "rules": [
+        ["Effect", "Can't move. Each turn it tries to move it has a 20% chance to thaw out and act."],
+        ["Thawing", "Thaws when hit by a damaging Fire move or by [[Scald]], [[Steam Eruption]], [[Scorching Sands]] or [[Matcha Gotcha]]. It can thaw itself by using a move that thaws the user (list below), which works even while frozen."],
+        ["Lasts", "Until it thaws or is cured. Stays after switching out."],
+        ["Can't get it", "Ice types. Nobody can be frozen in harsh sunlight. {{Magma Armor}}, {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}} (Grass-type allies), {{Shields Down}} (Meteor Form). Grounded Pokémon on [[Misty Terrain]], or behind [[Safeguard]]."],
+        ["Cured by", "<<Aspear Berry>>, <<Lum Berry>>, [[Rest]], [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}}, {{Shed Skin}}, {{Hydration}}, {{Healer}}."],
+        ["Note", "No move freezes for sure: only the 10% chance on Ice moves (and [[Tri Attack]])."]
+      ],
+      "champ": "In Pokémon Champions a frozen Pokémon has a 25% chance to thaw each turn it tries to move, and always thaws on the third turn.",
+      "moves": { "status": "frz", "extra": [["Tri Attack", 6.67, "20% for burn, paralysis or freeze"]], "thaw": true },
+      "abilities": [["Magma Armor", "Prevents", "can't be frozen"]],
+      "items": [["Aspear Berry", "Cures", "eaten when frozen"], ["Lum Berry", "Cures", "cures any status, once"]]
+    },
+    {
+      "slug": "paralysis", "name": "Paralysis", "kind": "major", "badge": "PAR", "color": "#e6b800", "ink": "#2a2200",
+      "short": "Speed halved; 25% chance to be fully paralyzed each turn.",
+      "rules": [
+        ["Effect", "Speed is halved, and each turn it has a 25% chance to be fully paralyzed and not move."],
+        ["Lasts", "Until cured. Stays after switching out."],
+        ["Can't get it", "Electric types. Ground types are immune to [[Thunder Wave]] (Electric moves don't affect them), and Grass types, {{Overcoat}} and <<Safety Goggles>> block powder moves like [[Stun Spore]]. {{Limber}}, {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}} (Grass-type allies), {{Shields Down}} (Meteor Form). Grounded Pokémon on [[Misty Terrain]], or behind [[Safeguard]]."],
+        ["Cured by", "<<Cheri Berry>>, <<Lum Berry>>, [[Rest]], [[Refresh]], [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}}, {{Shed Skin}}, {{Hydration}}, {{Healer}}. [[Smelling Salts]] does double damage to a paralyzed target and cures it."]
+      ],
+      "champ": "In Pokémon Champions the chance to be fully paralyzed is 12.5% (1 in 8). Speed is still halved.",
+      "moves": { "status": "par", "extra": [["Tri Attack", 6.67, "20% for burn, paralysis or freeze"], ["Dire Claw", 16.67, "50% for poison, paralysis or sleep"], ["Psycho Shift", 100, "passes the user's paralysis on"]] },
+      "abilities": [["Static", "Causes", "30% to paralyze a Pokémon that makes contact"], ["Effect Spore", "Causes", "30% on contact: poison, paralysis or sleep"], ["Synchronize", "Causes", "paralyzes the Pokémon that paralyzed it"], ["Limber", "Prevents", "can't be paralyzed"], ["Quick Feet", "Works with", "1.5× Speed while statused, no paralysis drop"], ["Guts", "Works with", "1.5× Attack while statused"], ["Marvel Scale", "Works with", "1.5× Defense while statused"]],
+      "items": [["Cheri Berry", "Cures", "eaten when paralyzed"], ["Lum Berry", "Cures", "cures any status, once"]]
+    },
+    {
+      "slug": "poison", "name": "Poison", "kind": "major", "badge": "PSN", "color": "#a040a0",
+      "short": "Loses 1/8 of max HP each turn.",
+      "rules": [
+        ["Damage", "Loses 1/8 of its max HP at the end of every turn."],
+        ["Lasts", "Until cured. Stays after switching out."],
+        ["Can't get it", "Poison and Steel types (unless the attacker has {{Corrosion}}). Grass types, {{Overcoat}} and <<Safety Goggles>> block [[Poison Powder]]. {{Immunity}}, {{Pastel Veil}} (and its allies), {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}} (Grass-type allies), {{Shields Down}} (Meteor Form). Grounded Pokémon on [[Misty Terrain]], or behind [[Safeguard]]."],
+        ["Toxic Spikes", "One layer of [[Toxic Spikes]] poisons grounded Pokémon that switch in; two layers badly poison them. A grounded Poison type removes them by switching in."],
+        ["Cured by", "<<Pecha Berry>>, <<Lum Berry>>, [[Rest]], [[Refresh]], [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}}, {{Shed Skin}}, {{Hydration}}, {{Healer}}."],
+        ["Badly poisoned", "((badly-poisoned|Badly poisoned)) is a stronger version that hurts more each turn."]
+      ],
+      "moves": { "status": "psn", "extra": [["Toxic Spikes", 100, "one layer, on switching in"], ["Dire Claw", 16.67, "50% for poison, paralysis or sleep"], ["Psycho Shift", 100, "passes the user's poison on"]] },
+      "abilities": [["Poison Point", "Causes", "30% to poison a Pokémon that makes contact"], ["Poison Touch", "Causes", "30% to poison when its contact moves hit"], ["Effect Spore", "Causes", "30% on contact: poison, paralysis or sleep"], ["Synchronize", "Causes", "poisons the Pokémon that poisoned it"], ["Corrosion", "Causes", "can poison Poison and Steel types"], ["Immunity", "Prevents", "can't be poisoned"], ["Pastel Veil", "Prevents", "it and its allies can't be poisoned"], ["Poison Heal", "Works with", "heals 1/8 each turn instead of losing HP"], ["Toxic Boost", "Works with", "1.5× Attack while poisoned"], ["Merciless", "Works with", "always crits poisoned targets"], ["Guts", "Works with", "1.5× Attack while statused"], ["Magic Guard", "Works with", "takes no poison damage"]],
+      "items": [["Pecha Berry", "Cures", "eaten when poisoned"], ["Lum Berry", "Cures", "cures any status, once"]]
+    },
+    {
+      "slug": "badly-poisoned", "name": "Badly poisoned", "kind": "major", "badge": "TOX", "color": "#7b2f7b",
+      "short": "Loses 1/16 of max HP, then 2/16, 3/16… more each turn.",
+      "rules": [
+        ["Damage", "Loses 1/16 of its max HP at the end of the first turn, 2/16 the next, then 3/16 and so on."],
+        ["Switching", "Switching out resets the count to 1/16 but the Pokémon stays badly poisoned."],
+        ["Accuracy", "[[Toxic]] never misses when a Poison type uses it."],
+        ["Can't get it", "Same as ((poison|Poison)): Poison and Steel types (unless the attacker has {{Corrosion}}), {{Immunity}}, {{Pastel Veil}}, {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}}, {{Shields Down}}, [[Misty Terrain]], [[Safeguard]]."],
+        ["Cured by", "<<Pecha Berry>>, <<Lum Berry>>, [[Rest]], [[Refresh]], [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}}, {{Shed Skin}}, {{Hydration}}, {{Healer}}."]
+      ],
+      "moves": { "status": "tox", "extra": [["Toxic Spikes", 100, "two layers, on switching in"], ["Fling", 100, "while holding a Toxic Orb"]] },
+      "abilities": [["Toxic Chain", "Causes", "30% to badly poison with its attacks"], ["Corrosion", "Causes", "can poison Poison and Steel types"], ["Immunity", "Prevents", "can't be poisoned"], ["Pastel Veil", "Prevents", "it and its allies can't be poisoned"], ["Poison Heal", "Works with", "heals 1/8 each turn instead of losing HP"], ["Toxic Boost", "Works with", "1.5× Attack while poisoned"], ["Merciless", "Works with", "always crits poisoned targets"], ["Magic Guard", "Works with", "takes no poison damage"]],
+      "items": [["Toxic Orb", "Causes", "badly poisons the holder at the end of the turn"], ["Pecha Berry", "Cures", "eaten when poisoned"], ["Lum Berry", "Cures", "cures any status, once"]]
+    },
+    {
+      "slug": "sleep", "name": "Sleep", "kind": "major", "badge": "SLP", "color": "#8e8e7a",
+      "short": "Can't move for 1–3 turns, except with Sleep Talk and Snore.",
+      "rules": [
+        ["Effect", "Can't move for 1 to 3 turns, picked at random. It can still use [[Sleep Talk]] and [[Snore]]."],
+        ["Rest", "[[Rest]] heals all HP and puts the user to sleep for exactly 2 turns."],
+        ["Switching", "The turn count doesn't reset when it switches out."],
+        ["Sleep Clause", "In Showdown's Smogon singles formats (not VGC), Sleep Clause Mod means you can't put a second opposing Pokémon to sleep while one is already asleep from your moves (Rest doesn't count)."],
+        ["Can't get it", "{{Insomnia}}, {{Vital Spirit}}, {{Sweet Veil}} (and its allies), {{Comatose}}, {{Purifying Salt}}, {{Leaf Guard}} in sun, {{Flower Veil}} (Grass-type allies), {{Shields Down}} (Meteor Form). Grass types, {{Overcoat}} and <<Safety Goggles>> block powder moves like [[Spore]] and [[Sleep Powder]]. Grounded Pokémon on [[Electric Terrain]] or [[Misty Terrain]], during [[Uproar]], or behind [[Safeguard]]."],
+        ["Cured by", "<<Chesto Berry>>, <<Lum Berry>>, [[Heal Bell]], [[Jungle Healing]], [[Lunar Blessing]], [[Purify]], {{Natural Cure}}, {{Shed Skin}}, {{Hydration}}, {{Healer}}. [[Wake-Up Slap]] does double damage to a sleeping target and wakes it."],
+        ["Punished by", "[[Dream Eater]] only works on a sleeping target; {{Bad Dreams}} takes 1/8 from sleeping foes each turn; [[Hex]] doubles against any status."]
+      ],
+      "champ": "In Pokémon Champions a sleeping Pokémon stays asleep on its first turn, has a 1 in 3 chance to wake on the second, and always wakes on the third. After [[Rest]] it can't wake before the third turn.",
+      "moves": { "status": "slp", "extra": [["Yawn", 100, "falls asleep at the end of the next turn"], ["Dire Claw", 16.67, "50% for poison, paralysis or sleep"], ["Rest", 100, "puts the user to sleep"]] },
+      "abilities": [["Effect Spore", "Causes", "30% on contact: poison, paralysis or sleep"], ["Insomnia", "Prevents", "can't fall asleep"], ["Vital Spirit", "Prevents", "can't fall asleep"], ["Sweet Veil", "Prevents", "it and its allies can't fall asleep"], ["Early Bird", "Works with", "wakes up twice as fast"], ["Bad Dreams", "Works with", "sleeping foes lose 1/8 each turn"], ["Comatose", "Works with", "counts as asleep but still moves"]],
+      "items": [["Chesto Berry", "Cures", "eaten when asleep (often with Rest)"], ["Lum Berry", "Cures", "cures any status, once"], ["Safety Goggles", "Prevents", "blocks powder moves like Spore"]]
+    },
+    {
+      "slug": "confusion", "name": "Confusion", "kind": "volatile",
+      "short": "For 2–5 turns, 33% chance to hit itself instead of moving.",
+      "rules": [
+        ["Effect", "Lasts 2 to 5 turns. Each turn it has a 1 in 3 chance to hurt itself instead of moving: a typeless 40-power physical hit using its own Attack and Defense."],
+        ["Lasts", "Ends after its turns run out or when it switches out."],
+        ["Can't get it", "{{Own Tempo}}. Grounded Pokémon on [[Misty Terrain]], or behind [[Safeguard]]."],
+        ["Cured by", "<<Persim Berry>>, <<Lum Berry>>, switching out."],
+        ["Stacks", "Can be confused and have a status like ((paralysis|paralysis)) at the same time."]
+      ],
+      "moves": { "vol": ["confusion"] },
+      "abilities": [["Own Tempo", "Prevents", "can't be confused"], ["Tangled Feet", "Works with", "evasion up while confused"]],
+      "items": [["Persim Berry", "Cures", "eaten when confused"], ["Lum Berry", "Cures", "cures confusion too, once"]]
+    },
+    {
+      "slug": "flinch", "name": "Flinch", "kind": "volatile",
+      "short": "Loses its move this turn; only if hit before it moved.",
+      "rules": [
+        ["Effect", "The Pokémon can't move this turn. Only works if the flinching move hits before the target has moved that turn."],
+        ["Lasts", "That turn only."],
+        ["Can't get it", "{{Inner Focus}}. {{Shield Dust}} and <<Covert Cloak>> block it when it comes as a move's extra effect. Dynamaxed Pokémon."],
+        ["Extra chance", "<<King's Rock>> and <<Razor Fang>> give damaging moves without a flinch chance a 10% chance to flinch; {{Stench}} does the same. {{Serene Grace}} doubles flinch chances."]
+      ],
+      "moves": { "vol": ["flinch"] },
+      "abilities": [["Stench", "Causes", "10% to flinch with its attacks"], ["Serene Grace", "Causes", "doubles extra-effect chances"], ["Inner Focus", "Prevents", "can't flinch"], ["Shield Dust", "Prevents", "blocks extra effects of moves"], ["Steadfast", "Works with", "+1 Speed whenever it flinches"]],
+      "items": [["King's Rock", "Causes", "10% to flinch with damaging moves"], ["Razor Fang", "Causes", "10% to flinch with damaging moves"], ["Covert Cloak", "Prevents", "blocks extra effects of moves"]]
+    },
+    {
+      "slug": "infatuation", "name": "Infatuation", "kind": "volatile",
+      "short": "50% chance not to move while the infatuating Pokémon is out.",
+      "rules": [
+        ["Effect", "Each turn it has a 50% chance to be immobilized by love and not move."],
+        ["Who", "Only between a male and a female Pokémon. Genderless Pokémon can't infatuate or be infatuated."],
+        ["Lasts", "Until either Pokémon leaves the field."],
+        ["Can't get it", "{{Oblivious}}, {{Aroma Veil}} (and its allies)."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["attract"] },
+      "abilities": [["Cute Charm", "Causes", "30% to infatuate a Pokémon that makes contact"], ["Oblivious", "Prevents", "can't be infatuated or taunted"], ["Aroma Veil", "Prevents", "protects the team from Attract, Taunt and similar"]],
+      "items": [["Destiny Knot", "Causes", "infatuates the Pokémon that infatuated the holder"], ["Mental Herb", "Cures", "cures Attract, Taunt, Encore, Torment, Disable and Heal Block"]]
+    },
+    {
+      "slug": "drowsy", "name": "Drowsy (Yawn)", "kind": "volatile",
+      "short": "Falls asleep at the end of the next turn.",
+      "rules": [
+        ["Effect", "After [[Yawn]], the target falls asleep at the end of the next turn."],
+        ["Escaping", "Switching out before then cancels it."],
+        ["Fails", "If the target already has a status or can't fall asleep (see ((sleep|Sleep))), or on [[Electric Terrain]], [[Misty Terrain]] and behind [[Safeguard]]."],
+        ["Use", "Common for forcing switches: the target either switches or falls asleep."]
+      ],
+      "moves": { "vol": ["yawn"] },
+      "abilities": [["Insomnia", "Prevents", "can't fall asleep"], ["Vital Spirit", "Prevents", "can't fall asleep"], ["Sweet Veil", "Prevents", "it and its allies can't fall asleep"]],
+      "items": []
+    },
+    {
+      "slug": "leech-seed", "name": "Leech Seed", "kind": "volatile",
+      "short": "Loses 1/8 of max HP each turn to the seeder's side.",
+      "rules": [
+        ["Effect", "At the end of every turn the seeded Pokémon loses 1/8 of its max HP, and the Pokémon in the seeder's spot heals that much."],
+        ["Lasts", "Until the seeded Pokémon switches out. [[Rapid Spin]] and [[Mortal Spin]] remove it; [[Baton Pass]] passes it on."],
+        ["Can't get it", "Grass types."],
+        ["Notes", "<<Big Root>> heals the seeder 30% more. {{Liquid Ooze}} hurts the seeder instead of healing it. {{Magic Guard}} takes no damage from it."]
+      ],
+      "moves": { "vol": ["leechseed"] },
+      "abilities": [["Liquid Ooze", "Works with", "the seeder loses HP instead"], ["Magic Guard", "Prevents", "takes no damage from it"]],
+      "items": [["Big Root", "Works with", "seeder heals 30% more"]]
+    },
+    {
+      "slug": "taunt", "name": "Taunt", "kind": "volatile",
+      "short": "Can only use damaging moves for 3 turns.",
+      "rules": [
+        ["Effect", "For 3 turns the target can only use damaging moves."],
+        ["Can't get it", "{{Oblivious}}, {{Aroma Veil}} (and its allies). {{Magic Bounce}} sends it back."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["taunt"] },
+      "abilities": [["Oblivious", "Prevents", "can't be taunted"], ["Aroma Veil", "Prevents", "protects the team from Taunt"], ["Magic Bounce", "Prevents", "bounces Taunt back"]],
+      "items": [["Mental Herb", "Cures", "cures Taunt once"]]
+    },
+    {
+      "slug": "encore", "name": "Encore", "kind": "volatile",
+      "short": "Must repeat its last move for 3 turns.",
+      "rules": [
+        ["Effect", "For 3 turns the target must keep using the last move it used."],
+        ["Can't get it", "{{Aroma Veil}} (and its allies), Dynamaxed Pokémon. Fails if the target hasn't moved yet or its last move can't be repeated."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["encore"] },
+      "abilities": [["Aroma Veil", "Prevents", "protects the team from Encore"], ["Magic Bounce", "Prevents", "bounces Encore back"]],
+      "items": [["Mental Herb", "Cures", "cures Encore once"]]
+    },
+    {
+      "slug": "torment", "name": "Torment", "kind": "volatile",
+      "short": "Can't use the same move twice in a row.",
+      "rules": [
+        ["Effect", "The target can't use the same move two turns in a row."],
+        ["Lasts", "Until it switches out."],
+        ["Can't get it", "{{Aroma Veil}} (and its allies), Dynamaxed Pokémon."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["torment"] },
+      "abilities": [["Aroma Veil", "Prevents", "protects the team from Torment"], ["Magic Bounce", "Prevents", "bounces Torment back"]],
+      "items": [["Mental Herb", "Cures", "cures Torment once"]]
+    },
+    {
+      "slug": "disable", "name": "Disable", "kind": "volatile",
+      "short": "Its last used move can't be used for 4 turns.",
+      "rules": [
+        ["Effect", "The last move the target used can't be selected for 4 turns."],
+        ["Can't get it", "{{Aroma Veil}} (and its allies)."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["disable"] },
+      "abilities": [["Cursed Body", "Causes", "30% to disable the move that hit it"], ["Aroma Veil", "Prevents", "protects the team from Disable"]],
+      "items": [["Mental Herb", "Cures", "cures Disable once"]]
+    },
+    {
+      "slug": "heal-block", "name": "Heal Block", "kind": "volatile",
+      "short": "Can't heal HP for 5 turns (2 from Psychic Noise).",
+      "rules": [
+        ["Effect", "The target can't restore HP with moves, Abilities or held items. Healing moves can't be selected."],
+        ["Lasts", "5 turns from [[Heal Block]], 2 turns from [[Psychic Noise]], or until it switches out."],
+        ["Can't get it", "{{Aroma Veil}} (and its allies)."],
+        ["Cured by", "<<Mental Herb>>, switching out."]
+      ],
+      "moves": { "vol": ["healblock"] },
+      "abilities": [["Aroma Veil", "Prevents", "protects the team from Heal Block"]],
+      "items": [["Mental Herb", "Cures", "cures Heal Block once"]]
+    },
+    {
+      "slug": "trapped", "name": "Trapped", "kind": "volatile",
+      "short": "Can't switch out.",
+      "rules": [
+        ["Effect", "The Pokémon can't switch out (or run from wild battles)."],
+        ["Lasts", "Usually until the trapping Pokémon leaves the field. [[Ingrain]] and [[No Retreat]] trap the user itself."],
+        ["Can't get it", "Ghost types can always switch. <<Shed Shell>> lets the holder switch."],
+        ["Still works", "Switching moves still work: [[U-turn]], [[Volt Switch]], [[Flip Turn]], [[Parting Shot]], [[Baton Pass]], [[Shed Tail]], [[Chilly Reception]]."],
+        ["Abilities", "{{Shadow Tag}} traps foes (not other Shadow Tag users), {{Arena Trap}} traps grounded foes, {{Magnet Pull}} traps Steel types."]
+      ],
+      "moves": { "extra": [["Mean Look", 100, ""], ["Block", 100, ""], ["Spider Web", 100, ""], ["Spirit Shackle", 100, ""], ["Anchor Shot", 100, ""], ["Thousand Waves", 100, ""], ["Jaw Lock", 100, "traps both Pokémon"], ["Octolock", 100, "also lowers Def and Sp. Def each turn"], ["Fairy Lock", 100, "nobody can switch next turn"], ["Ingrain", 100, "traps the user"], ["No Retreat", 100, "traps the user"]] },
+      "abilities": [["Shadow Tag", "Causes", "foes can't switch out"], ["Arena Trap", "Causes", "grounded foes can't switch out"], ["Magnet Pull", "Causes", "Steel-type foes can't switch out"]],
+      "items": [["Shed Shell", "Prevents", "holder can always switch"]]
+    },
+    {
+      "slug": "bound", "name": "Bound (partially trapped)", "kind": "volatile",
+      "short": "Loses 1/8 of max HP each turn and can't switch, for 4–5 turns.",
+      "rules": [
+        ["Effect", "For 4 to 5 turns the target loses 1/8 of its max HP at the end of each turn and can't switch out."],
+        ["Lasts", "Ends after its turns, or when the binding Pokémon leaves. [[Rapid Spin]] and [[Mortal Spin]] free it."],
+        ["Can't get it", "Ghost types can still switch out (but still take the damage). <<Shed Shell>> lets the holder switch."],
+        ["Items", "<<Grip Claw>> makes it last 7 turns; <<Binding Band>> raises the damage to 1/6."]
+      ],
+      "moves": { "vol": ["partiallytrapped"] },
+      "abilities": [["Magic Guard", "Prevents", "takes no damage from it"]],
+      "items": [["Grip Claw", "Works with", "lasts 7 turns"], ["Binding Band", "Works with", "1/6 damage each turn"], ["Shed Shell", "Prevents", "holder can always switch"]]
+    },
+    {
+      "slug": "salt-cure", "name": "Salt Cure", "kind": "volatile",
+      "short": "Loses 1/8 of max HP each turn (1/4 for Water and Steel).",
+      "rules": [
+        ["Effect", "At the end of every turn the target loses 1/8 of its max HP, or 1/4 if it's a Water or Steel type."],
+        ["Lasts", "Until it switches out."]
+      ],
+      "moves": { "vol": ["saltcure"] },
+      "abilities": [["Magic Guard", "Prevents", "takes no damage from it"]],
+      "items": []
+    },
+    {
+      "slug": "curse", "name": "Curse", "kind": "volatile",
+      "short": "Ghost-type Curse: loses 1/4 of max HP each turn.",
+      "rules": [
+        ["Effect", "When a Ghost type uses [[Curse]], it loses half its max HP and the target loses 1/4 of its max HP at the end of every turn. (A non-Ghost type's Curse raises its own Attack and Defense and lowers Speed instead.)"],
+        ["Lasts", "Until the cursed Pokémon switches out."]
+      ],
+      "moves": { "vol": ["curse"] },
+      "abilities": [["Magic Guard", "Prevents", "takes no damage from it"]],
+      "items": []
+    },
+    {
+      "slug": "perish-song", "name": "Perish Song", "kind": "volatile",
+      "short": "Faints in 3 turns unless it switches out.",
+      "rules": [
+        ["Effect", "Every Pokémon on the field when [[Perish Song]] is used faints at the end of the third turn (the count goes 3, 2, 1, 0), unless it switches out first."],
+        ["Can't get it", "{{Soundproof}}."],
+        ["Notes", "[[Baton Pass]] passes the count on. {{Perish Body}} gives both Pokémon a count when hit by a contact move."]
+      ],
+      "moves": { "extra": [["Perish Song", 100, "everyone on the field"]] },
+      "abilities": [["Perish Body", "Causes", "contact gives both Pokémon a count"], ["Soundproof", "Prevents", "doesn't hear it"]],
+      "items": []
+    },
+    {
+      "slug": "throat-chop", "name": "Throat Chop", "kind": "volatile",
+      "short": "Can't use sound moves for 2 turns.",
+      "rules": [
+        ["Effect", "After being hit by [[Throat Chop]], the target can't use sound-based moves (Hyper Voice, Perish Song, Sparkling Aria…) for 2 turns."]
+      ],
+      "moves": { "extra": [["Throat Chop", 100, ""]] },
+      "abilities": [],
+      "items": []
+    },
+    {
+      "slug": "syrup-bomb", "name": "Syrup Bomb", "kind": "volatile",
+      "short": "Speed drops by 1 stage each turn for 3 turns.",
+      "rules": [
+        ["Effect", "After being hit by [[Syrup Bomb]], the target's Speed drops by 1 stage at the end of each turn for 3 turns."],
+        ["Lasts", "3 turns, or until the user of Syrup Bomb leaves the field."]
+      ],
+      "moves": { "vol": ["syrupbomb"] },
+      "abilities": [],
+      "items": []
+    }
+  ]
+}

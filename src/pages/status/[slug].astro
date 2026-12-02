@@ -1,0 +1,93 @@
+---
+// One status condition: how it works, Champions changes, then the moves, abilities and items that cause, prevent or cure it.
+import Base from '../../layouts/Base.astro';
+import Type from '../../components/Type.astro';
+import Cat from '../../components/Cat.astro';
+import { statuses, statusUrl, md, movesFor, abilitiesFor, itemsFor, thawMoves, type Status } from '../../lib/status';
+import { moveUrl, abilityUrl, itemUrl, itemByName, itemIconUrl } from '../../lib/data';
+export const getStaticPaths = () => statuses.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+const { s } = Astro.props as { s: Status };
+const mv = movesFor(s), ab = abilitiesFor(s), it = itemsFor(s), thaw = s.moves.thaw ? thawMoves() : [];
+const pct = (n: number) => n.toFixed(2) + '%';
+const others = statuses.filter((x) => x.kind === s.kind && x.slug !== s.slug);
+---
+<Base title={`${s.name}: status condition`} description={`${s.name} in Pokémon battles: ${s.short} What causes, prevents and cures it.`}>
+  <h1>{s.badge && <span class="stb big" style={`background:${s.color}${(s as any).ink ? `;color:${(s as any).ink}` : ""}`}>{s.badge}</span>}{s.name} <em class="kind">(status)</em></h1>
+  <p>{s.short} {s.kind === 'major' ? 'A main status condition: only one at a time, and it stays after switching out.' : 'A temporary condition: it can stack with a main status.'} <a href="/status/">All status conditions</a></p>
+
+  <h2>How it works</h2>
+  <table class="data mech">
+    <tbody>{s.rules.map(([k, v]) => <tr><th>{k}</th><td set:html={md(v)} /></tr>)}</tbody>
+  </table>
+  {s.champ && <p class="champ"><b>Pokémon Champions:</b> <span set:html={md(s.champ)} /></p>}
+
+  {mv.length > 0 && (
+    <>
+      <h2>Moves that cause it ({mv.length})</h2>
+      <table class="data sortable smv">
+        <thead><tr><th data-sort="text">Move</th><th data-sort="text">Type</th><th data-sort="text">Cat</th><th class="n" data-sort="num">Pow</th><th class="n" data-sort="num">Acc</th><th class="n" data-sort="num">Chance</th><th>Note</th></tr></thead>
+        <tbody>{mv.map(({ m, chance, note }) => (
+          <tr><td class="mn"><a href={moveUrl(m)}>{m.name}</a></td><td data-v={m.type}><Type type={m.type} small /></td><td data-v={m.cat}><Cat cat={m.cat} /></td><td class="n" data-v={m.power ?? ''}>{m.power ?? '—'}</td><td class="n" data-v={m.acc === true || m.acc == null ? 101 : m.acc}>{m.acc === true || m.acc == null ? '—' : m.acc}</td><td class="n" data-v={chance}>{pct(chance)}</td><td class="nt soft">{note}</td></tr>
+        ))}</tbody>
+      </table>
+    </>
+  )}
+
+  {thaw.length > 0 && (
+    <>
+      <h2>Moves that thaw the user ({thaw.length})</h2>
+      <p class="chips">{thaw.map((m) => <a href={moveUrl(m)}>{m.name}</a>)}</p>
+    </>
+  )}
+
+  {ab.length > 0 && (
+    <>
+      <h2>Abilities ({ab.length})</h2>
+      <table class="data sab">
+        <thead><tr><th>Ability</th><th>Role</th><th>What it does here</th></tr></thead>
+        <tbody>{ab.map(([n, role, note]) => <tr><td class="mn"><a href={abilityUrl(n)}>{n}</a></td><td class={`role r-${role.replace(' ', '-').toLowerCase()}`}>{role}</td><td class="nt">{note}</td></tr>)}</tbody>
+      </table>
+    </>
+  )}
+
+  {it.length > 0 && (
+    <>
+      <h2>Items ({it.length})</h2>
+      <table class="data sab">
+        <thead><tr><th>Item</th><th>Role</th><th>What it does here</th></tr></thead>
+        <tbody>{it.map(([n, role, note]) => { const i = itemByName.get(n); return <tr><td class="mn"><span class="iic">{i?.icon && <img src={itemIconUrl(i.icon)} alt="" width="24" height="24" loading="lazy" />}</span><a href={itemUrl({ name: n })}>{n}</a></td><td class={`role r-${role.replace(' ', '-').toLowerCase()}`}>{role}</td><td class="nt">{note}</td></tr>; })}</tbody>
+      </table>
+    </>
+  )}
+
+  <h2>{s.kind === 'major' ? 'Other main statuses' : 'Other conditions'}</h2>
+  <p class="chips">{others.map((x) => <a href={statusUrl(x.slug)}>{x.name}</a>)}</p>
+</Base>
+
+<style>
+  .stb { display: inline-block; width: 2.6rem; margin-right: .5rem; padding: 1px 0; border-radius: 3px; color: #fff; font-size: .72rem; font-weight: 700; text-align: center; letter-spacing: .03em; vertical-align: 1px; }
+  .stb.big { font-size: .45em; width: 3.4em; vertical-align: .3em; }
+  .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .mech td { line-height: 1.5; white-space: normal !important; }
+  .champ { border-left: 3px solid var(--link); padding: .4rem .7rem; background: var(--card); margin: .6rem 0; }
+  .smv, .sab { width: 100%; }
+  .smv tbody tr:nth-child(even), .sab tbody tr:nth-child(even) { background: var(--zebra); }
+  .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .mn { white-space: nowrap; }
+  .mn a { text-decoration: none; } .mn a:hover { text-decoration: underline; }
+  .nt { white-space: normal !important; font-size: .9rem; }
+  .soft { color: var(--ink-soft); }
+  .sab th:first-child { width: 14rem; } .sab th:nth-child(2) { width: 7rem; }
+  .role { font-size: .85rem; font-weight: 600; }
+  .r-causes { color: #b3261e; } .r-prevents { color: #2f7d0a; } .r-cures { color: #1f6fb2; } .r-works-with { color: var(--ink-soft); }
+  :global(html[data-theme='dark']) .r-causes { color: #f07167; } :global(html[data-theme='dark']) .r-prevents { color: #7bd35a; } :global(html[data-theme='dark']) .r-cures { color: #6cb4ee; }
+  .iic { display: inline-block; width: 24px; height: 24px; margin: -4px 4px -4px 0; vertical-align: middle; }
+  .chips { display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+  .chips a { text-decoration: none; } .chips a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .mech, .mech tbody, .mech tr { display: block; } .mech th, .mech td { display: block; width: auto; } .mech th { border-bottom: 0; padding-bottom: 0; }
+    .smv .col-acc, .smv .col-cat, .smv .col-note { display: none !important; }
+    .sab th:first-child { width: auto; }
+    .mn { white-space: normal; }
+  }
+</style>
