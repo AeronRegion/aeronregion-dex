@@ -305,7 +305,7 @@ import { GAMES, meta } from '../lib/data';
       // Showdown's compact layout: one set card on top (art, details, names, moves, stat summary), then the stat editor and the pick list side by side
       ed.classList.add('sd');
       ed.innerHTML = `
-        <span class="etools">${empty ? '' : `<button type="button" class="ecalc${$('usebox').hidden ? '' : ' on'}" id="f-use" title="Find this Pokémon's most common set in each VGC format and Smogon tier, and use it in this slot">Usage sets</button>`}<button type="button" class="ecalc" id="f-calc" title="Open this Pokémon in the damage calculator">Damage calc</button><button type="button" class="edel" id="f-rm" title="Delete this Pokémon from the team">🗑 Delete</button></span>
+        <span class="etools">${empty ? '' : `<button type="button" class="sm efind${$('usebox').hidden ? '' : ' on'}" id="f-use" title="Find this Pokémon's most common set in each VGC format and Smogon tier, and use it in this slot">Find VGC build</button>`}<button type="button" class="ecalc" id="f-calc" title="Open this Pokémon in the damage calculator">Damage calc</button><button type="button" class="edel" id="f-rm" title="Delete this Pokémon from the team">🗑 Delete</button></span>
         <div class="setcard">
           <div class="c-art who">${itemIcon(m.item) ? `<img class="whoitem" src="${itemIcon(m.item)}" alt="${esc(m.item)}" title="${esc(m.item)}" width="32" height="32" />` : ''}<img src="${s[3] ? SPR + 'pokemon/other/home/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" data-fb="${s[3] ? SPR + 'pokemon/other/official-artwork/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb)this.src=this.dataset.fb" alt="${m.shiny ? 'Shiny ' : ''}${esc(s[1])}" width="104" height="104" />${m.shiny ? '<span class="shinytag" title="Shiny">★</span>' : ''}</div>
           <div class="c-det">
@@ -691,7 +691,7 @@ import { GAMES, meta } from '../lib/data';
     const drawUse = () => {
       const box = $('usebox'); if (box.hidden) return;
       const t = team(), m = t.mons[sel];
-      const head = (name: string) => `<div class="fxhead"><h3>Usage sets${name ? ` <span class="soft">for</span> ${esc(name)}` : ''}</h3>${useUndo?.id === t.id ? '<button type="button" class="sm" id="usundo">Undo</button>' : ''}<span class="grow"></span><button type="button" class="sm" id="usx">Close</button></div>`;
+      const head = (name: string) => `<div class="fxhead"><h3>VGC builds${name ? ` <span class="soft">for</span> ${esc(name)}` : ''}</h3>${useUndo?.id === t.id ? '<button type="button" class="sm" id="usundo">Undo</button>' : ''}<span class="grow"></span><button type="button" class="sm" id="usx">Close</button></div>`;
       if (!m || isEmpty(m)) { box.innerHTML = head('') + '<p class="note">Choose a Pokémon first.</p>'; return; }
       const s = spOf(m), id = s[0];
       if (!useCache.has(id)) useCache.set(id, fetch(`/sets/${id}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
@@ -1081,6 +1081,10 @@ import { GAMES, meta } from '../lib/data';
   }
   .ed :global(.etools) { position: absolute; top: .4rem; right: .5rem; display: flex; gap: .3rem; z-index: 2; }
   .ed :global(.edel) { font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: #b3261e; cursor: pointer; padding: 2px 6px; border-radius: 3px; }
+  .ed :global(.etools) { align-items: center; }
+  @media (max-width: 640px) { .ed :global(.etools) { position: static; justify-content: flex-end; margin-bottom: -.3rem; } }
+  .ed :global(.efind) { font-size: .8rem; padding: .2rem .55rem; margin-right: .3rem; }
+  .ed :global(.efind.on) { background: var(--petal-deep); }
   .ed :global(.ecalc.on) { border-color: var(--link); background: var(--petal-deep); }
   .ed :global(.ecalc) { font: inherit; font-size: 11px; background: none; border: 1px solid transparent; color: var(--link); cursor: pointer; padding: 2px 6px; border-radius: 3px; }
   .ed :global(.ecalc:hover) { border-color: var(--link); background: var(--petal-deep); }
