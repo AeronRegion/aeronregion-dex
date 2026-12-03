@@ -82,7 +82,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 ### Moves / abilities / items / types
 - Move pages: PokemonDB-style data table, effect text from Showdown, target diagram
   (Foe/Foe/User/Ally), "Learnt by" as one grid. No "In doubles" box for now.
-- Abilities have their own pages with descriptions, linked from every Pokémon.
+- Abilities have their own pages with descriptions, linked from every Pokémon. A list of 8+ names inside the effect text is shown as a linked multi-column list with a count, placed after the rest of the effect text (src/lib/desc.ts split(); Grant, 03 DEC 2026, Mold Breaker).
 - Types page: "Click a type…"; 18 square picker tiles (3-letter label + name, 2 rows of 9), then the 18x18 chart with 32px square cells and small 3-letter headers, same style as a Pokémon's type defenses (no toggles or combo checker). The chart sits on a light panel in both modes; neutral cells stay light in dark mode.
 - Moveset search: pick up to 4 moves, Cobbleverse movepool by default, results sortable by stat.
 

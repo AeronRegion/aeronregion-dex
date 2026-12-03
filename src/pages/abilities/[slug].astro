@@ -2,17 +2,29 @@
 import Base from '../../layouts/Base.astro';
 import Type from '../../components/Type.astro';
 import { abilities, speciesById, slug, pokeUrl, iconUrl, boxIconUrl, formLabel } from '../../lib/data';
+import { split } from '../../lib/desc';
 export function getStaticPaths() {
   return abilities.map((a) => ({ params: { slug: slug(a.name) }, props: { a } }));
 }
 const { a } = Astro.props as { a: any };
 const list = a.holders.map(([id, kind]: [string, string]) => ({ s: speciesById.get(id), hidden: kind === 'H' })).filter((x: any) => x.s);
+// long name lists inside the effect text (Mold Breaker's 80 Abilities) are shown as a linked list (Grant, 03 DEC 2026)
+const blocks = split(a.desc ?? '').map((b) => {
+  if (b.kind !== 'list') return b;
+  const after = (b as any).after ?? '';
+  return { ...b, lead: `${b.lead}:` };
+});
+// the rules text first, the long list last (Mold Breaker's "affects every other Pokémon" line was buried under 81 names)
+blocks.sort((x: any, y: any) => (x.kind === 'list' ? 1 : 0) - (y.kind === 'list' ? 1 : 0));
 const normal = list.filter((x: any) => !x.hidden), hidden = list.filter((x: any) => x.hidden);
 ---
 <Base title={`${a.name} | Pokémon abilities`} description={a.short}>
   <h1>{a.name} <em class="kind">(ability)</em></h1>
   <h3 class="sec">Effect</h3>
-  <p style="max-width:75ch">{a.desc}</p>
+  {blocks.map((b: any) => b.kind === 'p' ? <p style="max-width:75ch">{b.text}</p> : <>
+    <p style="max-width:75ch;margin-bottom:.3rem">{b.lead} <span class="soft">({b.names.length})</span></p>
+    <ul class="nlist">{b.names.map((n: any) => <li>{n.href ? <a href={n.href}>{n.name}</a> : n.name}</li>)}</ul>
+  </>)}
   <p class="note">Introduced in Generation {a.gen}.</p>
   {[['Pokémon with ' + a.name, normal], ['As a hidden ability', hidden]].map(([title, group]: any) => group.length > 0 && <>
     <h3 class="sec">{title} <span class="soft" style="font-weight:500">· {group.length}</span></h3>
@@ -27,3 +39,8 @@ const normal = list.filter((x: any) => !x.hidden), hidden = list.filter((x: any)
   </>)}
   {list.length === 0 && <p class="soft">No Pokémon have this ability naturally.</p>}
 </Base>
+<style>
+  .nlist { columns: 4 11rem; column-gap: 1.2rem; list-style: none; margin: 0 0 .8rem; padding: .4rem .6rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); max-width: 75ch; font-size: .9rem; }
+  .nlist li { break-inside: avoid; padding: 1px 0; }
+  @media (max-width: 640px) { .nlist { columns: 2; } }
+</style>
