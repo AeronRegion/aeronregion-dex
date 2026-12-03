@@ -1,0 +1,330 @@
+---
+// Turn simulator: plays real doubles turns with Showdown's battle engine (@pkmn/sim) in the browser.
+// You pick both sides' moves each turn; the page shows the exact order things happen in
+// (priority, Speed, Trick Room, Tailwind, Mega Evolution, weather, switches) with HP changes.
+// Cobblemon battles run on a Showdown fork, so the order matches the server for nearly everything.
+import Base from '../../layouts/Base.astro';
+---
+<Base title="Turn simulator" description="Play out doubles turns with Showdown's battle engine and see the exact order everything happens in: priority, Speed, Trick Room, Tailwind, Mega Evolution, weather and switches." noindex>
+  <div id="gate" class="tsim"><h1>Turn simulator</h1><p class="soft">Checking your account…</p></div>
+  <div class="tsim" id="gated" hidden>
+  <p class="crumb soft"><a href="/admin/">Admin</a> ›</p>
+  <h1>Turn simulator</h1>
+  <p class="soft intro">Play out turns with Showdown's battle engine and see the exact order: priority, Speed, Trick Room, Tailwind, Mega Evolution, weather and switches. Cobblemon battles run on a Showdown fork, so the order matches the server.</p>
+
+  <div class="tcols" id="setup">
+    {[1, 2].map((p) => (
+      <section class="tpan" id={`s${p}`}>
+        <div class="thead"><b>{p === 1 ? 'Your side' : 'Opponent'}</b>
+          <div class="tload"><button type="button" class="sm" data-load aria-haspopup="true" aria-expanded="false">Load team ▾</button><div class="tmenu" hidden></div></div>
+        </div>
+        <textarea rows="7" spellcheck="false" placeholder="Paste a team in Showdown format (up to 6). Level defaults to 50." data-paste></textarea>
+        <div class="tmons" data-mons></div>
+      </section>
+    ))}
+  </div>
+  <div class="tbar">
+    <button type="button" class="block" id="start">Start battle</button>
+    <span class="lab">Rolls</span><input id="seed" type="text" inputmode="numeric" value="1" aria-label="Random rolls seed" />
+    <button type="button" class="sm" id="reroll" title="Replay the same choices with different damage rolls, crits and accuracy">↻ New rolls</button>
+    <span class="soft" id="msg" role="status"></span>
+  </div>
+
+  <section id="battle" hidden>
+    <div class="tfield" id="fieldline"></div>
+    <div class="tcols">
+      {[1, 2].map((p) => (<section class="tpan" id={`b${p}`}><div class="thead"><b>{p === 1 ? 'Your side' : 'Opponent'}</b></div><div data-act></div></section>))}
+    </div>
+    <div class="tbar">
+      <button type="button" class="block" id="run">Run turn</button>
+      <button type="button" class="sm" id="undo">Undo turn</button>
+      <button type="button" class="sm" id="copylog">Copy log</button>
+      <button type="button" class="sm" id="reset">Back to teams</button>
+    </div>
+    <ol class="tlog" id="log" aria-live="polite"></ol>
+  </section>
+  </div>
+</Base>
+
+<script>
+  import { Battle, Teams, Dex } from '@pkmn/sim';
+  import { gate } from '../../lib/admin';
+  gate();
+
+  const $ = (id: string) => document.getElementById(id)!;
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
+  const SAVE = 'ardex-turns';
+  const sides = [1, 2].map((p) => $(`s${p}`));
+  const pasteBox = (i: number) => sides[i].querySelector('[data-paste]') as HTMLTextAreaElement;
+  // roles per side: index -> 'lead' | 'back' | 'out'
+  let roles: string[][] = [[], []];
+
+  // ---- teams from the Teambuilder (localStorage), same conversion as the damage calc
+  const STAT = ['HP', 'Atk', 'Def', 'SpA', 'SpD', 'Spe'];
+  const spToEv = (sp: number) => (sp > 0 ? Math.min(252, 4 + 8 * (sp - 1)) : 0);
+  function savedTeams(): { name: string; text: string }[] {
+    try {
+      return (JSON.parse(localStorage.getItem('ardex-teams') ?? '[]') as any[]).map((t) => ({
+        name: t.name || 'Untitled team',
+        text: (t.mons ?? []).filter((m: any) => m.sp).map((m: any) => {
+          let sp = Dex.species.get(m.sp); if (sp.isMega && sp.baseSpecies) sp = Dex.species.get(sp.baseSpecies);
+          const evs = (m.evs ?? []).map((v: number) => (t.fmt === 'champ' ? spToEv(v) : v));
+          return [`${sp.name}${m.item ? ` @ ${m.item}` : ''}`, m.ab ? `Ability: ${m.ab}` : '', `Level: ${t.fmt === 'champ' ? 50 : m.level ?? 50}`,
+            evs.length ? `EVs: ${evs.map((v: number, k: number) => `${v} ${STAT[k]}`).join(' / ')}` : '',
+            m.ivs?.length ? `IVs: ${m.ivs.map((v: number, k: number) => `${v} ${STAT[k]}`).join(' / ')}` : '',
+            m.nature ? `${m.nature} Nature` : '', ...(m.moves ?? []).filter(Boolean).map((x: string) => `- ${x}`)].filter(Boolean).join('\n');
+        }).join('\n\n'),
+      })).filter((t) => t.text);
+    } catch { return []; }
+  }
+  sides.forEach((s, i) => {
+    const btn = s.querySelector('[data-load]') as HTMLButtonElement, menu = s.querySelector('.tmenu') as HTMLElement;
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation(); const open = menu.hidden; closeMenus(); if (!open) return;
+      const ts = savedTeams();
+      menu.innerHTML = ts.length ? ts.map((t, k) => `<button type="button" data-k="${k}">${esc(t.name)}</button>`).join('') : '<p class="soft">No saved teams. Build one in the <a href="/team/">Teambuilder</a> or paste a team.</p>';
+      menu.querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { pasteBox(i).value = ts[+b.dataset.k!].text; closeMenus(); readTeams(); }));
+      menu.hidden = false; btn.setAttribute('aria-expanded', 'true');
+    });
+  });
+  const closeMenus = () => sides.forEach((s) => { (s.querySelector('.tmenu') as HTMLElement).hidden = true; s.querySelector('[data-load]')!.setAttribute('aria-expanded', 'false'); });
+  document.addEventListener('click', closeMenus);
+
+  // ---- parse pastes, list the 6 with Lead / Back / Out
+  const teamOf = (i: number) => {
+    const t = Teams.import(pasteBox(i).value) ?? [];
+    for (const m of t) if (!m.level) m.level = 50;
+    return t.slice(0, 6);
+  };
+  function readTeams() {
+    sides.forEach((s, i) => {
+      const t = teamOf(i);
+      if (roles[i].length !== t.length) roles[i] = t.map((_, k) => (k < 2 ? 'lead' : k < 4 ? 'back' : 'out'));
+      (s.querySelector('[data-mons]') as HTMLElement).innerHTML = t.map((m, k) => `<div class="trow"><span>${esc(m.species || m.name)}</span>
+        <div class="seg sm2" data-k="${k}">${['lead', 'back', 'out'].map((r) => `<button type="button" data-r="${r}" aria-pressed="${roles[i][k] === r}">${r === 'lead' ? 'Lead' : r === 'back' ? 'Back' : 'Out'}</button>`).join('')}</div></div>`).join('');
+      s.querySelectorAll('[data-mons] .seg button').forEach((b) => b.addEventListener('click', () => {
+        roles[i][+(b.parentElement as HTMLElement).dataset.k!] = (b as HTMLElement).dataset.r!; readTeams();
+      }));
+    });
+    try { localStorage.setItem(SAVE, JSON.stringify({ t: [pasteBox(0).value, pasteBox(1).value], roles })); } catch {}
+  }
+  sides.forEach((_, i) => pasteBox(i).addEventListener('input', readTeams));
+  try { const v = JSON.parse(localStorage.getItem(SAVE) ?? 'null'); if (v) { pasteBox(0).value = v.t[0]; pasteBox(1).value = v.t[1]; roles = v.roles ?? roles; } } catch {}
+  readTeams();
+
+  // ---- battle: rebuilt from the start (same seed) on every change, so Undo and New rolls are exact replays
+  let battle: any = null, choices: string[][] = [], pending: string[] = ['', ''];
+  const seedOf = () => { const n = Math.abs(parseInt(($('seed') as HTMLInputElement).value) || 1); return [n, n * 7 + 1, n * 13 + 2, n * 31 + 3]; };
+  function order(i: number) {
+    const lead = roles[i].map((r, k) => (r === 'lead' ? k + 1 : 0)).filter(Boolean), back = roles[i].map((r, k) => (r === 'back' ? k + 1 : 0)).filter(Boolean);
+    return [...lead, ...back].join('');
+  }
+  function build(): string | null {
+    const t = [teamOf(0), teamOf(1)];
+    if (t.some((x) => !x.length)) return 'Add a team for both sides.';
+    for (const i of [0, 1]) { const n = roles[i].filter((r) => r === 'lead').length; if (n !== 2) return `${i ? 'Opponent' : 'Your side'}: pick exactly 2 leads.`; }
+    battle = new Battle({ formatid: 'gen9doublescustomgame' as any, seed: seedOf() as any });
+    // only the brought Pokémon (leads first, then back) go to the engine, so Out really stays out
+    const pick = (i: number) => order(i).split('').map((c) => t[i][+c - 1]);
+    battle.setPlayer('p1', { name: 'Your side', team: pick(0) });
+    battle.setPlayer('p2', { name: 'Opponent', team: pick(1) });
+    battle.choose('p1', 'default'); battle.choose('p2', 'default');
+    // replay; a stored choice that no longer fits (other rolls changed what happened) ends the replay there
+    for (let n = 0; n < choices.length; n++) {
+      const [a, b] = choices[n];
+      if ((a && !battle.choose('p1', a)) || (b && !battle.choose('p2', b))) {
+        const left = choices.length - n; choices = choices.slice(0, n); build();
+        return `With these rolls the battle went differently, so the last ${left} turn${left > 1 ? 's were' : ' was'} dropped. Pick new moves from here.`;
+      }
+    }
+    return null;
+  }
+
+  // ---- readable log: public lines only (split lines keep the second copy)
+  const WX: Record<string, string> = { SunnyDay: 'Sun', RainDance: 'Rain', Sandstorm: 'Sandstorm', Snowscape: 'Snow', Snow: 'Snow', Hail: 'Hail', DesolateLand: 'Harsh sun', PrimordialSea: 'Heavy rain', DeltaStream: 'Strong winds' };
+  const wx = (w: string) => WX[w] ?? w;
+  const slug = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/♀/g, '-f').replace(/♂/g, '-m').replace(/['’.:%]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const monLink = (n: string) => { const sp = Dex.species.get(n); return sp.exists ? `/pokemon/${slug(sp.baseSpecies)}/` : ''; };
+  const mvLink = (n: string) => { const m = Dex.moves.get(n); return m.exists ? `<a href="/moves/${slug(m.name.startsWith('Hidden Power') ? 'Hidden Power' : m.name)}/">${esc(m.name)}</a>` : esc(n); };
+  const pc = (x: number) => x.toFixed(2);
+  const who = (id: string) => { const [side, name] = id.split(': '), n = name ?? id, h = monLink(n); return h ? `<a href="${h}" class="pk ${side.startsWith('p1') ? 'me' : 'foe'}">${esc(n)}</a>` : `<span class="${side.startsWith('p1') ? 'me' : 'foe'}">${esc(n)}</span>`; };
+  const src = (parts: string[]) => { const f = parts.find((x) => x.startsWith('[from]')); return f ? ` <span class="soft">(${esc(f.slice(7).replace(/^(ability|item|move): /, ''))})</span>` : ''; };
+  function readable(lines: string[]) {
+    const hp: Record<string, number> = {}, out: string[] = [];
+    let skip = false;
+    for (const l of lines) {
+      if (l.startsWith('|split|')) { skip = true; continue; }
+      if (skip) { skip = false; continue; }
+      const p = l.split('|').slice(1), [k] = p;
+      const pct = (s: string) => { const [a, b] = s.split(' ')[0].split('/').map(Number); return b ? (a / b) * 100 : 0; };
+      if (k === 'turn') out.push(`<li class="turn">Turn ${p[1]}</li>`);
+      else if (k === 'switch' || k === 'drag') { hp[p[1].slice(0, 3)] = pct(p[3]); out.push(`<li>${who(p[1])} enters${src(p)}</li>`); }
+      else if (k === 'move') { const spread = p.some((x) => x.startsWith('[spread]')), self = p[3] === p[1];
+        out.push(`<li class="mv">${who(p[1])} used <b>${mvLink(p[2])}</b>${spread ? ' <span class="soft">(spread)</span>' : p[3] && !p[3].startsWith('[') && !self ? ` → ${who(p[3])}` : ''}</li>`); }
+      else if (k === '-damage' || k === '-heal') {
+        const key = p[1].slice(0, 3), now = p[2] === '0 fnt' ? 0 : pct(p[2]), was = hp[key] ?? 100; hp[key] = now;
+        const d = now - was;
+        out.push(`<li class="sub">${who(p[1])} ${d < 0 ? `<span class="dmg">−${pc(Math.abs(d))}%</span>` : `<span class="heal">+${pc(d)}%</span>`} → ${pc(now)}%${src(p)}</li>`);
+      }
+      else if (k === 'faint') out.push(`<li class="sub ko">${who(p[1])} fainted</li>`);
+      else if (k === '-weather') out.push(`<li class="fx">${p[1] === 'none' ? 'Weather ended' : p.includes('[upkeep]') ? `${esc(wx(p[1]))} continues` : `${esc(wx(p[1]))} starts`}${src(p)}${p.find((x) => x.startsWith('[of]')) ? ` <span class="soft">from ${who(p.find((x) => x.startsWith('[of]'))!.slice(5))}</span>` : ''}</li>`);
+      else if (k === '-fieldstart' || k === '-fieldend') out.push(`<li class="fx">${esc(p[1].replace('move: ', ''))} ${k === '-fieldstart' ? 'starts' : 'ends'}</li>`);
+      else if (k === '-sidestart' || k === '-sideend') out.push(`<li class="fx">${esc(p[2].replace('move: ', ''))} ${k === '-sidestart' ? 'starts' : 'ends'} on ${p[1].startsWith('p1') ? 'your' : 'their'} side</li>`);
+      else if (k === '-mega') out.push(`<li class="fx">${who(p[1])} Mega Evolved</li>`);
+      else if (k === '-terastallize') out.push(`<li class="fx">${who(p[1])} Terastallized into ${esc(p[2])}</li>`);
+      else if (k === 'cant' && p[2]?.startsWith('ability:') && p.find((x) => x.startsWith('[of]'))) out.push(`<li class="sub">${who(p.find((x) => x.startsWith('[of]'))!.slice(5))}'s ${mvLink(p[3])} was blocked by ${who(p[1])}'s ${esc(p[2].slice(9))}</li>`);
+      else if (k === 'cant') out.push(`<li class="sub">${who(p[1])} can't move (${esc(p[2].replace(/^(ability|move): /, ''))})</li>`);
+      else if (k === '-fail' || k === '-block') out.push(`<li class="sub">${who(p[1])}: it failed${p[2] && p[2] !== 'unboost' && p[2] !== 'boost' ? ` (${esc(p[2].replace(/^(ability|move): /, ''))})` : ''}${src(p)}</li>`);
+      else if (k === '-miss') out.push(`<li class="sub">${who(p[1])} missed${p[2] && !p[2].startsWith('[') ? ` ${who(p[2])}` : ''}</li>`);
+      else if (k === '-ability') out.push(`<li class="sub">${who(p[1])}'s ${esc(p[2])}${p[3] && !p[3].startsWith('[') ? '' : ''}</li>`);
+      else if (k === '-immune') out.push(`<li class="sub">${who(p[1])} is immune${src(p)}</li>`);
+      else if (k === '-crit') out.push(`<li class="sub">Critical hit on ${who(p[1])}</li>`);
+      else if (k === '-supereffective' || k === '-resisted') out.push(`<li class="sub soft">${k === '-resisted' ? 'Not very effective' : 'Super effective'} on ${who(p[1])}</li>`);
+      else if (k === '-status') out.push(`<li class="sub">${who(p[1])} is ${({ brn: 'burned', par: 'paralyzed', slp: 'asleep', psn: 'poisoned', tox: 'badly poisoned', frz: 'frozen' } as any)[p[2]] ?? esc(p[2])}${src(p)}</li>`);
+      else if (k === '-boost' || k === '-unboost') out.push(`<li class="sub">${who(p[1])} ${esc(p[2].toUpperCase())} ${k === '-boost' ? '+' : '−'}${p[3]}${src(p)}</li>`);
+      else if (k === '-start' && /flinch|Taunt|Encore|confusion|Substitute/i.test(p[2])) out.push(`<li class="sub">${who(p[1])}: ${esc(p[2].replace(/^move: /, ''))}</li>`);
+      else if (k === '-activate' && /Protect|Wide Guard|Quick Guard|Queenly|Dazzling|Armor Tail|Psychic Terrain/i.test(l)) out.push(`<li class="sub">${who(p[1])} ${esc(p[2].replace(/^(move|ability): /, ''))} blocked it</li>`);
+      else if (k === '-enditem') out.push(`<li class="sub">${who(p[1])}'s ${esc(p[2])} ${p.some((x) => x.includes('eat')) ? 'was eaten' : p.some((x) => /\[from\] move: Knock Off/.test(x)) ? 'was knocked off' : 'was used'}</li>`);
+      else if (k === 'win') out.push(`<li class="turn">${esc(p[1])} wins</li>`);
+    }
+    return out.join('');
+  }
+
+  // ---- choice controls for each active slot
+  function sideReq(i: number) { return battle.sides[i].activeRequest; }
+  function drawControls() {
+    [0, 1].forEach((i) => {
+      const box = $(`b${i + 1}`).querySelector('[data-act]') as HTMLElement, side = battle.sides[i], req = sideReq(i);
+      if (!req || req.wait) { box.innerHTML = `<p class="soft">Waiting for the other side.</p>`; return; }
+      const bench = side.pokemon.map((m: any, k: number) => ({ m, k })).filter(({ m, k }: any) => k >= side.active.length && !m.fainted);
+      const sw = (slot: number) => `<option value="">— switch to… —</option>${bench.map(({ m, k }: any) => `<option value="switch ${k + 1}">${esc(m.name)} (${((m.hp / m.maxhp) * 100).toFixed(2)}%)</option>`).join('')}`;
+      if (req.forceSwitch) {
+        box.innerHTML = side.active.map((m: any, s: number) => req.forceSwitch[s] ? `<div class="slot"><div class="sname">${esc(m?.name ?? 'Empty')} must be replaced</div><select data-s="${s}" data-kind="sw">${sw(s)}</select></div>` : '').join('');
+        return;
+      }
+      box.innerHTML = side.active.map((m: any, s: number) => {
+        const a = req.active?.[s]; if (!m || m.fainted || !a) return `<div class="slot soft">Empty</div>`;
+        const tr = !!battle.field.pseudoWeather.trickroom, av = m.getActionSpeed(), spe = tr ? 10000 - av : av;
+        const moves = a.moves.map((mv: any, k: number) => {
+          const d = Dex.moves.get(mv.id), pr = d.priority + (m.hasAbility?.('prankster') && d.category === 'Status' ? 1 : 0);
+          return `<option value="${k + 1}" data-t="${mv.target}" ${mv.disabled ? 'disabled' : ''}>${esc(mv.move)}${pr ? ` (${pr > 0 ? '+' : ''}${pr})` : ''}</option>`;
+        }).join('');
+        return `<div class="slot"><div class="sname">${esc(m.name)} <span class="soft">${((m.hp / m.maxhp) * 100).toFixed(2)}% · Speed ${spe}${m.status ? ` · ${m.status.toUpperCase()}` : ''}</span></div>
+          <div class="srow"><select data-s="${s}" data-kind="mv">${moves}<option disabled>──────</option>${sw(s).replace('<option value="">— switch to… —</option>', '')}</select>
+          <select data-s="${s}" data-kind="tg" aria-label="Target"></select>
+          ${a.canMegaEvo ? `<label class="soft"><input type="checkbox" data-s="${s}" data-kind="mega" /> Mega</label>` : ''}
+          ${a.canTerastallize ? `<label class="soft"><input type="checkbox" data-s="${s}" data-kind="tera" /> Tera</label>` : ''}</div></div>`;
+      }).join('');
+      box.querySelectorAll('select[data-kind="mv"]').forEach((sel) => { sel.addEventListener('change', () => targets(i, sel as HTMLSelectElement)); targets(i, sel as HTMLSelectElement); });
+    });
+  }
+  // doubles targets: foe left/right (1/2), ally (-1/-2), shown only for single-target moves
+  function targets(i: number, sel: HTMLSelectElement) {
+    const s = +sel.dataset.s!, tg = sel.parentElement!.querySelector('[data-kind="tg"]') as HTMLSelectElement;
+    const opt = sel.selectedOptions[0], t = opt?.dataset.t ?? '';
+    const foes = battle.sides[1 - i].active, allies = battle.sides[i].active;
+    const list: [string, string][] = [];
+    if (['normal', 'any', 'adjacentFoe'].includes(t)) foes.forEach((f: any, k: number) => f && !f.fainted && list.push([`${k + 1}`, `→ ${f.name}`]));
+    if (['normal', 'any', 'adjacentAlly', 'adjacentAllyOrSelf'].includes(t)) allies.forEach((f: any, k: number) => k !== s && f && !f.fainted && list.push([`-${k + 1}`, `→ ${f.name} (ally)`]));
+    tg.innerHTML = list.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join('');
+    tg.hidden = !list.length || sel.value.startsWith('switch');
+  }
+  function choiceOf(i: number) {
+    const box = $(`b${i + 1}`).querySelector('[data-act]') as HTMLElement, req = sideReq(i);
+    if (!req || req.wait) return '';
+    if (req.forceSwitch) return req.forceSwitch.map((f: boolean, s: number) => (f ? (box.querySelector(`select[data-s="${s}"][data-kind="sw"]`) as HTMLSelectElement | null)?.value || 'pass' : 'pass')).join(', ');
+    return battle.sides[i].active.map((m: any, s: number) => {
+      const sel = box.querySelector(`select[data-s="${s}"][data-kind="mv"]`) as HTMLSelectElement | null; if (!sel) return 'pass';
+      if (sel.value.startsWith('switch')) return sel.value;
+      const tg = box.querySelector(`select[data-s="${s}"][data-kind="tg"]`) as HTMLSelectElement;
+      const mega = (box.querySelector(`input[data-s="${s}"][data-kind="mega"]`) as HTMLInputElement | null)?.checked;
+      const tera = (box.querySelector(`input[data-s="${s}"][data-kind="tera"]`) as HTMLInputElement | null)?.checked;
+      return `move ${sel.value}${!tg.hidden && tg.value ? ` ${tg.value}` : ''}${mega ? ' mega' : ''}${tera ? ' terastallize' : ''}`;
+    }).join(', ');
+  }
+
+  function draw() {
+    $('log').innerHTML = readable(battle.log);
+    const f = battle.field, w = f.weather ? `${wx(f.getWeather().name)} (${f.weatherState.duration ?? '∞'} turns)` : '', pw = Object.keys(f.pseudoWeather).map((k) => `${Dex.conditions.get(k).name} (${f.pseudoWeather[k].duration} turns)`);
+    const sc = battle.sides.flatMap((s: any, i: number) => Object.keys(s.sideConditions).map((k) => `${Dex.conditions.get(k).name} on ${i ? 'their' : 'your'} side (${s.sideConditions[k].duration ?? ''})`));
+    const t = f.terrain ? `${Dex.conditions.get(f.terrain).name} (${f.terrainState.duration ?? ''} turns)` : '';
+    $('fieldline').innerHTML = `<b>Turn ${battle.turn}</b> · ${f.pseudoWeather.trickroom ? '<span class="soft">Trick Room: slowest moves first (same priority)</span> · ' : ''}${[w, t, ...pw, ...sc].filter(Boolean).map(esc).join(' · ') || '<span class="soft">No field effects</span>'}`;
+    if (battle.ended) { $('b1').querySelector('[data-act]')!.innerHTML = $('b2').querySelector('[data-act]')!.innerHTML = '<p class="soft">Battle over.</p>'; return; }
+    drawControls();
+  }
+  function restart(note = ''): boolean {
+    const e = build();
+    if (e && !battle) { $('msg').textContent = e; return false; }
+    $('msg').textContent = e || note; $('battle').hidden = false; draw(); return true;
+  }
+  $('start').addEventListener('click', () => { choices = []; if (restart()) $('battle').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('run').addEventListener('click', () => {
+    const c = [choiceOf(0), choiceOf(1)];
+    for (const i of [0, 1]) if (c[i] && !battle.choose(i ? 'p2' : 'p1', c[i])) { restart(`That choice isn't allowed for ${i ? 'the opponent' : 'your side'} (${c[i]}).`); return; }
+    choices.push(c); $('msg').textContent = ''; draw();
+    $('log').lastElementChild?.scrollIntoView({ block: 'nearest' });
+  });
+  $('undo').addEventListener('click', () => { choices.pop(); restart(); });
+  $('reroll').addEventListener('click', () => { const s = $('seed') as HTMLInputElement; s.value = String((parseInt(s.value) || 1) + 1); if (battle) restart(); });
+  $('seed').addEventListener('change', () => { if (battle) restart(); });
+  $('reset').addEventListener('click', () => { battle = null; choices = []; $('battle').hidden = true; $('setup').scrollIntoView({ behavior: 'smooth' }); });
+  $('copylog').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('log').innerText); $('msg').textContent = 'Log copied'; } catch { $('msg').textContent = 'Copying is blocked here: select the log and copy it.'; } });
+</script>
+
+<style is:global>
+  .tsim .intro { margin: -.3rem 0 .8rem; max-width: 80ch; font-size: .9rem; }
+  .tsim .tcols { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; align-items: start; }
+  .tsim .tpan { border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); padding: .5rem .6rem; min-width: 0; }
+  .tsim .thead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .4rem; }
+  .tsim textarea { width: 100%; box-sizing: border-box; font: .78rem/1.35 ui-monospace, Consolas, monospace; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); color: var(--ink); padding: .35rem .45rem; resize: vertical; }
+  .tsim textarea:focus-visible, .tsim select:focus-visible, .tsim input:focus-visible { outline: 2px solid #2b7bd6; outline-offset: 1px; }
+  .tsim .trow { display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: 2px 0; font-size: .85rem; border-top: 1px solid var(--line); }
+  .tsim .trow:first-child { border-top: 0; margin-top: .3rem; }
+  .tsim .seg.sm2 button { font-size: .74rem; padding: .12rem .45rem; border-width: 1px; margin: 0 -1px -1px 0; font-weight: 500; }
+  .tsim .seg button:not([aria-pressed='true']):hover { background: var(--petal-deep); }
+  .tsim .seg button:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .25); }
+  .tsim .seg button:focus-visible, .tsim .tmenu button:focus-visible { outline: 2px solid #2b7bd6; outline-offset: 1px; }
+  .tsim .tbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: .7rem 0; }
+  .tsim .lab { font-size: .8rem; color: var(--ink-soft); }
+  .tsim #seed { width: 4rem; font: inherit; font-size: .85rem; padding: .15rem .35rem; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+  .tsim .tload { position: relative; }
+  .tsim .tmenu { position: absolute; right: 0; top: calc(100% + 3px); z-index: 30; min-width: 220px; max-height: 300px; overflow-y: auto; background: var(--card); border: 1px solid var(--line-2); border-radius: 4px; box-shadow: 0 4px 14px rgb(0 0 0 / .15); padding: .2rem 0; }
+  .tsim .tmenu button { display: block; width: 100%; text-align: left; font: inherit; font-size: .85rem; padding: .3rem .6rem; border: 0; background: none; color: var(--ink); cursor: pointer; }
+  .tsim .tmenu button:hover { background: var(--petal-deep); }
+  html[data-theme='dark'] .tsim .tmenu button:hover { background: rgb(255 255 255 / .06); }
+  .tsim .tmenu p { margin: .3rem .6rem; font-size: .82rem; }
+  .tsim .tfield { border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); padding: .35rem .6rem; margin-bottom: .6rem; font-size: .88rem; }
+  .tsim .slot { padding: .3rem 0; border-top: 1px solid var(--line); }
+  .tsim .slot:first-child { border-top: 0; }
+  .tsim .sname { font-size: .88rem; margin-bottom: .2rem; font-variant-numeric: tabular-nums; }
+  .tsim .srow { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; }
+  .tsim select { font: inherit; font-size: .82rem; height: 26px; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); color: var(--ink); max-width: 100%; }
+  .tsim select:hover { border-color: var(--ink-soft); }
+  .tsim select[data-kind='mv'] { min-width: 12rem; }
+  .tsim .tlog { list-style: none; margin: 0; padding: .4rem .6rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); font-size: .86rem; font-variant-numeric: tabular-nums; counter-reset: act; }
+  .tsim .tlog:empty { display: none; }
+  .tsim .tlog li { padding: 1px 0; }
+  .tsim .tlog li.turn { font-weight: 600; margin-top: .45rem; padding-top: .3rem; border-top: 1px solid var(--line); counter-reset: act; }
+  .tsim .tlog li.turn:first-child { margin-top: 0; border-top: 0; }
+  .tsim .tlog li.mv { counter-increment: act; }
+  .tsim .tlog li.mv::before { content: counter(act) '.'; display: inline-block; width: 1.6rem; color: var(--ink-soft); }
+  .tsim .tlog li.sub, .tsim .tlog li.fx { padding-left: 1.6rem; }
+  .tsim .tlog li.fx { color: #7a5a00; }
+  html[data-theme='dark'] .tsim .tlog li.fx { color: #e8c35a; }
+  /* side colors beat the global link color: blue = your side, red = opponent (a battle log reads like Showdown's) */
+  .tsim .tlog .me, main .tsim .tlog a.pk.me { color: #1f5fa8 !important; } .tsim .tlog .foe, main .tsim .tlog a.pk.foe { color: #a83a1f !important; }
+  html[data-theme='dark'] .tsim .tlog .me, html[data-theme='dark'] main .tsim .tlog a.pk.me { color: #7fb4ff !important; } html[data-theme='dark'] .tsim .tlog .foe, html[data-theme='dark'] main .tsim .tlog a.pk.foe { color: #ff9a7f !important; }
+  main .tsim .tlog a.pk:hover { text-decoration: none !important; }
+  .tsim .tlog a { color: inherit; text-decoration: none; } .tsim .tlog b a:hover { text-decoration: underline; } .tsim .tlog a.pk:hover { opacity: .75; }
+  .tsim .tlog b a { color: var(--link); }
+  .tsim .srow label { font-size: .82rem; display: inline-flex; align-items: center; gap: .2rem; cursor: pointer; padding: 0 .2rem; border-radius: 3px; }
+  .tsim .srow label:hover { color: var(--ink); background: var(--petal-deep); }
+  html[data-theme='dark'] .tsim .srow label:hover { background: rgb(255 255 255 / .06); }
+  .tsim .srow label:active { box-shadow: inset 0 1px 2px rgb(0 0 0 / .25); }
+  .tsim #seed:hover { border-color: var(--ink-soft); }
+  .tsim .seg button[aria-pressed='true']:hover { opacity: .85; }
+  html[data-theme='dark'] .tsim .dmg { color: #ff8a7e; }
+  .tsim .dmg { color: #c0392b; } .tsim .heal { color: #217a32; }
+  html[data-theme='dark'] .tsim .heal { color: #6fd38a; } .tsim .ko { font-weight: 600; }
+  @media (max-width: 760px) { .tsim .tcols { grid-template-columns: 1fr; } .tsim select[data-kind='mv'] { min-width: 0; flex: 1 1 100%; } }
+</style>

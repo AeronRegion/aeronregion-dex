@@ -1,0 +1,26 @@
+---
+// Admin section: tools only Aeron Region admins see (role from AR Events, src/lib/admin.ts).
+import Base from '../../layouts/Base.astro';
+const tools = [
+  { href: '/admin/turns/', name: 'Turn simulator', text: "Play out doubles turns with Showdown's battle engine and see the exact order of every action." },
+];
+---
+<Base title="Admin" description="Aeron Region admin tools." noindex>
+  <h1>Admin</h1>
+  <div id="gate"><p class="soft">Checking your account…</p></div>
+  <div id="gated" hidden>
+    <ul class="atools">
+      {tools.map((t) => <li><a href={t.href}>{t.name}</a><span class="soft">{t.text}</span></li>)}
+    </ul>
+  </div>
+</Base>
+<script>
+  import { gate } from '../../lib/admin';
+  gate();
+</script>
+<style>
+  .atools { list-style: none; padding: 0; margin: 0; border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); }
+  .atools li { display: grid; grid-template-columns: 12rem 1fr; gap: .8rem; padding: .45rem .7rem; border-top: 1px solid var(--line); align-items: baseline; }
+  .atools li:first-child { border-top: 0; }
+  @media (max-width: 640px) { .atools li { grid-template-columns: 1fr; gap: .1rem; } }
+</style>

@@ -118,6 +118,12 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Ability dropdown: "<Pokémon>'s abilities" group first (hidden one marked "(hidden)"), then "Other abilities (Skill Swap, Entrainment…)". Boxes are 26px with normal line height so letters like g aren't clipped.
 - Remembers everything in localStorage (ardex-calc), with each gen's Pokémon kept separately.
 
+### Admin section
+- /admin/ (Grant, 03 DEC 2026: "just me, hmac or sparklotix"): tools only for Grant's AR account: events /api/dex/me returns owner: true for ids in its DEX_ADMIN_USERS var (wrangler.jsonc), never for other admins ( src/lib/admin.ts, cached per tab in sessionStorage ardex-role). Linked from the account menu ("Admin") for Grant only, never from Tools. Pages are noindex. ARdex is static, so the gate hides the pages; it doesn't make their code secret (don't put secrets there). New admin tools go in the list in src/pages/admin/index.astro and wrap their content in #gate / #gated.
+
+### Turn simulator
+- Admin > "Turn simulator" (/admin/turns/, admin only, 1180px page, Grant asked 03 DEC 2026; moved out of Tools the same day). Engine is @pkmn/sim (Showdown's simulator, the same code family Cobblemon battles run on), loaded only on this page. Format gen9doublescustomgame (no team validation: Megas, Tera and moves Scarlet/Violet removed all work). Setup: two paste boxes + "Load team ▾" (Teambuilder teams, same conversion as the calc), Lead/Back/Out per Pokémon (exactly 2 leads), Rolls seed. Battle: field line, per-slot move select (priority shown, Prankster included) + target select + Mega/Tera boxes + switches; Run turn / Undo turn / Copy log / Back to teams. The log is the engine's protocol turned into plain lines in engine order: moves numbered per turn, effects indented under them. The whole battle is replayed from the seed on Undo and New rolls, so results are reproducible. Remembers the two pastes and roles (ardex-turns).
+
 ### Teambuilder
 - Layout mirrors Showdown's compact teambuilder: a set card on top (art | details + Pokémon/Item/Ability | moves; no stat summary box), then the EV editor and the pick list side by side. The pick list stays open (move list for the next empty slot by default).
 - Below the EV editor only "Remaining" for the selected format (EVs or Stat Points) and the nature; no extra totals or notes.
