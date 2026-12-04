@@ -51,6 +51,7 @@ const plain = TYPES.map((t) => effWith(t, defs));
 // show the ability that changes matchups first, so it isn't hidden behind a button
 variants.sort((x, y) => (x.names.some((n) => ABILITY_DEF[n]) ? 0 : 1) - (y.names.some((n) => ABILITY_DEF[n]) ? 0 : 1));
 const spawns = s.cobbleverse?.spawns ?? [];
+const spRows = s.cobbleverse?.rows ?? [];
 ---
 <div class="form" data-form={formSlug(s)} hidden={!first}>
   <section class="hd">
@@ -143,25 +144,25 @@ const spawns = s.cobbleverse?.spawns ?? [];
 
     <h3 class="sec">Where to find</h3>
     <table class="loc">
-      <tr class="cv"><th><span class="cvname"><img src="/cobbleverse.png" alt="" width="28" height="28" />Cobbleverse {meta.cobbleverse ?? ''}</span><span class="soft" style="font-weight:400;font-size:.8rem">Spawns from the pack's own files</span></th><td>
+      <tr class="cv"><th><span class="cvname"><img src="/cobbleverse.png" alt="" width="28" height="28" />Cobbleverse {meta.cobbleverse ?? ''}</span><span class="soft" style="font-weight:400;font-size:.8rem">Spawns from the pack's own files, biome tags spelled out</span></th><td>
         {!meta.cobbleverse ? <span class="soft">Spawn data is being added.</span>
           : !s.cobbleverse ? <span class="soft">Not in Cobbleverse.</span>
           : spawns.length === 0 ? <span class="soft">Doesn't spawn naturally. Evolve, breed, or check special encounters.</span>
-          : spawns.map((sp: any) => (
-            <div class="spawn">
-              <dl>
-                <dt>Rarity</dt><dd>{sp.bucket}{sp.weight != null && <span class="soft"> · weight {sp.weight}</span>}</dd>
-                <dt>Levels</dt><dd>{sp.levels}</dd>
-                <dt>Weather</dt><dd>{sp.weather ?? 'Any'}</dd>
-                {sp.sky && <><dt>Sky light</dt><dd>{sp.sky}</dd></>}
-              </dl>
-              <dl>
-                <dt>Biomes</dt><dd>{sp.biomes}</dd>
-                <dt>Time</dt><dd>{sp.time ?? 'Any'}</dd>
-                <dt>Context</dt><dd>{sp.context}</dd>
-                {sp.conditions && <><dt>Conditions</dt><dd>{sp.conditions}</dd></>}
-              </dl>
-            </div>))}
+          : <table class="spt">
+              <thead><tr><th class="r">Rarity</th><th>Where</th><th class="w">When</th><th class="n">Levels</th></tr></thead>
+              <tbody>{spRows.map((r: any) => (
+                <tr>
+                  <td class="r"><span class={`rar ${r.rarity.toLowerCase().replace(' ', '-')}`}>{r.rarity}</span></td>
+                  <td>
+                    {r.where.list
+                      ? <details class="bl"><summary><span class="g">{r.where.text}</span> <span class="cnt">{r.where.list.length} biomes</span></summary><span class="soft">{r.where.list.join(', ')}</span></details>
+                      : <span class={r.where.special ? 'g' : ''}>{r.where.text}</span>}
+                    <span class="hw">{[r.how, ...r.notes].join(' · ')}{r.when !== 'Any time' && <span class="wm"> · {r.when}</span>}</span>
+                  </td>
+                  <td class="w">{r.when}</td>
+                  <td class="n">{r.levels}</td>
+                </tr>))}</tbody>
+            </table>}
       </td></tr>
       {s.locations.map((l: any) => <tr><th>{l.game}</th><td>{l.places.join(', ')}</td></tr>)}
       {s.locations.length === 0 && <tr><th>Main games</th><td class="soft">No wild locations listed. Usually obtained by evolution, trade or event.</td></tr>}
@@ -385,10 +386,27 @@ const spawns = s.cobbleverse?.spawns ?? [];
   .loc .cv th { border-left: 6px solid var(--teal); padding-left: .7rem; }
   .cvname { display: flex; align-items: center; gap: .45rem; }
   .cvname img { width: 28px; height: 28px; }
-  .spawn { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; font-size: .9rem; padding: .2rem .6rem .4rem 0; }
-  .spawn dl { display: grid; grid-template-columns: 80px 1fr; gap: .1rem .8rem; margin: 0; align-content: start; }
-  .spawn dt { color: var(--ink-soft); text-align: right; } .spawn dd { margin: 0; }
-  .spawn + .spawn { border-top: 1px dashed var(--line); padding-top: .4rem; }
+  .spt { width: 100%; font-size: .9rem; table-layout: fixed; border-collapse: collapse; }
+  .spt th { font-size: .78rem; font-weight: 600; color: var(--ink-soft); text-align: left; padding: 0 .5rem .2rem 0; border-bottom: 1px solid var(--line); }
+  .spt td { padding: .35rem .5rem .35rem 0; vertical-align: top; border-bottom: 1px solid var(--line); line-height: 1.35; }
+  .spt tr:last-child td { border-bottom: 0; }
+  .spt .r { width: 84px; } .spt .w { width: 128px; } .spt .n { width: 58px; text-align: right; font-variant-numeric: tabular-nums; padding-right: .6rem; }
+  .loc .spt th { border-left: 0; background: none; width: auto; padding-left: 0; font-weight: 600; }
+  .loc .spt th.r { width: 84px; } .loc .spt th.w { width: 128px; } .loc .spt th.n { width: 58px; padding-right: .6rem; }
+  .spt .wm { display: none; }
+  .spt .hw { display: block; color: var(--ink-soft); font-size: .82rem; }
+  .spt .g { font-weight: 600; }
+  .rar { font-weight: 600; } .rar.common { color: var(--ink-soft); } .rar.uncommon { color: #2f7d4f; } .rar.rare { color: #2f63b0; } .rar.ultra-rare { color: #9b3fb5; }
+  :global(html[data-theme='dark']) .rar.uncommon { color: #6cc98f; } :global(html[data-theme='dark']) .rar.rare { color: #7aa7ec; } :global(html[data-theme='dark']) .rar.ultra-rare { color: #cf8be3; }
+  .bl summary { cursor: pointer; list-style: none; }
+  .bl summary::-webkit-details-marker { display: none; }
+  .bl .cnt { font-size: .78rem; color: var(--link); border: 1px solid var(--line); padding: 0 .35rem; margin-left: .2rem; white-space: nowrap; }
+  .bl summary:hover .cnt { border-color: currentColor; background: rgb(0 0 0 / .04); }
+  :global(html[data-theme='dark']) .bl summary:hover .cnt { background: rgb(255 255 255 / .06); }
+  .bl summary:active .cnt { box-shadow: inset 0 1px 2px rgb(0 0 0 / .2); }
+  .bl summary:focus-visible { outline: 3px solid #2a66c4; outline-offset: 2px; }
+  .bl[open] .cnt::after { content: ' ▴'; } .bl:not([open]) .cnt::after { content: ' ▾'; }
+  .bl > .soft { display: block; font-size: .84rem; margin-top: .15rem; }
   .sprites-wrap { overflow-x: auto; }
   .sprites { border-collapse: separate; border-spacing: 4px; width: auto; }
   .sprites thead th { font-size: .8rem; font-weight: 700; text-align: center; padding: 0 .3rem; white-space: nowrap; }
@@ -408,7 +426,14 @@ const spawns = s.cobbleverse?.spawns ?? [];
     .stage.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dt { grid-template-columns: repeat(9, minmax(0, 1fr)); }
     .stt th, .stt td { padding: .25rem .3rem; } .stt th { width: 58px; }
-    .spawn { grid-template-columns: 1fr; gap: .2rem; }
+    .loc, .loc > :global(tbody) { display: block; width: 100%; }
+    .loc > :global(tbody) > tr { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); }
+    .loc th { width: auto; }
+    .loc .cv, .loc .cv > th, .loc .cv > td { display: block; width: auto; }
+    .loc .spt .w, .loc .spt th.w { display: none; }
+    .spt .wm { display: inline; }
+    .loc .cv > td { padding: 0 .5rem .4rem .7rem; border-left: 6px solid var(--teal); }
+    .loc .spt .w, .loc .spt th.w { width: 96px; } .loc .spt .r, .loc .spt th.r { width: 80px; }
   .mtable .tgt, .mtable th:nth-child(8) { display: none; }
   }
   .mtable { max-width: 860px; }

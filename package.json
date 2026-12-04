@@ -5,7 +5,7 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "data": "node scripts/prepare.mjs",
+    "data": "node scripts/prepare.mjs && node scripts/spawn-readable.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
     "check:team": "node scripts/check-team-mobile.mjs",
     "usage": "node scripts/usage.mjs",
