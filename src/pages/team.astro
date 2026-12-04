@@ -63,7 +63,7 @@ import { GAMES, meta } from '../lib/data';
     type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; megas: [string | null, number, number][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
     type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string; baseAb?: string };
-    type Team = { id: string; name: string; fmt: string; mons: Mon[] };
+    type Team = { id: string; name: string; fmt: string; mons: Mon[]; u?: number };
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -172,8 +172,16 @@ import { GAMES, meta } from '../lib/data';
     // saved teams, minus Pokémon this data doesn't know; old item names matched to current ones
     const loadTeams = (): Team[] => (store.get() as Team[]).filter((t) => t && Array.isArray(t.mons)).map((t) => ({ ...t, mons: t.mons.filter((m) => spIndex.has(m.sp) || m.sp === '').map((m) => { if (m.item && !tb.items.some(([n]) => n === m.item)) { const lv = m.item.toLowerCase(); m.item = (tb.items.find(([n]) => n.toLowerCase().startsWith(lv)) ?? tb.items.find(([n]) => n.toLowerCase().includes(lv)))?.[0] ?? ''; } megaFix(m); return m; }) }));;
     const team = () => teams[cur];
+    // last edited (u, ms): set when a team's contents change, so the team list shows the ones being worked on first.
+    // Opening a team saves too, so compare contents instead of stamping every save. Synced teams already carry u.
+    const sig = (t: Team) => { const { u, h, ...rest } = t as Team & { h?: string }; return JSON.stringify(rest); };
+    let sigs = new Map<string, string>();
+    const remember = () => { sigs = new Map(teams.map((t) => [t.id, sig(t)])); };
+    const byEdited = <X extends { t: Team }>(xs: X[]) => [...xs].sort((a, b) => (b.t.u ?? 0) - (a.t.u ?? 0));
     let savedTimer = 0;
     const save = () => {
+      const now = Date.now();
+      for (const t of teams) { const s2 = sig(t); if (sigs.get(t.id) !== s2) { t.u = now; sigs.set(t.id, s2); } }
       const ok = store.set(teams);
       $('saved').textContent = ok ? (account() ? 'Saved' : 'Saved in this browser') : "Couldn't save in this browser. Use Copy link to keep this team.";
       clearTimeout(savedTimer); savedTimer = window.setTimeout(() => ($('saved').textContent = ''), 2500);
@@ -227,7 +235,7 @@ import { GAMES, meta } from '../lib/data';
 
     // ---------- rendering ----------
     const drawTeams = () => {
-      ($('teams') as HTMLSelectElement).innerHTML = teams.map((t, k) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(t.name || 'Untitled team')} (${t.mons.length})</option>`).join('');
+      ($('teams') as HTMLSelectElement).innerHTML = byEdited(teams.map((t, k) => ({ t, k }))).map(({ t, k }) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(t.name || 'Untitled team')} (${t.mons.length})</option>`).join('');
       const tn = $('tname') as HTMLInputElement; if (document.activeElement !== tn) tn.value = team().name;
       fmtSel.value = team().fmt;
     };
@@ -745,7 +753,7 @@ import { GAMES, meta } from '../lib/data';
     let delArm = -1, delTime = 0;
     const drawList = () => {
       const fmts = [...new Set(teams.map((t) => t.fmt))];
-      const list2 = teams.map((t, k) => ({ t, k })).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
+      const list2 = byEdited(teams.map((t, k) => ({ t, k }))).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
       $('tlist').innerHTML = `<nav class="tfold" aria-label="Filter teams by format"><span class="tfh">Formats</span><button type="button" class="tf${folder ? '' : ' on'}" data-f="">All teams <span class="soft">${teams.length}</span></button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">${esc(fmtLabel(f))} <span class="soft">${teams.filter((t) => t.fmt === f).length}</span></button>`).join('')}</nav>
         <section class="tmain"><h2>${folder ? esc(fmtLabel(folder)) + ' teams' : 'All teams'} <span class="soft">(${list2.length})</span></h2>
         <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
@@ -767,7 +775,7 @@ import { GAMES, meta } from '../lib/data';
     // the account's teams came in: take them, staying on the same team
     const reloadTeams = () => {
       const id = teams[cur]?.id, before = JSON.stringify(teams[cur]);
-      teams = loadTeams(); if (!teams.length) teams.push(blank());
+      teams = loadTeams(); if (!teams.length) teams.push(blank()); remember();
       const k = teams.findIndex((t) => t.id === id); cur = k >= 0 ? k : Math.min(cur, teams.length - 1);
       if (!teams[cur].mons[sel]) sel = 0;
       drawTeams();
@@ -788,7 +796,7 @@ import { GAMES, meta } from '../lib/data';
       const b = el.closest<HTMLElement>('.tbox'); if (b) { openTeam(+b.dataset.k!); return; }
       const a = el.closest<HTMLElement>('.ta'); if (!a) return; const k = +a.dataset.k!;
       if (a.dataset.a === 'edit') openTeam(k);
-      else if (a.dataset.a === 'dup') { const c = JSON.parse(JSON.stringify(teams[k])); c.id = Math.random().toString(36).slice(2, 9); c.name = (c.name || 'Untitled team') + ' (copy)'; teams.splice(k + 1, 0, c); store.set(teams); drawList(); }
+      else if (a.dataset.a === 'dup') { const c = JSON.parse(JSON.stringify(teams[k])); c.id = Math.random().toString(36).slice(2, 9); c.name = (c.name || 'Untitled team') + ' (copy)'; c.u = Date.now(); delete c.h; teams.splice(k + 1, 0, c); store.set(teams); drawList(); }
       else if (a.dataset.a === 'del') {
         // two clicks to delete (no browser dialog)
         if (delArm !== k || Date.now() - delTime > 4000) { delArm = k; delTime = Date.now(); drawList(); setTimeout(() => { if (delArm === k) { delArm = -1; drawList(); } }, 4000); return; }
@@ -861,7 +869,7 @@ import { GAMES, meta } from '../lib/data';
 
     Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json())]).then(([a, b]) => {
       idx = a; tb = b; idx.species.forEach((s, i) => spIndex.set(s[0], i));
-      teams = loadTeams();
+      teams = loadTeams(); remember();
       { const lc = +(localStorage.getItem('ardex-cur') ?? 0), ls = +(localStorage.getItem('ardex-sel') ?? 0);
         if (teams[lc]) { cur = lc; sel = teams[lc].mons[ls] ? ls : 0; } }
       const p = new URLSearchParams(location.search);
