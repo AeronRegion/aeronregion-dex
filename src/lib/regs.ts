@@ -12,6 +12,8 @@ export type Reg = {
 };
 export const regsBuilt: string = (regsData as any).built;
 export const regs = (regsData as any).formats as Reg[];
+/** VGC regulations (Scarlet & Violet, Champions): formats in the Teambuilder's picker. */
+export const vgcRegs = regs.filter((r) => r.group.startsWith('VGC'));
 export const GROUPS = [...new Set(regs.map((r) => r.group))];
 
 const toId = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');

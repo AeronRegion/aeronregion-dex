@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { TYPES, dbTypeColors } from '../lib/types';
 import { GAMES, meta } from '../lib/data';
+import { vgcRegs } from '../lib/regs';
 ---
 <Base title="Teambuilder" description="Build Pokémon teams with full Showdown sets: abilities, items, moves, natures, EVs, IVs and Tera types, with calculated stats.">
   <h1>Teambuilder</h1>
@@ -18,6 +19,8 @@ import { GAMES, meta } from '../lib/data';
         <optgroup label="S/V Singles">{['ou:OU', 'ubers:Ubers', 'uu:UU', 'ru:RU', 'nu:NU', 'pu:PU', 'zu:ZU', 'lc:LC', 'mono:Monotype', 'ag:Anything Goes'].map((x) => <option value={'sv-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         <optgroup label="S/V Doubles">{['ou:Doubles OU', 'ubers:Doubles Ubers', 'uu:Doubles UU', 'lc:Doubles LC'].map((x) => <option value={'dbl-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         <optgroup label="National Dex">{['ou:National Dex', 'ubers:National Dex Ubers', 'uu:National Dex UU', 'mono:National Dex Monotype', 'ag:National Dex AG'].map((x) => <option value={'nd-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
+        {[...new Set(vgcRegs.map((r) => r.group))].map((g) => <optgroup label={g}>{vgcRegs.filter((r) => r.group === g).map((r) => <option value={r.id}>{r.name}</option>)}</optgroup>)}
+        <optgroup label="AR events" id="fmtev"></optgroup>
         <optgroup label="Movepools by game">{[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}</optgroup>
       </select>
     </label>
@@ -55,7 +58,7 @@ import { GAMES, meta } from '../lib/data';
   <script>
     import { autocomplete, CAT_SVG, acKey } from '../lib/ac';
     import { parseShowdown, moveId } from '../lib/showdown';
-    import { syncTeams, queueSync, account, signInUrl, signOut } from '../lib/sync';
+    import { syncTeams, queueSync, account, signInUrl, signOut, API } from '../lib/sync';
     import { report, maxBulk, type FixMember, type FixMove, type FixCand } from '../lib/teamfix';
     const { TYPES, COLORS } = (window as any).__TB as { TYPES: string[]; COLORS: Record<string, string> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
@@ -82,10 +85,13 @@ import { GAMES, meta } from '../lib/data';
     let learnable: Map<number, [string, number][]> | null = null;
     const spIndex = new Map<string, number>();
     const fmtSel = $('fmt') as HTMLSelectElement;
+    // Regulations (reg-…) and AR events (ev:<slug>) limit the Pokémon list to what they allow (Grant, 06 DEC 2026)
+    const allowed = new Map<string, Set<number>>();
+    const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-');
     const learnOf = (i: number) => {
       if (!learnable) { learnable = new Map(); for (const [m, arr] of Object.entries(idx.learn)) for (let k = 0; k < arr.length; k += 2) { const e: [string, number] = [m, arr[k + 1]]; const l = learnable.get(arr[k]); l ? l.push(e) : learnable.set(arr[k], [e]); } }
       const fv = fmtSel.value;
-      const w = fv === 'all' || fv === 'champ' || fv.startsWith('nd-') ? -1 : fv.startsWith('sv-') || fv.startsWith('dbl-') ? 1 << 9 : 1 << +fv;
+      const w = fv === 'all' || isChamp(fv) || fv.startsWith('nd-') || fv.startsWith('ev:') ? -1 : fv.startsWith('sv-') || fv.startsWith('dbl-') || fv.startsWith('reg-') ? 1 << 9 : 1 << +fv;
       return (learnable.get(i) ?? []).filter(([, mask]) => mask & w).map(([m]) => m);
     };
     const spOf = (m: Mon) => idx.species[spIndex.get(m.sp) ?? 0];
@@ -131,7 +137,7 @@ import { GAMES, meta } from '../lib/data';
     const megaFix = (m: Mon) => { if (isMega(m) && !m.item) withStone(m); return megaSync(m); };
     // Pokémon Champions: Stat Points (66 total, 32 per stat) instead of EVs; always Lv 50 with 31 IVs.
     // The first point is worth 4 EVs and each one after it 8, so 32 SP = 252 EVs.
-    const champ = () => team().fmt === 'champ';
+    const champ = () => isChamp(team().fmt);
     const spToEv = (sp: number) => (sp > 0 ? Math.min(252, 4 + 8 * (sp - 1)) : 0);
     const evToSp = (ev: number) => (ev >= 4 ? Math.min(32, 1 + Math.floor((ev - 4) / 8)) : 0);
     // Converting a set to the team's format: EVs -> Stat Points (Champions, 66 total / 32 per stat, Lv 50, 31 IVs) or back
@@ -295,7 +301,7 @@ import { GAMES, meta } from '../lib/data';
       })();
       const tierOf = (x: number) => ctx.field?.[x] ?? tb.tiers?.[x] ?? '';
       const rank = (x: number) => ctx.order.indexOf(tierOf(x));
-      const legal = (x: number) => { const r = rank(x); return r >= 0 && r >= ctx.legalFrom && (!ctx.lcOnly || tierOf(x) === 'LC'); };
+      const legal = (x: number) => { const allow = allowed.get(team().fmt); if (allow) return allow.has(x); const r = rank(x); return r >= 0 && r >= ctx.legalFrom && (!ctx.lcOnly || tierOf(x) === 'LC'); };
       return { ctx, tierOf, rank, legal };
     };
     const drawEd = () => {
@@ -453,7 +459,12 @@ import { GAMES, meta } from '../lib/data';
       // The team's format decides which tier list sorts the Pokémon, like Showdown: Singles / Doubles / National Dex tiers.
       // Tiers above the format (e.g. Ubers in OU) and Pokémon not in the format go to an "Illegal Pokémon" group at the bottom.
       const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier', DUber: 'Doubles Ubers', DOU: 'Doubles OU', DUU: 'Doubles UU', '(DUU)': 'Doubles UU (unranked)' };
-      const { tierOf, rank, legal } = fmtTiers();
+      // read the team's format each time: this list outlives format changes and team switches
+      let ftKey = '', ft = fmtTiers();
+      const ftNow = () => { const k = team().fmt; if (k !== ftKey) { ftKey = k; ft = fmtTiers(); } return ft; };
+      const tierOf = (x: number) => ftNow().tierOf(x), rank = (x: number) => ftNow().rank(x), legal = (x: number) => ftNow().legal(x);
+      // sorted by a heading: keep the sort, but Pokémon the format doesn't allow go to an "Illegal Pokémon" group at the bottom (Grant, 06 DEC 2026)
+      const legalFirst = (xs: string[]) => [...xs.filter((x) => legal(+x)), ...xs.filter((x) => !legal(+x))];
       const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ra = legal(+a) ? rank(+a) : 999, rb = legal(+b) ? rank(+b) : 999; return ra - rb || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
       let hl = '';
       // "Hoopa-Unbound": base name normal size, the form part smaller (Showdown does this)
@@ -473,7 +484,7 @@ import { GAMES, meta } from '../lib/data';
         const st0 = sortState[kind];
         if (kind === 'sp' && !v && st0 && (st0.by === 'type' || st0.by === 'ab')) { shown = []; act = -1; drawFilt(); body.innerHTML = browse(st0.by); return; }
         hl = kind === 'sp' ? v : '';
-        shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : sorted(kind, pool)) : [...pool.filter((x) => acKey(nameOf(kind, x)).startsWith(vk)), ...pool.filter((x) => { const n = acKey(nameOf(kind, x)); return !n.startsWith(vk) && (n.includes(vk) || extraMatch(kind, x, v)); })];
+        shown = !v ? (kind === 'sp' && !sortState.sp ? byTier(pool) : kind === 'sp' ? legalFirst(sorted(kind, pool)) : sorted(kind, pool)) : [...pool.filter((x) => acKey(nameOf(kind, x)).startsWith(vk)), ...pool.filter((x) => { const n = acKey(nameOf(kind, x)); return !n.startsWith(vk) && (n.includes(vk) || extraMatch(kind, x, v)); })];
         act = v && shown.length ? 0 : -1;
         drawFilt();
         const lim = kind === 'sp' ? 5000 : LIMIT;
@@ -482,7 +493,7 @@ import { GAMES, meta } from '../lib/data';
         // searching Pokémon: matches in the format first ("Pokémon"), then "Illegal Pokémon", like Showdown
         if (kind === 'sp' && v) { const ok = shown.filter((x) => legal(+x)), bad = shown.filter((x) => !legal(+x)); shown = [...ok, ...bad]; act = shown.length ? 0 : -1; }
         let lastTier = '';
-        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (TIER_NAME[tierOf(+x)] ?? tierOf(+x)) : 'Illegal Pokémon') : '';
+        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (TIER_NAME[tierOf(+x)] ?? tierOf(+x)) : 'Illegal Pokémon') : legal(+x) ? '' : 'Illegal Pokémon';
         body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; const hd = head(x); if (hd && hd !== lastTier) { lastTier = hd; h = `<div class="grp">${esc(hd)}</div>`; } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
       };
       const open = (k: Kind, inp: HTMLInputElement, j = -1, quiet = false) => {
@@ -600,6 +611,13 @@ import { GAMES, meta } from '../lib/data';
       }));
     };
     // remembers the open team and Pokémon so a reload or coming back later reopens them
+    // Fills the "AR events" group; teams saved under an event that isn't listed keep a plain entry so they still sort
+    const evOptions = (evs: { slug: string; name: string; done: boolean }[]) => {
+      const seen = new Set(evs.map((e) => e.slug));
+      const extra = [...new Set(teams.map((t) => t.fmt).filter((f) => f.startsWith('ev:') && !seen.has(f.slice(3))))];
+      $('fmtev').innerHTML = evs.map((e) => `<option value="ev:${esc(e.slug)}">${esc(e.name)}${e.done ? ' (past)' : ''}</option>`).join('')
+        + extra.map((f) => `<option value="${esc(f)}">${esc(fmtLabel(f))}</option>`).join('');
+    };
     const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); try { localStorage.setItem('ardex-cur', String(cur)); localStorage.setItem('ardex-sel', String(sel)); } catch {} };
 
     // ---------- team report ("Suggest fixes") ----------
@@ -746,13 +764,14 @@ import { GAMES, meta } from '../lib/data';
     // ---------- team list (Showdown's "All teams" screen) ----------
     // The page opens on this list; clicking a team (or New Team) opens the builder, "◂ Teams" comes back.
     let folder = '', tq = '';
-    const fmtLabel = (f: string) => { const o = fmtSel.querySelector<HTMLOptionElement>(`option[value="${f}"]`); if (!o) return f; const g = (o.parentElement as HTMLOptGroupElement)?.label; return g && g.startsWith('S/V') && !/Doubles/.test(o.text) ? 'S/V ' + o.text : o.text; };
+    const fmtLabel = (f: string) => { const o = fmtSel.querySelector<HTMLOptionElement>(`option[value="${f}"]`); if (!o) return f.startsWith('ev:') ? 'AR event: ' + f.slice(3) : f; const g = (o.parentElement as HTMLOptGroupElement)?.label; return g && g.startsWith('S/V') && !/Doubles/.test(o.text) ? 'S/V ' + o.text : o.text; };
     const boxIcon = (m: Mon) => { const s2 = spOf(m); return isEmpty(m) ? '' : `<img src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="${esc(s2[1])}" title="${esc(s2[1])}" width="40" height="30" loading="lazy" />`; };
     const showView = (v: 'list' | 'edit') => { $('tlist').hidden = v !== 'list'; $('editor').hidden = v !== 'edit'; if (v === 'list') drawList(); window.scrollTo({ top: 0 }); };
     const openTeam = (k: number) => { cur = k; sel = 0; drawAll(); showView('edit'); };
     let delArm = -1, delTime = 0;
     const drawList = () => {
-      const fmts = [...new Set(teams.map((t) => t.fmt))];
+      const pos = (f: string) => { const i = [...fmtSel.options].findIndex((x) => x.value === f); return i < 0 ? 1e4 : i; };
+      const fmts = [...new Set(teams.map((t) => t.fmt))].sort((a, b) => pos(a) - pos(b)); // same order as the Format picker
       const list2 = byEdited(teams.map((t, k) => ({ t, k }))).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
       $('tlist').innerHTML = `<nav class="tfold" aria-label="Filter teams by format"><span class="tfh">Formats</span><button type="button" class="tf${folder ? '' : ' on'}" data-f="">All teams <span class="soft">${teams.length}</span></button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">${esc(fmtLabel(f))} <span class="soft">${teams.filter((t) => t.fmt === f).length}</span></button>`).join('')}</nav>
         <section class="tmain"><h2>${folder ? esc(fmtLabel(folder)) + ' teams' : 'All teams'} <span class="soft">(${list2.length})</span></h2>
@@ -867,8 +886,9 @@ import { GAMES, meta } from '../lib/data';
     $('impgo').addEventListener('click', () => doImport(false));
     $('impadd').addEventListener('click', () => doImport(true));
 
-    Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json())]).then(([a, b]) => {
+    Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json()), fetch('/team-regs.json').then((r) => r.json()).catch(() => [])]).then(([a, b, c]) => {
       idx = a; tb = b; idx.species.forEach((s, i) => spIndex.set(s[0], i));
+      for (const g of c) { allowed.set(g.id, new Set(g.legal.map((id: string) => spIndex.get(id)).filter((x: any) => x != null))); }
       teams = loadTeams(); remember();
       { const lc = +(localStorage.getItem('ardex-cur') ?? 0), ls = +(localStorage.getItem('ardex-sel') ?? 0);
         if (teams[lc]) { cur = lc; sel = teams[lc].mons[ls] ? ls : 0; } }
@@ -894,16 +914,17 @@ import { GAMES, meta } from '../lib/data';
             try { localStorage.setItem('ardex-cur', String(cur)); } catch {}
             const t = teams[cur]; const k = t.mons.findIndex((m) => isEmpty(m));
             // an empty team takes the set's format; otherwise the set is converted to the team's format
-            if (!t.mons.some((m) => !isEmpty(m))) t.fmt = looksSp ? 'champ' : t.fmt === 'champ' ? 'all' : t.fmt;
-            const conv = fitTo(out[0], t.fmt === 'champ', looksSp);
+            if (!t.mons.some((m) => !isEmpty(m))) t.fmt = looksSp ? 'champ' : isChamp(t.fmt) ? 'all' : t.fmt;
+            const conv = fitTo(out[0], isChamp(t.fmt), looksSp);
             if (k >= 0) t.mons[k] = out[0]; else t.mons.push(out[0]);
             sel = k >= 0 ? k : t.mons.length - 1;
-            say(`Added ${spOf(out[0])[1]} to ${t.name || 'your team'}${conv ? (t.fmt === 'champ' ? ' (EVs converted to Stat Points)' : ' (Stat Points converted to EVs)') : ''}.`);
+            say(`Added ${spOf(out[0])[1]} to ${t.name || 'your team'}${conv ? (isChamp(t.fmt) ? ' (EVs converted to Stat Points)' : ' (Stat Points converted to EVs)') : ''}.`);
           }
         } catch { say("That set couldn't be read."); }
         history.replaceState(null, '', location.pathname);
       }
       if (!teams.length) teams.push(blank());
+      evOptions([]);
       drawAll();
       showView(shared || add ? 'edit' : 'list');
       // back from signing in: say so, then take the account's teams (and send this browser's)
@@ -913,6 +934,12 @@ import { GAMES, meta } from '../lib/data';
         if (back) { acctMsg = r ? 'Teams synced.' : ''; if (!r) say("Couldn't reach your account. Your teams are still saved in this browser."); }
         if (!$('tlist').hidden) drawList();
       });
+      // AR events from events.aeronregion.net: upcoming first, then past; each limits the list to its legal Pokémon
+      fetch(`${API}/api/dex/events`).then((r) => r.json()).then((d) => {
+        const byName = new Map(idx.species.map((s, i) => [s[1], i]));
+        for (const e of d.events) allowed.set('ev:' + e.slug, new Set(e.legal.map((n: string) => byName.get(n)).filter((x: any) => x != null)));
+        evOptions(d.events); fmtSel.value = team().fmt; if (!$('tlist').hidden) drawList(); // no editor redraw: it would wipe what's being typed
+      }).catch(() => {});
     });
   </script>
 </Base>
