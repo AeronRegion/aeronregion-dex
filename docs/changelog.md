@@ -129,3 +129,4 @@
 - 06 DEC 2026: Search finds move groups: "Sound moves", "Pulse moves", "Ball moves" / "Bomb moves", Punch, Bite, Slicing, Wind, Priority, Spread and more open the Moves list filtered to that tag.
 - 06 DEC 2026: Ability pages: "Game descriptions" (official in-game text per game, from PokeAPI via scripts/ability-text.mjs); 36 Effect texts rewritten after a check of all 317 abilities (src/data/ability-effects.json; e.g. Fur Coat "Defense is doubled" -> takes half damage from physical moves; Blaze/Torrent/Overgrow/Swarm, Thick Fat, Heatproof, Super Luck, Supreme Overlord). Fixed: Pokémon cards site-wide showed "#0053 /" with no types.
 - 06 DEC 2026: New move tag "Always crits" (Showdown willCrit: Flower Trick, Frost Breath, Storm Throw, Surging Strikes, Wicked Blow); search "guaranteed crit" or "always crit" opens it.
+- 06 DEC 2026: Teambuilder item list: rows grow to show the whole description (same as abilities).
