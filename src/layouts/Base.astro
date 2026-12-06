@@ -63,14 +63,16 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
             </div>
           ) : <a href={m.href} class:list={['lnk', { on: isOn(m) }]}>{m.label}</a>)}
         </nav>
+        <form class="find" action="/pokedex/" role="search"><input id="find" placeholder="Search…" autocomplete="off" aria-label="Search" /></form>
         <button type="button" class="mode" id="mode" aria-label="Switch to dark mode" title="Dark mode"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
-        <a class="ar ev" href="https://events.aeronregion.net" title="Aeron Region Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
-        <a class="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span aria-hidden="true">↗</span></a>
-        <div class="more hacct" id="acct">
+        {/* Site buttons: same order on all three sites (Aeron Region, ARdex, Events); the current site is filled */}
+        <a class="ar" data-s="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span aria-hidden="true">↗</span></a>
+        <a class="ar cur" data-s="dex" href="/" aria-current="true" title="You're on ARdex">ARdex</a>
+        <a class="ar ev" data-s="ev" href="https://events.aeronregion.net" title="Aeron Region Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
+        <div class="rslot"><div class="more hacct" id="acct">
           <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><span class="acn">Sign in</span><span class="car">▾</span></button>
           <div class="menu amenu" id="amenu"></div>
-        </div>
-        <form class="find" action="/pokedex/" role="search"><input id="find" placeholder="Search…" autocomplete="off" aria-label="Search" /></form>
+        </div></div>
       </div>
     </header>
     <main class="wrap"><slot /></main>
@@ -178,7 +180,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
 </html>
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: var(--brick-deep); border-bottom: 3px solid #000; }
-  @media (min-width: 701px) { .site-header { border-bottom-width: calc(3px / var(--z, 1)); } }
+  @media (min-width: 901px) { .site-header { border-bottom-width: calc(3px / var(--z, 1)); } }
   .bar { display: flex; align-items: center; gap: 1.4rem; height: 56px; width: min(100% - 2.5rem, 1280px); }
   .home, .more > button, .lnk { font: inherit; font-weight: 700; font-size: 1rem; color: var(--on-brick); text-decoration: none; background: none; border: 0; cursor: pointer;
     display: flex; align-items: center; gap: .45rem; height: 56px; padding: 0 .2rem; border-bottom: 3px solid transparent; margin-bottom: -3px; }
@@ -202,6 +204,18 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .ar:active { box-shadow: inset 0 1px 3px rgb(0 0 0 / .35); }
   .ar:focus-visible { outline: 2px solid #59c4fb; outline-offset: 1px; }
   .evi { display: none; vertical-align: -2px; }
+  /* shared top bar (same on aeronregion.net and events): site buttons in a fixed order, current site filled, account in a fixed-width right slot */
+  .ar.cur { background: var(--brick); color: #fff; cursor: default; }
+  .rslot { display: flex; justify-content: flex-end; }
+  @media (min-width: 1201px) { .rslot { width: calc(132px / var(--z, 1)); } }
+  @media (max-width: 1200px) { .ar.cur { display: none; } }
+  /* narrow desktop windows (901-1000px): short "AR" label and a trophy so search and the account keep their room */
+  @media (min-width: 901px) and (max-width: 1000px) {
+    .ar .arl { display: none; } .ar:not(.ev)::before { content: "AR"; }
+    .ev .arl { display: none; } .ev .evi { display: inline; }
+  }
+  .rslot .acb { max-width: calc(132px / var(--z, 1)); }
+  @media (min-width: 1201px) { [data-s] { display: inline-flex; align-items: center; justify-content: center; column-gap: .25em; box-sizing: border-box; white-space: nowrap; } [data-s="ar"] { width: calc(142px / var(--z, 1)); } [data-s="dex"] { width: calc(94px / var(--z, 1)); } [data-s="ev"] { width: calc(98px / var(--z, 1)); } [data-s] .arl { display: inline; } }
   .mode { background: none; border: 2px solid var(--brick); color: var(--on-brick); font-size: 1rem; line-height: 1; width: 2.1rem; height: 2.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
   .mode:hover { background: var(--brick); }
   .mode .sun { display: none; }
@@ -221,7 +235,8 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .amenu :global(.gi) { background: #fff; border-radius: 3px; padding: 2px; display: inline-flex; }
   .find { width: 190px; position: relative; }
   .find input { width: 100%; font: inherit; font-size: .9rem; padding: .38rem .7rem; border: 2px solid var(--brick); background: var(--card); color: var(--ink); }
-  @media (max-width: 700px) {
+  /* phones and narrow windows (up to 900px): two-row header */
+  @media (max-width: 900px) {
     .bar { flex-wrap: wrap; height: auto; gap: 0 .9rem; padding-top: .3rem; row-gap: 0; }
     .brand { margin-right: auto; }
     .nav { flex: none; gap: .9rem; justify-content: flex-start; }
@@ -236,6 +251,8 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     .more > .acb { padding: .32rem .5rem; font-size: .85rem; height: auto; margin: 0; border: 2px solid var(--brick); color: var(--on-brick); }
     .acn, .acb .car { display: none; }
     .ar::before { content: "AR"; }
+    .rslot { display: contents; }
+    .ar.cur { display: none; }
     .ev { order: 11; display: inline-flex; align-items: center; gap: .25rem; }
     .ev::before { content: none; }
     .evi { display: inline; }
@@ -251,7 +268,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
      Same on-screen sizes as aeronregion.net and events.aeronregion.net: 56px bar, 1280px wide, Rubik 23.2px logo,
      16.32px tabs, 14.72px outlined buttons, 33.6px dark-mode box. Desktop pages are drawn 1.3x (--z),
      so every size is divided by --z to land on the same pixels. Phones keep their own layout. */
-  @media (min-width: 701px) {
+  @media (min-width: 901px) {
     .bar { height: calc(56px / var(--z, 1)); gap: calc(20px / var(--z, 1)); }
     .home, .more > button, .lnk { height: calc(56px / var(--z, 1)); font-size: calc(16.32px / var(--z, 1)); border-bottom-width: calc(3px / var(--z, 1)); margin-bottom: calc(-3px / var(--z, 1)); }
     .brand { font-size: calc(23.2px / var(--z, 1)); margin-right: 0; }
