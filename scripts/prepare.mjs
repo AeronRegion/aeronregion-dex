@@ -269,12 +269,15 @@ const moveNames = new Set(moves.map((m) => m.name)), monNames = new Set(out.map(
 const firstOfNum = new Map(); for (const s of out) if (!firstOfNum.has(s.num) || !s.forme) if (!firstOfNum.has(s.num) || firstOfNum.get(s.num).forme) firstOfNum.set(s.num, s);
 const urlOf = (s) => { const b = firstOfNum.get(s.num); return `/pokemon/${sl(b.name)}/${b.id !== s.id && s.forme ? '#' + sl(s.forme) : ''}`; };
 fs.mkdirSync('public', { recursive: true });
+const MOVE_GROUPS = [['Sound moves', 'Sound'], ['Pulse moves', 'Pulse'], ['Ball moves', 'Ball / bomb'], ['Bomb moves', 'Ball / bomb'], ['Punch moves', 'Punch'], ['Bite moves', 'Bite'], ['Slicing moves', 'Slicing'], ['Wind moves', 'Wind'], ['Priority moves', 'Priority'], ['Spread moves', 'Spread'], ['Healing moves', 'Healing'], ['Recoil moves', 'Recoil'], ['Draining moves', 'Draining'], ['High crit moves', 'High crit'], ['Pivot moves', 'Pivot (switches out)'], ['Two-turn moves', 'Two-turn'], ['Multi-hit moves', 'Multi-hit']];
 const STATUSES = JSON.parse(fs.readFileSync('src/data/statuses.json', 'utf8')).list;
 const TYPE_NAMES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
 fs.writeFileSync('public/names.json', JSON.stringify([
   // types first, so typing "fire" offers the Fire type page before Fire Fang etc.
   ...TYPE_NAMES.map((t) => [t, `/types/${t.toLowerCase()}/`, 'Type', t]),
   ['Stellar', '/types/stellar/', 'Type', 'Stellar'],
+  // move groups by tag ("pulse moves", "ball moves"…) open the Moves list filtered to that tag (Grant, 06 DEC 2026)
+  ...MOVE_GROUPS.map(([label, tag]) => [label, `/moves/?tag=${encodeURIComponent(tag)}`, 'Move list']),
   // status conditions (src/data/statuses.json); ones named like a move (Taunt, Leech Seed…) are listed after the moves
   ...STATUSES.filter((x) => !moves.some((m) => m.name === x.name)).map((x) => [x.name, `/status/${x.slug}/`, 'Status']),
   ...out.map((s) => [s.name, urlOf(s), 'Pokémon', s.types.join('/')]),
