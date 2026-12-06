@@ -64,6 +64,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
           ) : <a href={m.href} class:list={['lnk', { on: isOn(m) }]}>{m.label}</a>)}
         </nav>
         <button type="button" class="mode" id="mode" aria-label="Switch to dark mode" title="Dark mode"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
+        <a class="ar ev" href="https://events.aeronregion.net" title="Aeron Region Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
         <a class="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span aria-hidden="true">↗</span></a>
         <div class="more hacct" id="acct">
           <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><span class="acn">Sign in</span><span class="car">▾</span></button>
@@ -76,7 +77,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     <footer class="band site-footer">
       <div class="wrap">
         <p>Data from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> and <a href="https://pokeapi.co">PokéAPI</a>{meta.cobbleverse && <>, plus Cobbleverse {meta.cobbleverse} pack files</>}. Usage stats from Smogon (Showdown ladder), Limitless and RK9 team lists. Sprites from PokéAPI. Updated {fmtDate(meta.built)}.</p>
-        <p class="soft">ARdex is part of <a href="https://aeronregion.net">Aeron Region</a>. Fan-made and not affiliated with Nintendo, Game Freak, The Pokémon Company, Mojang or Microsoft. Pokémon and its names are trademarks of their owners.</p>
+        <p class="soft">ARdex is part of <a href="https://aeronregion.net">Aeron Region</a>, alongside <a href="https://events.aeronregion.net">Aeron Region Events</a>. Fan-made and not affiliated with Nintendo, Game Freak, The Pokémon Company, Mojang or Microsoft. Pokémon and its names are trademarks of their owners.</p>
       </div>
     </footer>
     <script>
@@ -177,6 +178,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
 </html>
 <style>
   .site-header { position: sticky; top: 0; z-index: 50; background: var(--brick-deep); border-bottom: 3px solid #000; }
+  @media (min-width: 701px) { .site-header { border-bottom-width: calc(3px / var(--z, 1)); } }
   .bar { display: flex; align-items: center; gap: 1.4rem; height: 56px; width: min(100% - 2.5rem, 1280px); }
   .home, .more > button, .lnk { font: inherit; font-weight: 700; font-size: 1rem; color: var(--on-brick); text-decoration: none; background: none; border: 0; cursor: pointer;
     display: flex; align-items: center; gap: .45rem; height: 56px; padding: 0 .2rem; border-bottom: 3px solid transparent; margin-bottom: -3px; }
@@ -197,6 +199,9 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .qh { font-size: .7rem; font-weight: 700; letter-spacing: .04em; color: var(--on-brick-soft); background: rgb(255 255 255 / .08); padding: .3rem .8rem; margin: .3rem -.3rem; }
   .ar { font-weight: 700; font-size: .9rem; color: var(--on-brick); text-decoration: none; padding: .32rem .8rem; border: 2px solid var(--brick); white-space: nowrap; }
   .ar:hover { background: var(--brick); color: #fff; }
+  .ar:active { box-shadow: inset 0 1px 3px rgb(0 0 0 / .35); }
+  .ar:focus-visible { outline: 2px solid #59c4fb; outline-offset: 1px; }
+  .evi { display: none; vertical-align: -2px; }
   .mode { background: none; border: 2px solid var(--brick); color: var(--on-brick); font-size: 1rem; line-height: 1; width: 2.1rem; height: 2.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
   .mode:hover { background: var(--brick); }
   .mode .sun { display: none; }
@@ -231,6 +236,31 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     .more > .acb { padding: .32rem .5rem; font-size: .85rem; height: auto; margin: 0; border: 2px solid var(--brick); color: var(--on-brick); }
     .acn, .acb .car { display: none; }
     .ar::before { content: "AR"; }
+    .ev { order: 11; display: inline-flex; align-items: center; gap: .25rem; }
+    .ev::before { content: none; }
+    .evi { display: inline; }
+    .ev .arr { display: none; }
+  }
+  /* small phones (360-380px): the search box gives up room so Events, AR and the account stay on one row */
+  @media (max-width: 390px) {
+    .bar { gap: 0 .6rem; }
+    .find { flex-basis: 100px; }
+    .ar, .more > .acb { padding-left: .4rem; padding-right: .4rem; }
+  }
+  /* Shared top bar size (Grant, 05 DEC 2026: "standard size banner so going between websites has the same sizing").
+     Same on-screen sizes as aeronregion.net and events.aeronregion.net: 56px bar, 1280px wide, Rubik 23.2px logo,
+     16.32px tabs, 14.72px outlined buttons, 33.6px dark-mode box. Desktop pages are drawn 1.3x (--z),
+     so every size is divided by --z to land on the same pixels. Phones keep their own layout. */
+  @media (min-width: 701px) {
+    .bar { height: calc(56px / var(--z, 1)); gap: calc(20px / var(--z, 1)); }
+    .home, .more > button, .lnk { height: calc(56px / var(--z, 1)); font-size: calc(16.32px / var(--z, 1)); border-bottom-width: calc(3px / var(--z, 1)); margin-bottom: calc(-3px / var(--z, 1)); }
+    .brand { font-size: calc(23.2px / var(--z, 1)); margin-right: 0; }
+    .brand :global(.tag) { font-size: calc(10.5px / var(--z, 1)); }
+    .nav { gap: calc(20px / var(--z, 1)); }
+    .ar { font-size: calc(14.72px / var(--z, 1)); padding: calc(5.12px / var(--z, 1)) calc(12.8px / var(--z, 1)); border-width: calc(2px / var(--z, 1)); }
+    .mode { width: calc(33.6px / var(--z, 1)); height: calc(33.6px / var(--z, 1)); font-size: calc(16px / var(--z, 1)); border-width: calc(2px / var(--z, 1)); }
+    .find { width: calc(200px / var(--z, 1)); }
+    .find input { font-size: calc(14.72px / var(--z, 1)); padding: calc(5.12px / var(--z, 1)) calc(10px / var(--z, 1)); border-width: calc(2px / var(--z, 1)); }
   }
   main { padding: 1.4rem 0 1rem; }
   .site-footer { border-top: 4px solid var(--brick-deep); padding: 1.6rem 0 .6rem; margin-top: 4rem; font-size: .88rem; }

@@ -230,6 +230,8 @@ main a[href^='/pokemon/'], main .card b, main .evo b, main table.data td a[href^
 main a[href^='/pokemon/']:hover, main .card:hover b, main .evo a:hover b { text-decoration: underline !important; text-decoration-thickness: 1px !important; }
 /* logo text keeps the original heavy Rubik wordmark */
 header .brand, .brand { font-family: 'Rubik Variable', 'Rubik', system-ui, sans-serif !important; font-weight: 800 !important; font-size: 1.45rem !important; letter-spacing: 0 !important; }
+/* shared top bar size with aeronregion.net / events (see Base.astro): logo 23.2px on screen */
+@media (min-width: 701px) { header .brand, .brand { font-size: calc(23.2px / var(--z, 1)) !important; } }
 /* names in tables, lists and info rows: blue, no underline until hover. Only links inside sentences stay underlined. */
 main a, main .card b, main .evo b, .ab { text-decoration: none !important; }
 main p a:not([class]), main .note a, main p.note a { text-decoration: underline !important; text-decoration-thickness: 1px !important; text-underline-offset: 2px; }
@@ -556,7 +558,9 @@ html[data-theme='dark'] .card .chip[data-type] { color: color-mix(in srgb, var(-
 @media (min-width: 1100px) {
   html { --z: 1.3; }
   body { zoom: 1.3; }
-  .wrap, header .wrap.bar { width: min(100% - 2.5rem, 940px) !important; }
+  .wrap { width: min(100% - 2.5rem, 940px) !important; }
+  /* top bar matches aeronregion.net / events: 1280px on screen (1280 / 1.3) */
+  header .wrap.bar { width: min(100% - 2.5rem / 1.3, 984.6px) !important; }
   html:has(#ed) main.wrap, html:has(.cols > .fld) main.wrap, html:has(.tsim) main.wrap { width: min(100% - 2.5rem, 1180px) !important; }
   html:has(.uwrap) main.wrap { width: min(100% - 2rem, 1500px) !important; }
 }
