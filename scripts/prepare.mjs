@@ -183,7 +183,7 @@ const moves = Dex.moves.all().filter((m) => m.exists && !(m.id === 'hiddenpower'
       ['allAdjacentFoes', 'allAdjacent'].includes(m.target) && 'Spread', m.flags.contact && 'Contact',
       m.flags.sound && 'Sound', m.flags.punch && 'Punch', m.flags.bite && 'Bite', m.flags.slicing && 'Slicing',
       m.flags.pulse && 'Pulse', m.flags.bullet && 'Ball / bomb', m.flags.wind && 'Wind', m.flags.heal && 'Healing',
-      m.recoil && 'Recoil', m.drain && 'Draining', m.critRatio > 1 && 'High crit', m.selfSwitch && 'Pivot (switches out)',
+      m.recoil && 'Recoil', m.drain && 'Draining', m.critRatio > 1 && 'High crit', m.willCrit && 'Always crits', m.selfSwitch && 'Pivot (switches out)',
       (m.secondary?.chance || m.secondaries?.length) && 'Secondary effect', m.flags.charge && 'Two-turn',
     ].filter(Boolean),
   })).sort((a, b) => a.name.localeCompare(b.name));
@@ -269,7 +269,7 @@ const moveNames = new Set(moves.map((m) => m.name)), monNames = new Set(out.map(
 const firstOfNum = new Map(); for (const s of out) if (!firstOfNum.has(s.num) || !s.forme) if (!firstOfNum.has(s.num) || firstOfNum.get(s.num).forme) firstOfNum.set(s.num, s);
 const urlOf = (s) => { const b = firstOfNum.get(s.num); return `/pokemon/${sl(b.name)}/${b.id !== s.id && s.forme ? '#' + sl(s.forme) : ''}`; };
 fs.mkdirSync('public', { recursive: true });
-const MOVE_GROUPS = [['Sound moves', 'Sound'], ['Pulse moves', 'Pulse'], ['Ball moves', 'Ball / bomb'], ['Bomb moves', 'Ball / bomb'], ['Punch moves', 'Punch'], ['Bite moves', 'Bite'], ['Slicing moves', 'Slicing'], ['Wind moves', 'Wind'], ['Priority moves', 'Priority'], ['Spread moves', 'Spread'], ['Healing moves', 'Healing'], ['Recoil moves', 'Recoil'], ['Draining moves', 'Draining'], ['High crit moves', 'High crit'], ['Pivot moves', 'Pivot (switches out)'], ['Two-turn moves', 'Two-turn'], ['Multi-hit moves', 'Multi-hit']];
+const MOVE_GROUPS = [['Sound moves', 'Sound'], ['Pulse moves', 'Pulse'], ['Ball moves', 'Ball / bomb'], ['Bomb moves', 'Ball / bomb'], ['Punch moves', 'Punch'], ['Bite moves', 'Bite'], ['Slicing moves', 'Slicing'], ['Wind moves', 'Wind'], ['Priority moves', 'Priority'], ['Spread moves', 'Spread'], ['Healing moves', 'Healing'], ['Recoil moves', 'Recoil'], ['Draining moves', 'Draining'], ['High crit moves', 'High crit'], ['Guaranteed crit moves', 'Always crits'], ['Always crit moves', 'Always crits'], ['Pivot moves', 'Pivot (switches out)'], ['Two-turn moves', 'Two-turn'], ['Multi-hit moves', 'Multi-hit']];
 const STATUSES = JSON.parse(fs.readFileSync('src/data/statuses.json', 'utf8')).list;
 const TYPE_NAMES = ['Normal', 'Fire', 'Water', 'Electric', 'Grass', 'Ice', 'Fighting', 'Poison', 'Ground', 'Flying', 'Psychic', 'Bug', 'Rock', 'Ghost', 'Dragon', 'Dark', 'Steel', 'Fairy'];
 fs.writeFileSync('public/names.json', JSON.stringify([
