@@ -425,9 +425,13 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
   #ed.sd .evp .barc { display: none; }
   #ed.sd .evp input.num { width: 2.8rem !important; }
 }
-/* pick list beside the EV editor: one line per entry, long descriptions cut off (hover shows them) */
+/* pick list beside the EV editor: one line per entry, long descriptions cut off (hover shows them); abilities wrap (below) */
 #ed.sd > .mlist { container-type: inline-size; }
 #ed.sd .mlist .mr .d { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* abilities: show the whole description, the row grows to fit (Grant, 06 DEC 2026: "it gets cut off") */
+#ed .mlist[data-kind='ab'] .mr .d { white-space: normal !important; padding: .15rem 0; }
+@media (min-width: 641px) { #ed .mlist[data-kind='ab'] .mhead, #ed .mlist[data-kind='ab'] .mr { grid-template-columns: 8.5rem 1fr; } }
+#ed .mlist[data-kind='ab'] .mr b { white-space: normal; }
 #ed.sd .mlist .mr { padding-top: .22rem !important; padding-bottom: .22rem !important; }
 #ed.sd .mlist[data-kind='mv'] .mhead, #ed.sd .mlist[data-kind='mv'] .mr { grid-template-columns: 9.5rem 4.9rem 1.9rem 2.3rem 2.3rem 1.9rem minmax(0, 1fr) !important; gap: .45rem !important; }
 #ed.sd .mlist .mbody { overflow-x: hidden !important; }

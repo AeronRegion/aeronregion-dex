@@ -1,9 +1,10 @@
 ---
 // One format or regulation: rules, clauses, bans, restricted Pokémon and every allowed Pokémon.
+import { readFileSync } from 'node:fs';
 import Base from '../../layouts/Base.astro';
 import Type from '../../components/Type.astro';
 import { regs, regsBuilt, battleLabel, dexRule, known, mv, ab, it, GAME, usageId, type Reg } from '../../lib/regs';
-import { pokeUrl, boxIconUrl, iconUrl, moveUrl, abilityUrl, itemUrl, itemIconUrl } from '../../lib/data';
+import { pokeUrl, boxIconUrl, iconUrl, moveUrl, abilityUrl, itemUrl, itemIconUrl, species } from '../../lib/data';
 import { fmtDate } from '../../lib/usage';
 export const getStaticPaths = () => regs.map((r) => ({ params: { id: r.id }, props: { r } }));
 const { r } = Astro.props as { r: Reg };
@@ -22,6 +23,19 @@ const RULE_TEXT: Record<string, string> = { // plain words for the clauses playe
 const MYTH = new Set(['Mew', 'Celebi', 'Jirachi', 'Pecharunt', 'Zarude', 'Meloetta', 'Keldeo', 'Diancie', 'Magearna', 'Marshadow', 'Zeraora', 'Darkrai', 'Arceus', 'Volcanion', 'Hoopa', 'Shaymin', 'Manaphy', 'Phione', 'Deoxys', 'Victini', 'Genesect', 'Meltan', 'Melmetal']);
 const restrictedWhat = r.restricted.some((n) => MYTH.has(n)) ? 'Restricted Legendaries and Mythicals' : 'Restricted Legendaries';
 const desc = `${r.name} (${kind}): ${battleLabel(r)}, Level ${r.level}. ${legal.length} Pokémon allowed${r.restrictedMax > 0 ? `, ${r.restrictedMax} restricted per team` : ''}. Bans, clauses and the full Pokémon list.`;
+// Why a Pokémon isn't in the allowed list, for the filter box (Grant, 06 DEC 2026: Cubone "isn't banned" but not listed):
+// banned by name, not in the game at all, or left out by the Pokédex rule (Little Cup, Paldea Pokédex)
+// in the game = in any format's pool for that game. Battle-only forms (Palafin-Hero, Meloetta-Pirouette) have an S/V tier but no pool: skip them, they come with their base
+const inGame = new Set(regs.filter((x) => x.game === r.game).flatMap((x) => x.pool));
+const battleOnly = new Set<string>();
+if (r.game === 'sv') { const tb = JSON.parse(readFileSync('public/tb.json', 'utf8')), si = JSON.parse(readFileSync('public/search-index.json', 'utf8')); si.species.forEach((s: any, i: number) => { if (tb.tSV?.[i] && tb.tSV[i] !== 'Illegal' && !inGame.has(s[1])) battleOnly.add(s[1]); }); }
+const legalIds = new Set(legal.map((s: any) => s.id)), bannedIds = new Set(banned.map((s: any) => s.id)), megaIds = new Set(megas.map((s: any) => s.id));
+const dexMiss = r.rules.some((x) => x.name === 'Little Cup') ? "isn't a Little Cup Pokémon (it has evolved or can't evolve)" : r.rules.some((x) => x.name === 'Paldea Pokedex') ? "isn't in the Paldea Pokédex" : "isn't allowed by this format's Pokédex";
+const why: Record<string, string> = {};
+for (const s of species as any[]) {
+  if (legalIds.has(s.id) || megaIds.has(s.id) || battleOnly.has(s.name) || /-(Gmax|Totem)/.test(s.name)) continue;
+  why[s.name] = bannedIds.has(s.id) ? 'is banned in this format' : !inGame.has(s.name) ? `isn't in ${GAME[r.game]}` : dexMiss;
+}
 const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase() });
 ---
 <Base title={`${r.name}: rules, bans and allowed Pokémon`} description={desc}>
@@ -65,15 +79,21 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
 
   <h2 class="sec">Allowed Pokémon <span class="soft" id="acount">· {legal.length}</span></h2>
   <div class="controls" style="margin-top:0"><input class="field" id="af" type="search" placeholder="Filter by name or type…" aria-label="Filter allowed Pokémon" /></div>
+  <p class="note" id="why" hidden></p>
   <div class="cards" id="allowed">{legal.map(card).map(({ s, q }) => <a class="card" href={pokeUrl(s)} data-q={q}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  <script type="application/json" id="whydata" set:html={JSON.stringify(why).replace(/</g, '\\u003c')} />
 </Base>
 <script>
   const cards = [...document.querySelectorAll<HTMLElement>('#allowed .card')];
   const f = document.getElementById('af') as HTMLInputElement, c = document.getElementById('acount')!;
+  const w = document.getElementById('why')!, data = JSON.parse(document.getElementById('whydata')!.textContent!);
   f.addEventListener('input', () => {
     const q = f.value.trim().toLowerCase(); let n = 0;
     for (const el of cards) { const ok = !q || el.dataset.q!.includes(q); el.hidden = !ok; if (ok) n++; }
     c.textContent = `· ${n}`;
+    // nothing allowed matches what you typed: say why those names aren't allowed
+    const hits = q.length >= 3 && !n ? Object.keys(data).filter((k) => k.toLowerCase().startsWith(q)).sort((a, b) => a.length - b.length).slice(0, 3) : [];
+    w.hidden = !hits.length; w.textContent = hits.map((k) => `${k} ${data[k]}.`).join(' ');
   });
 </script>
 <style>
