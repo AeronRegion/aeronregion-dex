@@ -546,8 +546,9 @@ html body :is(.chip, .tchip, .ac-t)[data-type]:not(.x0):not(.x1):not(.x2):not(.x
 :is(.chip, .tchip, .ac-t)[data-type='Fairy'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/18.png) !important; }
 :is(.chip, .tchip, .ac-t)[data-type='Stellar'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/19.png) !important; }
 /* Pokémon cards keep types as colored text */
-main .card .chip.chip[data-type], .card span.chip.chip[data-type] { width: auto !important; height: auto !important; background-image: none !important; font-size: .8rem !important; line-height: inherit !important; color: color-mix(in srgb, var(--c) 58%, #000) !important; overflow: visible; }
-html[data-theme='dark'] .card .chip[data-type] { color: color-mix(in srgb, var(--c) 75%, #fff) !important; }
+/* must out-rank the 80x16 icon rule above, or card types vanish ("#0053 /" with nothing after; Grant, 06 DEC 2026) */
+html body .card .chip.chip[data-type]:not(.x0):not(.x1):not(.x2):not(.x3) { display: inline !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; vertical-align: baseline !important; width: auto !important; height: auto !important; background-image: none !important; font-size: .8rem !important; line-height: inherit !important; color: color-mix(in srgb, var(--c) 58%, #000) !important; overflow: visible; }
+html[data-theme='dark'] body .card .chip.chip[data-type]:not(.x0):not(.x1):not(.x2):not(.x3) { color: color-mix(in srgb, var(--c) 75%, #fff) !important; }
 /* ===== Interaction states: every clickable box shows hover, press and keyboard focus ===== */
 .sm, button.sm, .ddbtn, select.field { cursor: pointer; transition: border-color .12s, background .12s, box-shadow .12s; }
 .sm:hover, .ddbtn:hover, select.field:hover { border-color: var(--link) !important; background: linear-gradient(var(--card), color-mix(in srgb, var(--link) 14%, var(--card))) !important; }

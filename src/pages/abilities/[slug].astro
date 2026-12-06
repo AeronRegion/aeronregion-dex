@@ -3,13 +3,19 @@ import Base from '../../layouts/Base.astro';
 import Type from '../../components/Type.astro';
 import { abilities, speciesById, slug, pokeUrl, iconUrl, boxIconUrl, formLabel } from '../../lib/data';
 import { split } from '../../lib/desc';
+import flavor from '../../data/ability-flavor.json';
+import fixes from '../../data/ability-effects.json';
 export function getStaticPaths() {
   return abilities.map((a) => ({ params: { slug: slug(a.name) }, props: { a } }));
 }
 const { a } = Astro.props as { a: any };
 const list = a.holders.map(([id, kind]: [string, string]) => ({ s: speciesById.get(id), hidden: kind === 'H' })).filter((x: any) => x.s);
 // long name lists inside the effect text (Mold Breaker's 80 Abilities) are shown as a linked list (Grant, 03 DEC 2026)
-const blocks = split(a.desc ?? '').map((b) => {
+// Effect text: Showdown's desc, unless a checked rewrite exists (src/data/ability-effects.json; Grant, 06 DEC 2026: Fur Coat "Defense is doubled" was wrong)
+const effect = (fixes as Record<string, { effect: string }>)[a.id]?.effect ?? a.desc ?? '';
+// in-game text per game, newest first (PokeAPI; scripts/ability-text.mjs). PokeAPI has one Embody Aspect text, the Cornerstone one
+const games: [string, string][] = (flavor as Record<string, [string, string][]>)[a.id] ?? (a.id === 'embodyaspectcornerstone' ? (flavor as any).embodyaspect : null) ?? [];
+const blocks = split(effect).map((b) => {
   if (b.kind !== 'list') return b;
   const after = (b as any).after ?? '';
   return { ...b, lead: `${b.lead}:` };
@@ -26,6 +32,10 @@ const normal = list.filter((x: any) => !x.hidden), hidden = list.filter((x: any)
     <ul class="nlist">{b.names.map((n: any) => <li>{n.href ? <a href={n.href}>{n.name}</a> : n.name}</li>)}</ul>
   </>)}
   <p class="note">Introduced in Generation {a.gen}.</p>
+  {games.length > 0 && <>
+    <h3 class="sec">Game descriptions</h3>
+    <table class="data gdesc"><tbody>{games.map(([g, t]) => <tr><th>{g}</th><td>{t}</td></tr>)}</tbody></table>
+  </>}
   {[['Pokémon with ' + a.name, normal], ['As a hidden ability', hidden]].map(([title, group]: any) => group.length > 0 && <>
     <h3 class="sec">{title} <span class="soft" style="font-weight:500">· {group.length}</span></h3>
     <div class="cards">
@@ -42,5 +52,9 @@ const normal = list.filter((x: any) => !x.hidden), hidden = list.filter((x: any)
 <style>
   .nlist { columns: 4 11rem; column-gap: 1.2rem; list-style: none; margin: 0 0 .8rem; padding: .4rem .6rem; border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); max-width: 75ch; font-size: .9rem; }
   .nlist li { break-inside: avoid; padding: 1px 0; }
+  .gdesc { width: 100%; max-width: 75ch; table-layout: fixed; }
+  .gdesc th, .gdesc td { white-space: normal !important; vertical-align: top; text-align: left !important; }
+  .gdesc th { width: 15rem; font-weight: 600; font-size: .85rem; color: var(--ink-soft); }
+  @media (max-width: 640px) { .gdesc th { width: 7.5rem; font-size: .78rem; } }
   @media (max-width: 640px) { .nlist { columns: 2; } }
 </style>
