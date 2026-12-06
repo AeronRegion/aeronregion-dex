@@ -58,7 +58,7 @@ import { GAMES, meta } from '../lib/data';
     const { TYPES, CHART, COLORS, ABDEF } = (window as any).__TW as { TYPES: string[]; CHART: Record<string, Record<string, number>>; COLORS: Record<string, string>; ABDEF: Record<string, any> };
     type Sp = [string, string, string[], string | null, number, string, string[], string | null];
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
-    type Member = { i: number; moves: string[]; ab: string };
+    type Member = { i: number; moves: string[]; ab: string; off?: boolean }; // off: left out of the tables (Grant, 06 DEC 2026)
     let idx: Idx | null = null;
     let learnable: Map<number, [string, number][]> | null = null;
     const fmtSel = document.getElementById('fmt') as HTMLSelectElement;
@@ -106,7 +106,7 @@ import { GAMES, meta } from '../lib/data';
     // defense cells use defensive colours: red = takes extra damage, green = takes less, black = immune
     const dcell = (m: number) => { const c = m === 0 ? 'im' : m >= 4 ? 'w4' : m > 1 ? 'w2' : m <= 0.25 ? 'r4' : m < 1 ? 'r2' : ''; return `<td class="dc ${c}">${m === 1 ? '' : m === 0 ? '0' : m === 0.5 ? '½' : m === 0.25 ? '¼' : m + '×'}</td>`; };
     const verdict = (w: number, r: number) => (w >= 3 || w - r >= 2 ? ['bad', 'Bad'] : w > r || (w > 0 && w === r) ? ['ok', 'OK'] : ['good', 'Good']);
-    const head = (d: Idx, lead = '') => `<thead><tr><th></th>${lead}${team.map((t) => { const s = d.species[t.i]; return `<th class="mh" title="${esc(s[1])}"><img src="${s[3] ? SPR + s[3] + '.png' : ''}" alt="" width="40" height="40" /></th>`; }).join('')}`;
+    const head = (d: Idx, lead = '') => `<thead><tr><th></th>${lead}${team.filter((t) => !t.off).map((t) => { const s = d.species[t.i]; return `<th class="mh" title="${esc(s[1])}"><img src="${s[3] ? SPR + s[3] + '.png' : ''}" alt="" width="40" height="40" /></th>`; }).join('')}`;
     // small type tag shown inside a move box
     const mvTag = (x: [string, string, string] | null) => x ? `<span class="mvt" style="background:${COLORS[x[1]]}" title="${x[1]} · ${x[2]}">${x[1].slice(0, 3).toUpperCase()}</span>` : '';
     const abilitiesOf = (s: Sp) => [...s[6], ...(s[7] ? [s[7]] : [])];
@@ -116,22 +116,23 @@ import { GAMES, meta } from '../lib/data';
       $('n').textContent = `${team.length} / 14`;
       add.disabled = team.length >= 14; add.placeholder = team.length >= 14 ? 'Team is full' : 'Add a Pokémon…';
       ['share', 'clear', 'paste'].forEach((k) => (($(k) as HTMLButtonElement).disabled = !team.length));
-      const q = team.map((t) => [d.species[t.i][0], t.moves.filter(Boolean).join('.'), toID(t.ab)].join(':').replace(/:+$/, '')).join(',');
+      const q = team.map((t) => [(t.off ? '-' : '') + d.species[t.i][0], t.moves.filter(Boolean).join('.'), toID(t.ab)].join(':').replace(/:+$/, '')).join(',');
       history.replaceState(null, '', team.length ? `?t=${q}` : location.pathname);
-      $('res').hidden = !team.length; if (!team.length) return;
+      const use = team.filter((t) => !t.off);
+      $('res').hidden = !use.length; if (!use.length) return;
 
       // defense
-      const rows = TYPES.map((t) => { const ms = team.map((m) => defMult(t, d.species[m.i][2], m.ab)); return { t, ms, w: ms.filter((m) => m > 1).length, r: ms.filter((m) => m < 1).length }; });
+      const rows = TYPES.map((t) => { const ms = use.map((m) => defMult(t, d.species[m.i][2], m.ab)); return { t, ms, w: ms.filter((m) => m > 1).length, r: ms.filter((m) => m < 1).length }; });
       const score = (n: number) => `<b class="${n > 0 ? 'pos' : n < 0 ? 'neg' : 'z'}">${n > 0 ? '+' : ''}${n}</b>`;
       const net = (r: { w: number; r: number }) => r.r - r.w;
       $('def').innerHTML = head(d) + '<th class="gap"></th><th class="vh">Team</th><th class="tot">Weak</th><th class="tot">Resist</th></tr></thead><tbody>' +
         rows.map((r) => { const [vc, vt] = verdict(r.w, r.r); return `<tr><th>${chip(r.t)}</th>${r.ms.map(dcell).join('')}<td class="gap"></td><td class="vd"><span class="pill ${vc}">${vt}</span></td><td class="tot cnt${r.w ? ' wk' : ''}">${r.w}</td><td class="tot cnt${r.r ? ' rs' : ''}">${r.r}</td></tr>`; }).join('') + '</tbody>';
 
       // coverage: best multiplier each member's damaging moves get against each type
-      const dmg = team.map((m) => m.moves.filter((id) => { const x = id && mv(id); return x && x[2] !== 'Status'; }));
+      const dmg = use.map((m) => m.moves.filter((id) => { const x = id && mv(id); return x && x[2] !== 'Status'; }));
       const anyMoves = dmg.some((l) => l.length);
       const offRows = TYPES.map((def) => {
-        const best = team.map((m, k) => {
+        const best = use.map((m, k) => {
           let b = -1, by = '';
           for (const id of dmg[k]) { const x = mv(id)!; const v = moveVs(id, x[1], def); if (v > b) { b = v; by = x[0]; } }
           return { b, by };
@@ -148,8 +149,8 @@ import { GAMES, meta } from '../lib/data';
 
     const cards = () => {
       const d = idx!;
-      $('team').innerHTML = team.map((t, k) => { const s = d.species[t.i]; const abs = abilitiesOf(s); return `<div class="mon" data-k="${k}">
-        <div class="top"><img src="${s[3] ? SPR + s[3] + '.png' : ''}" alt="" width="48" height="48" /><div><a href="${s[5]}">${esc(s[1])}</a><div>${s[2].map(chip).join('')}</div></div><button type="button" class="rm" aria-label="Remove ${esc(s[1])}">×</button></div>
+      $('team').innerHTML = team.map((t, k) => { const s = d.species[t.i]; const abs = abilitiesOf(s); return `<div class="mon${t.off ? ' off' : ''}" data-k="${k}">
+        <div class="top"><img src="${s[3] ? SPR + s[3] + '.png' : ''}" alt="" width="48" height="48" /><div><a href="${s[5]}">${esc(s[1])}</a><div>${s[2].map(chip).join('')}</div></div><button type="button" class="sm inc" aria-pressed="${!t.off}">${t.off ? 'Left out' : 'Included'}</button><button type="button" class="rm" aria-label="Remove ${esc(s[1])}">×</button></div>
         <select class="field absel" aria-label="Ability">${abs.map((a) => `<option${a === t.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
         ${[0, 1, 2, 3].map((j) => { const x = t.moves[j] ? mv(t.moves[j]) : null; return `<div class="slot"><input class="field mvin" data-j="${j}" placeholder="Move ${j + 1}" value="${x ? esc(x[0]) : ''}" autocomplete="off" />${mvTag(x)}</div>`; }).join('')}
       </div>`; }).join('');
@@ -179,7 +180,7 @@ import { GAMES, meta } from '../lib/data';
     };
     autocomplete(add, async () => (await load()).species.map((s) => ({ label: s[1], sub: s[2].join(' / ') })), (it) => addMon(it.label));
     add.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addMon(add.value); } });
-    $('team').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('.rm'); if (b) { team.splice(+b.closest<HTMLElement>('.mon')!.dataset.k!, 1); cards(); } });
+    $('team').addEventListener('click', (e) => { const inc = (e.target as HTMLElement).closest('.inc'); if (inc) { const t = team[+inc.closest<HTMLElement>('.mon')!.dataset.k!]; t.off = !t.off || undefined; cards(); return; } const b = (e.target as HTMLElement).closest('.rm'); if (b) { team.splice(+b.closest<HTMLElement>('.mon')!.dataset.k!, 1); cards(); } });
     $('clear').addEventListener('click', () => { team.length = 0; cards(); });
     const say = (t: string) => { $('msg').textContent = t; setTimeout(() => ($('msg').textContent = ''), 6000); };
     $('share').addEventListener('click', async () => { await navigator.clipboard.writeText(location.href); say('Link copied.'); });
@@ -193,13 +194,13 @@ import { GAMES, meta } from '../lib/data';
     fmtSel.addEventListener('change', () => cards());
 
     // import a Showdown-format team (also what mypokemonteam.com links carry, base64-encoded)
-    const importText = async (text: string, append = false) => {
+    const importText = async (text: string, append = false, off: number[] = []) => {
       const d = await load(); const out: Member[] = []; const miss: string[] = [];
       const sets = parseShowdown(text, (n) => !!d.moves[moveId(n, TYPES)] || /^hiddenpower-/.test(moveId(n, TYPES)), (n) => findSpecies(d, n) >= 0);
-      for (const x of sets) {
+      for (const [n, x] of sets.entries()) {
         const i = findSpecies(d, x.species); if (i < 0) { miss.push(x.species); continue; }
         const moves = x.moves.map((n) => moveId(n, TYPES)).filter((id) => d.moves[id] || /^hiddenpower-\w+$/.test(id)).slice(0, 4);
-        out.push({ i, moves, ab: x.ability || abilitiesOf(d.species[i])[0] || '' }); if (out.length >= 14) break;
+        out.push({ i, moves, ab: x.ability || abilitiesOf(d.species[i])[0] || '', off: off.includes(n) || undefined }); if (out.length >= 14) break;
       }
       if (!out.length) { say("Couldn't read any Pokémon from that. Paste the team in Showdown's export format."); return; }
       let added = out.length;
@@ -236,11 +237,11 @@ import { GAMES, meta } from '../lib/data';
     load().then(async (d) => {
       const sp = new URLSearchParams(location.search);
       const p = sp.get('t'), ext = sp.get('team');
-      if (ext) { try { await importText(decodeURIComponent(escape(atob(ext)))); return; } catch { /* fall through */ } }
+      if (ext) { try { await importText(decodeURIComponent(escape(atob(ext))), false, (sp.get('off') ?? '').split('.').filter(Boolean).map(Number)); return; } catch { /* fall through */ } }
       if (p) for (const part of p.split(',').slice(0, 14)) {
-        const [id, mvs, abId] = part.split(':'); const i = d.species.findIndex((x) => x[0] === id); if (i < 0) continue;
+        const [id0, mvs, abId] = part.split(':'), id = id0.replace(/^-/, ''); const i = d.species.findIndex((x) => x[0] === id); if (i < 0) continue;
         const abs = abilitiesOf(d.species[i]);
-        team.push({ i, moves: (mvs ?? '').split('.').filter((m) => d.moves[m] || /^hiddenpower-\w+$/.test(m)).slice(0, 4), ab: abs.find((a) => toID(a) === abId) ?? abs[0] ?? '' });
+        team.push({ off: id0.startsWith('-') || undefined, i, moves: (mvs ?? '').split('.').filter((m) => d.moves[m] || /^hiddenpower-\w+$/.test(m)).slice(0, 4), ab: abs.find((a) => toID(a) === abId) ?? abs[0] ?? '' });
       }
       cards();
     });
@@ -260,6 +261,8 @@ import { GAMES, meta } from '../lib/data';
   .team :global(.top a) { display: block; font-size: .95rem; }
   .team :global(.rm) { align-self: flex-start; border: 0; background: none; font: inherit; font-size: 1.2rem; font-weight: 800; cursor: pointer; color: var(--ink-soft); padding: 0 .3rem; }
   .team :global(.rm:hover) { color: #a40000; }
+  .team :global(.mon.off) { opacity: .5; }
+  .team :global(.inc) { align-self: flex-start; margin-left: auto; font-size: .78rem; padding: .05rem .4rem; }
   .team :global(.slot) { position: relative; }
   .team :global(.mvin) { width: 100%; padding: .3rem 3rem .3rem .5rem; font-size: .85rem; }
   .team :global(.mvt) { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); font-size: .6rem; font-weight: 800; color: #fff; text-shadow: 1px 1px 1px rgb(0 0 0 / .55); padding: .05rem .3rem; border: 1px solid rgb(0 0 0 / .25); pointer-events: none; }

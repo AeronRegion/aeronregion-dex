@@ -65,7 +65,7 @@ import { vgcRegs } from '../lib/regs';
     type Idx = { species: Sp[]; moves: Record<string, [string, string, string]>; learn: Record<string, number[]> };
     type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; megas: [string | null, number, number][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
-    type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string; baseAb?: string };
+    type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string; baseAb?: string; skip?: boolean };
     type Team = { id: string; name: string; fmt: string; mons: Mon[]; u?: number };
 
     const $ = (id: string) => document.getElementById(id)!;
@@ -191,7 +191,8 @@ import { vgcRegs } from '../lib/regs';
       const ok = store.set(teams);
       $('saved').textContent = ok ? (account() ? 'Saved' : 'Saved in this browser') : "Couldn't save in this browser. Use Copy link to keep this team.";
       clearTimeout(savedTimer); savedTimer = window.setTimeout(() => ($('saved').textContent = ''), 2500);
-      ($('cov') as HTMLAnchorElement).href = team().mons.some((m) => !isEmpty(m)) ? '/coverage/?team=' + encodeURIComponent(b64(exportText())) : '/coverage/';
+      const off = team().mons.filter((m) => !isEmpty(m)).map((m, k) => (m.skip ? k : -1)).filter((k) => k >= 0);
+      ($('cov') as HTMLAnchorElement).href = team().mons.some((m) => !isEmpty(m)) ? '/coverage/?team=' + encodeURIComponent(b64(exportText())) + (off.length ? '&off=' + off.join('.') : '') : '/coverage/';
       if (!$('fixbox').hidden) { clearTimeout(fixTimer); fixTimer = window.setTimeout(drawFix, 200); }
     };
     let fixTimer = 0;
@@ -637,12 +638,14 @@ import { vgcRegs } from '../lib/regs';
     const drawFix = () => {
       const box = $('fixbox'); if (box.hidden) return;
       const t = team(), members: FixMember[] = [];
-      t.mons.forEach((m, k) => { if (isEmpty(m)) return; const s2 = spOf(m), st = tb.stats[spIndex.get(m.sp)!]; members.push({ k, name: s2[1], types: s2[2], ab: m.ab, moves: m.moves.map((id) => (id ? fixMove(id) : null)).filter(Boolean) as FixMove[], atk: st[1], spa: st[3] }); });
+      t.mons.forEach((m, k) => { if (isEmpty(m) || m.skip) return; const s2 = spOf(m), st = tb.stats[spIndex.get(m.sp)!]; members.push({ k, name: s2[1], types: s2[2], ab: m.ab, moves: m.moves.map((id) => (id ? fixMove(id) : null)).filter(Boolean) as FixMove[], atk: st[1], spa: st[3] }); });
       const undo = fixUndo?.id === t.id ? '<button type="button" class="sm" id="fxundo">Undo</button>' : '';
-      const head = `<div class="fxhead"><h3>Team report</h3>${undo}<span class="grow"></span><button type="button" class="sm" id="fxx">Close</button></div>`;
-      if (!members.length) { box.innerHTML = head + '<p class="note">Add Pokémon to the team to see what it is weak to and what would fix it.</p>'; return; }
+      // m.skip: left out of report + coverage (Grant, 06 DEC 2026)
+      const inc = t.mons.map((m, k) => isEmpty(m) ? '' : `<button type="button" class="sm fxinc" data-inc="${k}" aria-pressed="${!m.skip}">${boxImg(spOf(m))}${esc(spOf(m)[1])}</button>`).join('');
+      const head = `<div class="fxhead"><h3>Team report</h3>${undo}<span class="grow"></span><button type="button" class="sm" id="fxx">Close</button></div>${inc ? `<div class="fxinc-row"><span class="soft">Check</span>${inc}</div>` : ''}`;
+      if (!members.length) { box.innerHTML = head + (inc ? '<p class="note">Pick at least one Pokémon to check.</p>' : '<p class="note">Add Pokémon to the team to see what it is weak to and what would fix it.</p>'); return; }
       const fv = t.fmt, { legal, tierOf, ctx } = fmtTiers(), byGame = /^\d+$/.test(fv);
-      const onTeam = new Set(members.map((x) => spOf(t.mons[x.k])[1].split('-')[0]));
+      const onTeam = new Set(t.mons.filter((m) => !isEmpty(m)).map((m) => spOf(m)[1].split('-')[0])); // whole team, left-out ones too (no duplicates)
       const cands: FixCand[] = [];
       idx.species.forEach((s2, i) => {
         if (onTeam.has(s2[1].split('-')[0]) || /-(Mega|Gmax|Totem|Eternamax)/.test(s2[1]) || !legal(i)) return;
@@ -654,7 +657,7 @@ import { vgcRegs } from '../lib/regs';
       const r = report(members, cands, { tera: fv !== '7' && fv !== '8', learnable: (k) => learnOf(spIndex.get(t.mons[k].sp)!).map(fixMove).filter(Boolean) as FixMove[] });
       r.tera = r.tera.filter((x) => !isMega(t.mons[x.k])); // Megas can't Terastallize
       const nm = (k: number) => esc(spOf(t.mons[k])[1]);
-      const full = members.length >= 6 && !t.mons.some(isEmpty);
+      const full = t.mons.length >= 6 && !t.mons.some(isEmpty);
       const hasMoves = members.some((x) => x.moves.some((mv) => mv.cat !== 'Status'));
       let h = head;
       h += r.problems.length
@@ -662,7 +665,7 @@ import { vgcRegs } from '../lib/regs';
         : `<p class="fxok">✓ No shared weaknesses${hasMoves ? ' and every type is hit super effectively' : ''}.</p>`;
       if (!hasMoves) h += '<p class="note">Add attacking moves to check which types the team can\'t hit.</p>';
       if (r.mons.length || (fixLetters && r.problems.length)) {
-        const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${members.map((x) => `<option value="${x.k}"${x.k === r.worst ? ' selected' : ''}>${esc(x.name)}${x.k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
+        const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${t.mons.map((m, k) => `<option value="${k}"${k === r.worst ? ' selected' : ''}>${esc(spOf(m)[1])}${k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
         const let_ = `<label class="lab2" title="Only suggest Pokémon starting with these letters (type TC for T or C; Irons and Tapus count by their second word)">Starts with <input class="field fxlet" id="fxlet" value="${esc(fixLetters)}" placeholder="Any" maxlength="26" autocomplete="off" spellcheck="false" /></label>`;
         const none = `<p class="note">No legal Pokémon starting with ${fixLetters.split('').join(' or ')} patch this.</p>`;
         const pages = Math.max(1, Math.ceil(r.mons.length / 6)); fixPage %= pages;
@@ -685,6 +688,7 @@ import { vgcRegs } from '../lib/regs';
     $('fixbox').addEventListener('click', (e) => {
       const el = e.target as HTMLElement;
       if (el.closest('#fxroll')) { fixPage++; drawFix(); return; }
+      const ib = el.closest<HTMLElement>('[data-inc]'); if (ib) { const m = team().mons[+ib.dataset.inc!]; m.skip = !m.skip || undefined; fixPage = 0; save(); drawFix(); return; }
       if (el.closest('#fxx')) { $('fixbox').hidden = true; $('fix').setAttribute('aria-expanded', 'false'); $('fix').classList.remove('on'); return; }
       const t = team();
       if (el.closest('#fxundo') && fixUndo?.id === t.id) { t.mons = JSON.parse(fixUndo.mons); sel = Math.min(fixUndo.sel, t.mons.length - 1); fixUndo = null; drawAll(); drawFix(); say('Undone.'); return; }
@@ -956,12 +960,12 @@ import { vgcRegs } from '../lib/regs';
   .bar1 { padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
   .bar .sw { font-weight: 400; font-size: .85rem; }
   .bar .sw .field { width: 13rem; }
-  .grp { display: inline-flex; }
-  .grp > .sm { border-radius: 0; margin: 0; }
-  .grp > .sm + .sm { margin-left: -1px; }
-  .grp > .sm:first-child { border-radius: 4px 0 0 4px; }
-  .grp > .sm:last-child { border-radius: 0 4px 4px 0; }
-  .grp > .sm:hover, .grp > .sm:focus-visible { position: relative; z-index: 1; }
+  .grp, .ed :global(.bulk .grp) { display: inline-flex; }
+  .grp > .sm, .ed :global(.bulk .grp > .sm) { border-radius: 0; margin: 0; }
+  .grp > .sm + .sm, .ed :global(.bulk .grp > .sm + .sm) { margin-left: -1px; }
+  .grp > .sm:first-child, .ed :global(.bulk .grp > .sm:first-child) { border-radius: 4px 0 0 4px; }
+  .grp > .sm:last-child, .ed :global(.bulk .grp > .sm:last-child) { border-radius: 0 4px 4px 0; }
+  .grp > .sm:hover, .grp > .sm:focus-visible, .ed :global(.bulk .grp > .sm:hover), .ed :global(.bulk .grp > .sm:focus-visible) { position: relative; z-index: 1; }
   .bar .sm.danger { color: #c0392b !important; }
   html[data-theme='dark'] .bar .sm.danger { color: #f07167 !important; }
   @media (max-width: 640px) { .bar .grow { display: none; } .bar .sw .field { width: auto; } }
@@ -1152,6 +1156,10 @@ import { vgcRegs } from '../lib/regs';
   .fixbox { border: 1px solid var(--line-2); border-radius: 4px; background: var(--card); padding: .5rem .7rem .7rem; margin: .5rem 0; }
   .fixbox :global(.fxhead) { display: flex; align-items: center; gap: .5rem; }
   .fixbox :global(.fxhead h3) { margin: 0; font-size: 1rem; }
+  .fixbox :global(.fxinc-row) { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; margin: .5rem 0 .2rem; font-size: .85rem; }
+  .fixbox :global(.fxinc) { display: inline-flex; align-items: center; gap: .1rem; padding-right: .5rem; }
+  .fixbox :global(.fxinc .bx) { width: 32px; height: 24px; margin: -2px 0; }
+  .fixbox :global(.fxinc[aria-pressed='false']) { opacity: .45; text-decoration: line-through; }
   .fixbox :global(.grow) { flex: 1; }
   .fixbox :global(.fxp) { list-style: none; margin: .5rem 0; padding: 0; display: flex; flex-direction: column; gap: .3rem; }
   .fixbox :global(.fxp li) { display: grid; grid-template-columns: 20px 80px 1fr; align-items: center; gap: .5rem; padding: .3rem .5rem; border: 1px solid #d9534f; border-radius: 3px; background: rgb(198 40 40 / .09); font-size: .9rem; }
@@ -1198,9 +1206,10 @@ import { vgcRegs } from '../lib/regs';
   .fixbox :global(.fxr .sm) { justify-self: end; width: 6.5rem; }
   .fixbox :global(.sm:disabled) { opacity: .5; cursor: default; }
   #fix.on { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2) !important; }
-  .evhead { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
-  .evhead .sec { margin-bottom: .6rem; }
-  .bulk { display: inline-flex; align-items: center; gap: .4rem; font-size: .82rem; }
+  /* EV editor is innerHTML: rules must be :global */
+  .ed :global(.evhead) { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; margin-bottom: .6rem; }
+  .ed :global(.evhead .sec) { margin: 0; }
+  .ed :global(.bulk) { display: inline-flex; align-items: center; gap: .5rem; font-size: .82rem; }
   @media (max-width: 640px) {
     .fixbox :global(.fxm) { grid-template-columns: 40px 1fr 6.5rem; } .fixbox :global(.fxm .fxt) { display: none; }
     .fixbox :global(.fxp li.off) { grid-template-columns: 20px 1fr; } .fixbox :global(.fxp li.off .fxt) { grid-column: 2; } .fixbox :global(.fxm .why) { grid-column: 2 / 4; grid-row: 2; font-size: .82rem; }
