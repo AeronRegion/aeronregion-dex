@@ -70,7 +70,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         <a class="ar cur" data-s="dex" href="/" aria-current="true" title="You're on ARdex">ARdex</a>
         <a class="ar ev" data-s="ev" href="https://events.aeronregion.net" title="Aeron Region Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
         <div class="rslot"><div class="more hacct" id="acct">
-          <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><span class="acn">Sign in</span><span class="car">▾</span></button>
+          <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><img class="av-h" alt="" width="24" height="24" hidden /><span class="acn">Sign in</span><span class="car">▾</span></button>
           <div class="menu amenu" id="amenu"></div>
         </div></div>
       </div>
@@ -107,10 +107,14 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
       const drawAcct = () => {
         const a = account(), btn = document.querySelector<HTMLElement>('#acct .acn')!, menu = document.getElementById('amenu')!;
         btn.textContent = a ? a.name : 'Sign in';
+        // signed in: Minecraft head like Events and aeronregion.net
+        const av = document.querySelector<HTMLImageElement>('#acct .av-h')!, pi = document.querySelector<SVGElement>('#acct .pi')!;
+        av.onerror = () => { av.hidden = true; pi.style.display = ''; };
+        if (a?.ign) { av.src = `https://mc-heads.net/avatar/${encodeURIComponent(a.ign)}/48`; av.hidden = false; pi.style.display = 'none'; } else { av.hidden = true; pi.style.display = ''; }
         document.querySelector('#acct .acb')!.setAttribute('aria-label', a ? `Account: ${a.name}` : 'Sign in');
         menu.innerHTML = a
           ? `<p>Signed in as <b>${escH(a.name)}</b>${a.ign && a.ign !== a.name ? ` <i>(${escH(a.ign)})</i>` : ''}. Your Teambuilder teams sync to every device you sign in on.</p><a href="/team/">My teams</a>${cachedRole() === 'admin' ? '<a href="/admin/">Admin</a>' : ''}<button type="button" id="asignout">Sign out</button>`
-          : `<p>Optional: sign in to keep your Teambuilder teams on every device. Same account as AR Events.</p><a href="${escH(signInUrl('google'))}">${G}Sign in with Google</a><a href="${escH(signInUrl('discord'))}">${D}Sign in with Discord</a>`;
+          : `<p>Optional: sign in to keep your Teambuilder teams on every device. One Aeron Region account for Events, ARdex and aeronregion.net.</p><a href="${escH(signInUrl('google'))}">${G}Sign in with Google</a><a href="${escH(signInUrl('discord'))}">${D}Sign in with Discord</a>`;
       };
       drawAcct();
       // admins get an Admin link in the account menu (role from AR Events, checked once per tab)
@@ -206,7 +210,11 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .evi { display: none; vertical-align: -2px; }
   /* shared top bar (same on aeronregion.net and events): site buttons in a fixed order, current site filled, account in a fixed-width right slot */
   .ar.cur { background: var(--brick); color: #fff; cursor: default; }
-  .rslot { display: flex; justify-content: flex-end; }
+  .rslot { display: flex; justify-content: flex-start; }
+  .av-h { width: calc(24px / var(--z, 1)); height: calc(24px / var(--z, 1)); border: 2px solid #000; image-rendering: pixelated; flex: none; }
+  .av-h[hidden] { display: none !important; }
+  .pi { width: calc(16px / var(--z, 1)); height: calc(16px / var(--z, 1)); flex: none; }
+  @media (max-width: 900px) { .av-h { width: 24px; height: 24px; } .pi { width: 16px; height: 16px; } }
   @media (min-width: 1201px) { .rslot { width: calc(132px / var(--z, 1)); } }
   @media (max-width: 1200px) { .ar.cur { display: none; } }
   /* narrow desktop windows (901-1000px): short "AR" label and a trophy so search and the account keep their room */
