@@ -38,7 +38,7 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
       <tr><th>Banned moves</th><td>{r.banMoves.length ? r.banMoves.map((n, i) => <>{i > 0 && ', '}{mv(n) ? <a href={moveUrl(mv(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
       <tr><th>Banned abilities</th><td>{r.banAbilities.length ? r.banAbilities.map((n, i) => <>{i > 0 && ', '}{ab(n) ? <a href={abilityUrl(n)}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
       {r.game === 'champions' && <tr><th>Items</th><td>{r.items.length} items available in Pokémon Champions during this regulation.</td></tr>}
-      <tr><th>Banned items</th><td>{r.banItems.length ? r.banItems.map((n, i) => <>{i > 0 && ', '}{it(n) ? <a href={itemUrl(it(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
+      <tr><th>Banned items</th><td>{r.banItems.length ? r.banItems.map((n, i) => <>{i > 0 && ', '}{it(n) ? <a href={itemUrl(it(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}{r.megaBans.length > 0 && <><br /><span class="soft">Mega Stones whose Mega is in a higher tier:</span> {r.megaBans.map((n, i) => <>{i > 0 && ', '}{it(n) ? <a href={itemUrl(it(n))}>{n}</a> : n}</>)}</>}</td></tr>
       <tr><th>Clauses</th><td><ul class="rules">{r.rules.map((x) => <li><b>{x.name.replace('Pokedex', 'Pokédex')}</b>: {RULE_TEXT[x.name] ?? x.desc}</li>)}</ul></td></tr>
       <tr><th>On Showdown</th><td>{r.showdown}</td></tr>
     </tbody>

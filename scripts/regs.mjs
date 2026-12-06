@@ -103,7 +103,7 @@ for (const f of F) {
     if (r === true) legal.push(sp.name); else { banned.push(sp.name); why[sp.name] = r[0]; }
   }
   // Megas (Champions): legal when the base is legal and its stone isn't banned
-  const megas = [];
+  const megas = [], stoneBans = new Set();
   for (const sp of dex.species.all()) {
     if (!sp.exists || !sp.isMega && !/-Mega/.test(sp.name) || sp.isNonstandard && sp.isNonstandard !== 'Past' && !String(fmt.mod).startsWith('champions')) continue;
     const stone = sp.requiredItem; if (!stone) continue;
@@ -111,6 +111,7 @@ for (const f of F) {
     const base = dex.species.get(typeof sp.battleOnly === 'string' ? sp.battleOnly : sp.baseSpecies);
     if (!pool.includes(base.name)) continue;
     if (legalUnder(vMain, base, it.name) === true) megas.push(sp.name);
+    else if (legal.includes(base.name) && !rt.isBanned(`item:${it.id}`)) stoneBans.add(it.name); // the base is fine but its Mega isn't (Champions OU: Gengarite)
   }
   const restricted = rt.restrictedSpecies?.size || f.restricted ? legal.filter((nm) => rt.isRestrictedSpecies(dex.species.get(nm))) : [];
   const limit = rt.has('limitonerestricted') ? 1 : rt.has('limittworestricted') ? 2 : -1;
@@ -118,6 +119,7 @@ for (const f of F) {
   const banMoves = dex.moves.all().filter((m) => std(m) && (rt.isBanned(`move:${m.id}`) || (rt.has('ohkoclause') && m.ohko))).map((m) => m.name).sort();
   const banAbilities = dex.abilities.all().filter((a) => std(a) && a.num > 0 && rt.isBanned(`ability:${a.id}`)).map((a) => a.name).sort();
   const banItems = dex.items.all().filter((i) => std(i) && rt.isBanned(`item:${i.id}`)).map((i) => i.name).sort();
+  const megaBans = [...stoneBans].filter((n) => !banItems.includes(n)).sort(); // stones whose Mega is above this tier
   const items = dex.items.all().filter((i) => !i.isNonstandard && !i.isPokeball && i.num > 0 || i.isNonstandard === null && i.megaStone).map((i) => i.name).sort();
   // explicit banlist / clauses as written by Showdown (for the rules text)
   const rules = [...rt.keys()].filter((k) => !/^[-+*!]/.test(k)).map((k) => { const r = dex.formats.get(k); return r.exists && !SKIP.has(r.name) ? { name: r.name, desc: r.desc ?? '' } : null; }).filter(Boolean);
@@ -128,7 +130,7 @@ for (const f of F) {
     gameType: fmt.gameType ?? 'singles', level, teamSize: rt.maxTeamSize, picked: rt.pickedTeamSize ?? null, pickRule,
     speciesClause: rt.has('speciesclause'), itemClause: rt.has('itemclause'),
     restrictedMax: limit, restricted,
-    pool, legal, megas, banned, items, banMoves, banAbilities, banItems,
+    pool, legal, megas, banned, items, megaBans, banMoves, banAbilities, banItems,
     banlist: f.banlist ?? fmt.banlist ?? [], tags: [...(f.banlist ?? fmt.banlist ?? [])].filter((b) => TAGS.has(b)),
     rules,
   };

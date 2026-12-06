@@ -7,7 +7,7 @@ export type Reg = {
   id: string; group: string; name: string; when: string | null; showdown: string; game: 'sv' | 'champions';
   gameType: string; level: number; teamSize: number; picked: number | null; pickRule: string | null;
   speciesClause: boolean; itemClause: boolean; restrictedMax: number; restricted: string[];
-  pool: string[]; legal: string[]; items: string[]; megas: string[]; banned: string[]; banMoves: string[]; banAbilities: string[]; banItems: string[];
+  pool: string[]; legal: string[]; items: string[]; megaBans: string[]; megas: string[]; banned: string[]; banMoves: string[]; banAbilities: string[]; banItems: string[];
   banlist: string[]; tags: string[]; rules: { name: string; desc: string }[];
 };
 export const regsBuilt: string = (regsData as any).built;
