@@ -1,0 +1,38 @@
+---
+// Formats & regulations: every VGC regulation (Scarlet & Violet, Champions) and the Smogon tiers, from Showdown's rules.
+import Base from '../../layouts/Base.astro';
+import { regs, GROUPS, regsBuilt, battleLabel, known } from '../../lib/regs';
+import { fmtDate } from '../../lib/usage';
+---
+<Base title="Formats & regulations: VGC regulations and Smogon tiers" description="Every Scarlet & Violet and Pokémon Champions VGC regulation and the Smogon tiers: allowed Pokémon, restricted Pokémon, bans and clauses.">
+  <h1>Formats &amp; regulations</h1>
+  <p class="note">The rules of each VGC regulation and Smogon tier: which Pokémon are allowed, how many restricted Pokémon a team may have, and what is banned. Rules come from Pokémon Showdown's format list (each regulation as it was last played), checked {fmtDate(regsBuilt)}.</p>
+  {GROUPS.map((g) => (
+    <>
+      <h2 class="sec">{g}</h2>
+      <table class="data fmts">
+        <thead><tr><th>Format</th><th class="w">Played</th><th class="b">Battle</th><th class="n">Level</th><th class="n">Pokémon</th><th class="n">Restricted</th></tr></thead>
+        <tbody>
+          {regs.filter((r) => r.group === g).map((r) => (
+            <tr>
+              <td><a href={`/formats/${r.id}/`}>{r.name}</a></td>
+              <td class="w soft">{r.when ?? 'current'}</td>
+              <td class="b">{battleLabel(r)}</td>
+              <td class="n">{r.level}</td>
+              <td class="n">{known(r.legal).length}</td>
+              <td class="n">{r.restrictedMax > 0 ? `${r.restrictedMax} per team` : <span class="soft">none</span>}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
+  ))}
+</Base>
+<style>
+  .fmts { width: 100%; table-layout: fixed; }
+  .fmts th, .fmts td { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fmts .w { width: 15rem; } .fmts .b { width: 12rem; }
+  .fmts .n { width: 6rem; text-align: right; font-variant-numeric: tabular-nums; }
+  .soft { color: var(--ink-soft); font-weight: 400; }
+  @media (max-width: 640px) { .fmts .w, .fmts .b { display: none; } .fmts .n { width: 4.6rem; } }
+</style>

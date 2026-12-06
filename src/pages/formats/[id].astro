@@ -1,0 +1,89 @@
+---
+// One format or regulation: rules, clauses, bans, restricted Pokémon and every allowed Pokémon.
+import Base from '../../layouts/Base.astro';
+import Type from '../../components/Type.astro';
+import { regs, regsBuilt, battleLabel, dexRule, known, mv, ab, it, GAME, usageId, type Reg } from '../../lib/regs';
+import { pokeUrl, boxIconUrl, iconUrl, moveUrl, abilityUrl, itemUrl, itemIconUrl } from '../../lib/data';
+import { fmtDate } from '../../lib/usage';
+export const getStaticPaths = () => regs.map((r) => ({ params: { id: r.id }, props: { r } }));
+const { r } = Astro.props as { r: Reg };
+const legal = known(r.legal), banned = known(r.banned), restricted = known(r.restricted), megas = known(r.megas);
+const kind = r.group.startsWith('VGC') ? 'VGC format' : 'Smogon format';
+const uid = usageId(r);
+const RULE_TEXT: Record<string, string> = { // plain words for the clauses players ask about; others use Showdown's own description
+  'Species Clause': 'No two Pokémon with the same Pokédex number.',
+  'Item Clause': 'No two Pokémon holding the same item.',
+  'Team Preview': 'Both teams are shown before the battle starts.',
+  'Open Team Sheets': 'Players can see each other\'s Pokémon, items, abilities, moves and Tera Types (not stats) at Team Preview.',
+  'Paldea Pokedex': 'Only Pokémon in the Paldea regional Pokédex.',
+  'Limit One Restricted': 'Up to 1 restricted Pokémon per team.',
+  'Limit Two Restricted': 'Up to 2 restricted Pokémon per team.',
+};
+const MYTH = new Set(['Mew', 'Celebi', 'Jirachi', 'Pecharunt', 'Zarude', 'Meloetta', 'Keldeo', 'Diancie', 'Magearna', 'Marshadow', 'Zeraora', 'Darkrai', 'Arceus', 'Volcanion', 'Hoopa', 'Shaymin', 'Manaphy', 'Phione', 'Deoxys', 'Victini', 'Genesect', 'Meltan', 'Melmetal']);
+const restrictedWhat = r.restricted.some((n) => MYTH.has(n)) ? 'Restricted Legendaries and Mythicals' : 'Restricted Legendaries';
+const desc = `${r.name} (${kind}): ${battleLabel(r)}, Level ${r.level}. ${legal.length} Pokémon allowed${r.restrictedMax > 0 ? `, ${r.restrictedMax} restricted per team` : ''}. Bans, clauses and the full Pokémon list.`;
+const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase() });
+---
+<Base title={`${r.name}: rules, bans and allowed Pokémon`} description={desc}>
+  <h1>{r.name} <em class="kind">({kind})</em></h1>
+  <p class="note"><a href="/formats/">All formats &amp; regulations</a>{uid && <> · <a href={`/usage/${uid}/`}>Usage for this format</a></>}</p>
+
+  <table class="data mech">
+    <tbody>
+      <tr><th>Game</th><td>{GAME[r.game]}{r.when && <> · played {r.when}</>}</td></tr>
+      <tr><th>Battle</th><td>{battleLabel(r)}, Level {r.level}{r.level === 50 && r.group.startsWith('VGC') ? ' (higher levels are set to 50)' : ''}</td></tr>
+      <tr><th>Pokémon</th><td>{dexRule(r)}: <b>{legal.length}</b> allowed{megas.length > 0 && <>, plus {megas.length} Mega Evolutions</>}.</td></tr>
+      <tr><th>Restricted</th><td>{r.restrictedMax > 0 ? <>Up to <b>{r.restrictedMax}</b> per team ({restrictedWhat}). <a href="#restricted">List</a></> : r.group.startsWith('VGC') ? 'None: Restricted Legendaries and Mythicals are banned.' : <span class="soft">No limit</span>}</td></tr>
+      {r.tags.length > 0 && <tr><th>Banned groups</th><td>{r.tags.map((t) => t.replace('Sub-Legendary', 'Legendaries (not restricted)').replace('Restricted Legendary', 'Restricted Legendaries').replace(/^Paradox$/, 'Paradox Pokémon').replace(/^Uber$/, 'Ubers tier').replace(/^AG$/, 'Anything Goes tier')).join(', ')}</td></tr>}
+      <tr><th>Banned moves</th><td>{r.banMoves.length ? r.banMoves.map((n, i) => <>{i > 0 && ', '}{mv(n) ? <a href={moveUrl(mv(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
+      <tr><th>Banned abilities</th><td>{r.banAbilities.length ? r.banAbilities.map((n, i) => <>{i > 0 && ', '}{ab(n) ? <a href={abilityUrl(n)}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
+      {r.game === 'champions' && <tr><th>Items</th><td>{r.items.length} items available in Pokémon Champions during this regulation.</td></tr>}
+      <tr><th>Banned items</th><td>{r.banItems.length ? r.banItems.map((n, i) => <>{i > 0 && ', '}{it(n) ? <a href={itemUrl(it(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
+      <tr><th>Clauses</th><td><ul class="rules">{r.rules.map((x) => <li><b>{x.name.replace('Pokedex', 'Pokédex')}</b>: {RULE_TEXT[x.name] ?? x.desc}</li>)}</ul></td></tr>
+      <tr><th>On Showdown</th><td>{r.showdown}</td></tr>
+    </tbody>
+  </table>
+  <p class="note">From Pokémon Showdown's rules for this format, checked {fmtDate(regsBuilt)}. Pokémon still have to be able to learn their moves and abilities in {GAME[r.game]}.</p>
+
+  {banned.length > 0 && <>
+    <h2 class="sec">Banned Pokémon <span class="soft">· {banned.length}</span></h2>
+    <p class="note">{r.id === 'reg-m-c' ? "Not allowed in this regulation (most of these weren't in Pokémon Champions yet)." : r.group.startsWith('VGC') ? 'In the game but not allowed in this regulation.' : 'Banned from this tier (a higher tier, or banned by name).'}</p>
+    <div class="cards">{banned.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  </>}
+
+  {restricted.length > 0 && <>
+    <h2 class="sec" id="restricted">Restricted Pokémon <span class="soft">· {restricted.length}</span></h2>
+    <p class="note">A team can have up to {r.restrictedMax} of these.</p>
+    <div class="cards">{restricted.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  </>}
+
+  {megas.length > 0 && <>
+    <h2 class="sec">Mega Evolutions <span class="soft">· {megas.length}</span></h2>
+    <p class="note">Allowed when holding the Mega Stone (the Pokémon itself must be allowed and its stone not banned).</p>
+    <div class="cards">{megas.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  </>}
+
+  <h2 class="sec">Allowed Pokémon <span class="soft" id="acount">· {legal.length}</span></h2>
+  <div class="controls" style="margin-top:0"><input class="field" id="af" type="search" placeholder="Filter by name or type…" aria-label="Filter allowed Pokémon" /></div>
+  <div class="cards" id="allowed">{legal.map(card).map(({ s, q }) => <a class="card" href={pokeUrl(s)} data-q={q}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+</Base>
+<script>
+  const cards = [...document.querySelectorAll<HTMLElement>('#allowed .card')];
+  const f = document.getElementById('af') as HTMLInputElement, c = document.getElementById('acount')!;
+  f.addEventListener('input', () => {
+    const q = f.value.trim().toLowerCase(); let n = 0;
+    for (const el of cards) { const ok = !q || el.dataset.q!.includes(q); el.hidden = !ok; if (ok) n++; }
+    c.textContent = `· ${n}`;
+  });
+</script>
+<style>
+  .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
+  .mech td { line-height: 1.5; white-space: normal !important; }
+  .rules { margin: 0; padding-left: 1.1rem; }
+  .rules li { margin: .1rem 0; }
+  .soft { color: var(--ink-soft); font-weight: 400; }
+  h2 .soft { font-size: .8em; }
+  @media (max-width: 640px) {
+    .mech, .mech tbody, .mech tr { display: block; } .mech th, .mech td { display: block; width: auto; } .mech th { border-bottom: 0; padding-bottom: 0; white-space: normal; }
+  }
+</style>

@@ -103,6 +103,10 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Smogon tiers tab (sm- files, same Showdown stats source): gen 9 and gen 8 Ubers, OU, UU, RU, NU, PU, LC, Monotype, Doubles OU; last 12 months (gen 9) / 6 months (gen 8) at 1500+ and the top cutoff (1825+ for OU/DOU). Sets copy at Level 100 (LC 5).
 - Data refreshes weekly via GitHub Actions (.github/workflows/usage.yml). No Smogon analyses or Pikalytics scraping.
 
+### Formats & regulations
+- Tools > "Formats & regulations" (/formats/, one page per format at /formats/<id>/; Grant asked 06 DEC 2026). Data: src/data/regs.json from `node scripts/regs.mjs`, which runs Showdown's own TeamValidator (@pkmn/sim + @pkmn/mods) on each format as Showdown last defined it (old regs copied from config/formats.ts history into the list F in the script; Champions M-A from the pinned 0.10.11 packages). The same script writes ../aeronregion-events/src/data/regs.json, so event presets and ARdex always match. Re-run it when Smogon changes a tier or a new regulation starts, and spot-check against Bulbapedia / Victory Road / ladder usage (src/data/usage) before pushing.
+- Pool = Pokémon the format's game/Pokédex allows; banned = pool minus legal (shown individually); Megas are checked by their own tier (base holding its stone). Item formes (Zacian-Crowned) are kept; Gmax, Totem and cosmetic forms are left out. Dates in the `when` field are typed by hand (Victory Road / Serebii / Bulbapedia).
+
 ## Docs index
 - docs/changelog.md: dated list of changes
 - docs/decisions.md: longer reasoning behind decisions
