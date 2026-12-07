@@ -131,3 +131,4 @@
 - 06 DEC 2026: New move tag "Always crits" (Showdown willCrit: Flower Trick, Frost Breath, Storm Throw, Surging Strikes, Wicked Blow); search "guaranteed crit" or "always crit" opens it.
 - 06 DEC 2026: Teambuilder item list: rows grow to show the whole description (same as abilities).
 - 07 DEC 2026: Teambuilder: an AR event sorts and labels Pokémon with its own tier list (Doubles UU event -> Doubles tiers, no Singles Uber/OU headings), taken from the events API's tier field; Pokémon with no tier in that list sort last (Grant)
+- 07 DEC 2026: Teambuilder, AR event formats: allowed Pokémon the event's tier list doesn't rate (Megas, older Pokémon a UU event allows) sit under "Allowed, not in this tier list" instead of "Not in a Smogon tier" (Grant).

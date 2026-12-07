@@ -499,7 +499,7 @@ import { vgcRegs } from '../lib/regs';
         // searching Pokémon: matches in the format first ("Pokémon"), then "Illegal Pokémon", like Showdown
         if (kind === 'sp' && v) { const ok = shown.filter((x) => legal(+x)), bad = shown.filter((x) => !legal(+x)); shown = [...ok, ...bad]; act = shown.length ? 0 : -1; }
         let lastTier = '';
-        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (TIER_NAME[tierOf(+x)] ?? tierOf(+x)) : 'Illegal Pokémon') : legal(+x) ? '' : 'Illegal Pokémon';
+        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (tierOf(+x) === 'Illegal' && team().fmt.startsWith('ev:') ? 'Allowed, not in this tier list' : (TIER_NAME[tierOf(+x)] ?? tierOf(+x))) : 'Illegal Pokémon') : legal(+x) ? '' : 'Illegal Pokémon';
         body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; const hd = head(x); if (hd && hd !== lastTier) { lastTier = hd; h = `<div class="grp">${esc(hd)}</div>`; } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
       };
       const open = (k: Kind, inp: HTMLInputElement, j = -1, quiet = false) => {
