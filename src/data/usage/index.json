@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01",
+ "updated": "2026-12-07",
  "formats": [
   {
    "id": "sm-gen8doublesou_2024-09_1500",
@@ -2092,28 +2092,6 @@
    "total": 278032
   },
   {
-   "id": "sm-gen9doublesou_2025-11_1500",
-   "base": "sm-gen9doublesou",
-   "label": "gen9doublesou",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1500,
-   "current": true,
-   "def": false,
-   "total": 232039
-  },
-  {
-   "id": "sm-gen9doublesou_2025-11_1825",
-   "base": "sm-gen9doublesou",
-   "label": "gen9doublesou",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1825,
-   "current": true,
-   "def": false,
-   "total": 232039
-  },
-  {
    "id": "sm-gen9doublesou_2025-12_1500",
    "base": "sm-gen9doublesou",
    "label": "gen9doublesou",
@@ -2345,37 +2323,37 @@
    "total": 183872
   },
   {
-   "id": "sm-gen9doublesou",
+   "id": "sm-gen9doublesou_2026-10_1825",
    "base": "sm-gen9doublesou",
    "label": "gen9doublesou",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1825,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 183872
   },
   {
-   "id": "sm-gen9lc_2025-11_1500",
-   "base": "sm-gen9lc",
-   "label": "gen9lc",
+   "id": "sm-gen9doublesou_2026-11_1500",
+   "base": "sm-gen9doublesou",
+   "label": "gen9doublesou",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
    "current": true,
    "def": false,
-   "total": 6997
+   "total": 154743
   },
   {
-   "id": "sm-gen9lc_2025-11_1760",
-   "base": "sm-gen9lc",
-   "label": "gen9lc",
+   "id": "sm-gen9doublesou",
+   "base": "sm-gen9doublesou",
+   "label": "gen9doublesou",
    "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1760,
+   "period": "2026-11",
+   "cutoff": 1825,
    "current": true,
-   "def": false,
-   "total": 6997
+   "def": true,
+   "total": 154743
   },
   {
    "id": "sm-gen9lc_2025-12_1500",
@@ -2609,37 +2587,37 @@
    "total": 6789
   },
   {
-   "id": "sm-gen9lc",
+   "id": "sm-gen9lc_2026-10_1760",
    "base": "sm-gen9lc",
    "label": "gen9lc",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 6789
   },
   {
-   "id": "sm-gen9monotype_2025-11_1500",
-   "base": "sm-gen9monotype",
-   "label": "gen9monotype",
+   "id": "sm-gen9lc_2026-11_1500",
+   "base": "sm-gen9lc",
+   "label": "gen9lc",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
    "current": true,
    "def": false,
-   "total": 110732
+   "total": 6055
   },
   {
-   "id": "sm-gen9monotype_2025-11_1760",
-   "base": "sm-gen9monotype",
-   "label": "gen9monotype",
+   "id": "sm-gen9lc",
+   "base": "sm-gen9lc",
+   "label": "gen9lc",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1760,
    "current": true,
-   "def": false,
-   "total": 110732
+   "def": true,
+   "total": 6055
   },
   {
    "id": "sm-gen9monotype_2025-12_1500",
@@ -2873,37 +2851,37 @@
    "total": 63773
   },
   {
-   "id": "sm-gen9monotype",
+   "id": "sm-gen9monotype_2026-10_1760",
    "base": "sm-gen9monotype",
    "label": "gen9monotype",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 63773
   },
   {
-   "id": "sm-gen9ou_2025-11_1500",
-   "base": "sm-gen9ou",
-   "label": "gen9ou",
+   "id": "sm-gen9monotype_2026-11_1500",
+   "base": "sm-gen9monotype",
+   "label": "gen9monotype",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
    "current": true,
    "def": false,
-   "total": 933115
+   "total": 56084
   },
   {
-   "id": "sm-gen9ou_2025-11_1825",
-   "base": "sm-gen9ou",
-   "label": "gen9ou",
+   "id": "sm-gen9monotype",
+   "base": "sm-gen9monotype",
+   "label": "gen9monotype",
    "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1825,
+   "period": "2026-11",
+   "cutoff": 1760,
    "current": true,
-   "def": false,
-   "total": 933115
+   "def": true,
+   "total": 56084
   },
   {
    "id": "sm-gen9ou_2025-12_1500",
@@ -3137,37 +3115,37 @@
    "total": 608936
   },
   {
-   "id": "sm-gen9ou",
+   "id": "sm-gen9ou_2026-10_1825",
    "base": "sm-gen9ou",
    "label": "gen9ou",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1825,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 608936
   },
   {
-   "id": "sm-gen9ubers_2025-11_1500",
-   "base": "sm-gen9ubers",
-   "label": "gen9ubers",
+   "id": "sm-gen9ou_2026-11_1500",
+   "base": "sm-gen9ou",
+   "label": "gen9ou",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
    "current": true,
    "def": false,
-   "total": 122974
+   "total": 568176
   },
   {
-   "id": "sm-gen9ubers_2025-11_1760",
-   "base": "sm-gen9ubers",
-   "label": "gen9ubers",
+   "id": "sm-gen9ou",
+   "base": "sm-gen9ou",
+   "label": "gen9ou",
    "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1760,
+   "period": "2026-11",
+   "cutoff": 1825,
    "current": true,
-   "def": false,
-   "total": 122974
+   "def": true,
+   "total": 568176
   },
   {
    "id": "sm-gen9ubers_2025-12_1500",
@@ -3401,37 +3379,37 @@
    "total": 69801
   },
   {
-   "id": "sm-gen9ubers",
+   "id": "sm-gen9ubers_2026-10_1760",
    "base": "sm-gen9ubers",
    "label": "gen9ubers",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 69801
   },
   {
-   "id": "sm-gen9uu_2025-11_1500",
-   "base": "sm-gen9uu",
-   "label": "gen9uu",
+   "id": "sm-gen9ubers_2026-11_1500",
+   "base": "sm-gen9ubers",
+   "label": "gen9ubers",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
    "current": true,
    "def": false,
-   "total": 67036
+   "total": 58808
   },
   {
-   "id": "sm-gen9uu_2025-11_1760",
-   "base": "sm-gen9uu",
-   "label": "gen9uu",
+   "id": "sm-gen9ubers",
+   "base": "sm-gen9ubers",
+   "label": "gen9ubers",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1760,
    "current": true,
-   "def": false,
-   "total": 67036
+   "def": true,
+   "total": 58808
   },
   {
    "id": "sm-gen9uu_2025-12_1500",
@@ -3665,15 +3643,37 @@
    "total": 32224
   },
   {
-   "id": "sm-gen9uu",
+   "id": "sm-gen9uu_2026-10_1760",
    "base": "sm-gen9uu",
    "label": "gen9uu",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 32224
+  },
+  {
+   "id": "sm-gen9uu_2026-11_1500",
+   "base": "sm-gen9uu",
+   "label": "gen9uu",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1500,
+   "current": true,
+   "def": false,
+   "total": 36493
+  },
+  {
+   "id": "sm-gen9uu",
+   "base": "sm-gen9uu",
+   "label": "gen9uu",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1760,
+   "current": true,
+   "def": true,
+   "total": 36493
   },
   {
    "id": "sd-gen9vgc2023series1_2022-12_1500",
@@ -3718,28 +3718,6 @@
    "current": false,
    "def": true,
    "total": 1384164
-  },
-  {
-   "id": "sm-gen9ru_2025-11_1500",
-   "base": "sm-gen9ru",
-   "label": "gen9ru",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1500,
-   "current": true,
-   "def": false,
-   "total": 33967
-  },
-  {
-   "id": "sm-gen9ru_2025-11_1760",
-   "base": "sm-gen9ru",
-   "label": "gen9ru",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1760,
-   "current": true,
-   "def": false,
-   "total": 33967
   },
   {
    "id": "sm-gen9ru_2025-12_1500",
@@ -3973,15 +3951,37 @@
    "total": 16449
   },
   {
-   "id": "sm-gen9ru",
+   "id": "sm-gen9ru_2026-10_1760",
    "base": "sm-gen9ru",
    "label": "gen9ru",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 16449
+  },
+  {
+   "id": "sm-gen9ru_2026-11_1500",
+   "base": "sm-gen9ru",
+   "label": "gen9ru",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1500,
+   "current": true,
+   "def": false,
+   "total": 15865
+  },
+  {
+   "id": "sm-gen9ru",
+   "base": "sm-gen9ru",
+   "label": "gen9ru",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1760,
+   "current": true,
+   "def": true,
+   "total": 15865
   },
   {
    "id": "sd-gen9vgc2023series2_2023-01_1500",
@@ -4070,28 +4070,6 @@
    "current": false,
    "def": true,
    "total": 21261
-  },
-  {
-   "id": "sm-gen9nu_2025-11_1500",
-   "base": "sm-gen9nu",
-   "label": "gen9nu",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1500,
-   "current": false,
-   "def": false,
-   "total": 18110
-  },
-  {
-   "id": "sm-gen9nu_2025-11_1760",
-   "base": "sm-gen9nu",
-   "label": "gen9nu",
-   "source": "Showdown ladder",
-   "period": "2025-11",
-   "cutoff": 1760,
-   "current": false,
-   "def": false,
-   "total": 18110
   },
   {
    "id": "sm-gen9nu_2025-12_1500",
@@ -4325,37 +4303,37 @@
    "total": 8327
   },
   {
-   "id": "sm-gen9nu",
+   "id": "sm-gen9nu_2026-10_1760",
    "base": "sm-gen9nu",
    "label": "gen9nu",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": false,
-   "def": true,
+   "def": false,
    "total": 8327
   },
   {
-   "id": "sm-gen9pu_2025-11_1500",
-   "base": "sm-gen9pu",
-   "label": "gen9pu",
+   "id": "sm-gen9nu_2026-11_1500",
+   "base": "sm-gen9nu",
+   "label": "gen9nu",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1500,
-   "current": true,
+   "current": false,
    "def": false,
-   "total": 20126
+   "total": 6586
   },
   {
-   "id": "sm-gen9pu_2025-11_1760",
-   "base": "sm-gen9pu",
-   "label": "gen9pu",
+   "id": "sm-gen9nu",
+   "base": "sm-gen9nu",
+   "label": "gen9nu",
    "source": "Showdown ladder",
-   "period": "2025-11",
+   "period": "2026-11",
    "cutoff": 1760,
-   "current": true,
-   "def": false,
-   "total": 20126
+   "current": false,
+   "def": true,
+   "total": 6586
   },
   {
    "id": "sm-gen9pu_2025-12_1500",
@@ -4589,15 +4567,37 @@
    "total": 9959
   },
   {
-   "id": "sm-gen9pu",
+   "id": "sm-gen9pu_2026-10_1760",
    "base": "sm-gen9pu",
    "label": "gen9pu",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 9959
+  },
+  {
+   "id": "sm-gen9pu_2026-11_1500",
+   "base": "sm-gen9pu",
+   "label": "gen9pu",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1500,
+   "current": true,
+   "def": false,
+   "total": 8425
+  },
+  {
+   "id": "sm-gen9pu",
+   "base": "sm-gen9pu",
+   "label": "gen9pu",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1760,
+   "current": true,
+   "def": true,
+   "total": 8425
   },
   {
    "id": "sd-gen9vgc2023regulationc_2023-03_1500",
@@ -7163,15 +7163,37 @@
    "total": 1649648
   },
   {
-   "id": "sd-gen9championsvgc2026regmc",
+   "id": "sd-gen9championsvgc2026regmc_2026-10_1760",
    "base": "sd-gen9championsvgc2026regmc",
    "label": "gen9championsvgc2026regmc",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 1649648
+  },
+  {
+   "id": "sd-gen9championsvgc2026regmc_2026-11_1500",
+   "base": "sd-gen9championsvgc2026regmc",
+   "label": "gen9championsvgc2026regmc",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1500,
+   "current": true,
+   "def": false,
+   "total": 1063949
+  },
+  {
+   "id": "sd-gen9championsvgc2026regmc",
+   "base": "sd-gen9championsvgc2026regmc",
+   "label": "gen9championsvgc2026regmc",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1760,
+   "current": true,
+   "def": true,
+   "total": 1063949
   },
   {
    "id": "sd-gen9championsvgc2026regmcbo3_2026-09_1500",
@@ -7207,15 +7229,49 @@
    "total": 262609
   },
   {
-   "id": "sd-gen9championsvgc2026regmcbo3",
+   "id": "sd-gen9championsvgc2026regmcbo3_2026-10_1760",
    "base": "sd-gen9championsvgc2026regmcbo3",
    "label": "gen9championsvgc2026regmcbo3",
    "source": "Showdown ladder",
    "period": "2026-10",
    "cutoff": 1760,
    "current": true,
-   "def": true,
+   "def": false,
    "total": 262609
+  },
+  {
+   "id": "sd-gen9championsvgc2026regmcbo3_2026-11_1500",
+   "base": "sd-gen9championsvgc2026regmcbo3",
+   "label": "gen9championsvgc2026regmcbo3",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1500,
+   "current": true,
+   "def": false,
+   "total": 169838
+  },
+  {
+   "id": "sd-gen9championsvgc2026regmcbo3",
+   "base": "sd-gen9championsvgc2026regmcbo3",
+   "label": "gen9championsvgc2026regmcbo3",
+   "source": "Showdown ladder",
+   "period": "2026-11",
+   "cutoff": 1760,
+   "current": true,
+   "def": true,
+   "total": 169838
+  },
+  {
+   "id": "lt-custom",
+   "base": "lt-custom",
+   "def": true,
+   "label": "Reg CUSTOM",
+   "source": "Limitless tournaments",
+   "period": "2026-11-21 to 2026-12-07",
+   "tours": 29,
+   "total": 1598,
+   "battles": 3883,
+   "events": []
   },
   {
    "id": "lt-m-c",
@@ -7223,10 +7279,22 @@
    "def": true,
    "label": "Reg M-C",
    "source": "Limitless tournaments",
-   "period": "2026-11-14 to 2026-11-30",
-   "tours": 91,
-   "total": 4354,
-   "battles": 10672,
+   "period": "2026-11-21 to 2026-12-07",
+   "tours": 60,
+   "total": 2786,
+   "battles": 6828,
+   "events": []
+  },
+  {
+   "id": "lt-unknown",
+   "base": "lt-unknown",
+   "def": true,
+   "label": "Reg unknown",
+   "source": "Limitless tournaments",
+   "period": "2026-12-03 to 2026-12-05",
+   "tours": 3,
+   "total": 230,
+   "battles": 591,
    "events": []
   },
   {
@@ -7242,16 +7310,17 @@
    "events": []
   },
   {
-   "id": "lt-custom",
-   "base": "lt-custom",
-   "def": true,
-   "label": "Reg CUSTOM",
-   "source": "Limitless tournaments",
-   "period": "2026-11-14 to 2026-11-21",
-   "tours": 2,
-   "total": 59,
-   "battles": 144,
-   "events": []
+   "id": "pd-2027_1000093",
+   "base": "pd-2027",
+   "label": "Las Vegas Regional Championships",
+   "source": "Official majors (RK9 team lists via Pokedata)",
+   "period": "2026-12-04",
+   "tours": 1,
+   "total": 984,
+   "players": 981,
+   "battles": 3898,
+   "def": false,
+   "event": true
   },
   {
    "id": "pd-2027_1000090",
@@ -7402,10 +7471,10 @@
    "def": true,
    "label": "2027 season majors",
    "source": "Official majors (RK9 team lists via Pokedata)",
-   "period": "Frankfurt Regional Championships, Baltimore Regional Championships, Louisville Regional Championships, Stuttgart Regional Championships, Nice Regional Championships, Gdansk Regional Championships, Latin America International Championships, Puebla Regional Championships, Brisbane Regional Championships, Recife Regional Championships, Fall Pokémon Professor VGC Online Cup",
-   "tours": 11,
-   "total": 7400,
-   "battles": 30125,
+   "period": "Frankfurt Regional Championships, Baltimore Regional Championships, Louisville Regional Championships, Stuttgart Regional Championships, Las Vegas Regional Championships, Nice Regional Championships, Gdansk Regional Championships, Latin America International Championships, Puebla Regional Championships, Brisbane Regional Championships, Recife Regional Championships, Fall Pokémon Professor VGC Online Cup",
+   "tours": 12,
+   "total": 8384,
+   "battles": 34023,
    "events": [
     {
      "id": "pd-2027_1000070",
@@ -7438,6 +7507,14 @@
      "players": 982,
      "teams": 982,
      "battles": 4052
+    },
+    {
+     "id": "pd-2027_1000093",
+     "name": "Las Vegas Regional Championships",
+     "date": "2026-12-04",
+     "players": 981,
+     "teams": 984,
+     "battles": 3898
     },
     {
      "id": "pd-2027_1000076",
