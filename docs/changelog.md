@@ -130,3 +130,4 @@
 - 06 DEC 2026: Ability pages: "Game descriptions" (official in-game text per game, from PokeAPI via scripts/ability-text.mjs); 36 Effect texts rewritten after a check of all 317 abilities (src/data/ability-effects.json; e.g. Fur Coat "Defense is doubled" -> takes half damage from physical moves; Blaze/Torrent/Overgrow/Swarm, Thick Fat, Heatproof, Super Luck, Supreme Overlord). Fixed: Pokémon cards site-wide showed "#0053 /" with no types.
 - 06 DEC 2026: New move tag "Always crits" (Showdown willCrit: Flower Trick, Frost Breath, Storm Throw, Surging Strikes, Wicked Blow); search "guaranteed crit" or "always crit" opens it.
 - 06 DEC 2026: Teambuilder item list: rows grow to show the whole description (same as abilities).
+- 07 DEC 2026: Teambuilder: an AR event sorts and labels Pokémon with its own tier list (Doubles UU event -> Doubles tiers, no Singles Uber/OU headings), taken from the events API's tier field; Pokémon with no tier in that list sort last (Grant)

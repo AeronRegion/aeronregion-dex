@@ -87,6 +87,7 @@ import { vgcRegs } from '../lib/regs';
     const fmtSel = $('fmt') as HTMLSelectElement;
     // Regulations (reg-…) and AR events (ev:<slug>) limit the Pokémon list to what they allow (Grant, 06 DEC 2026)
     const allowed = new Map<string, Set<number>>();
+    const evTier = new Map<string, string>(); // AR event -> the format whose tiers it uses (from events.aeronregion.net)
     const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-');
     const learnOf = (i: number) => {
       if (!learnable) { learnable = new Map(); for (const [m, arr] of Object.entries(idx.learn)) for (let k = 0; k < arr.length; k += 2) { const e: [string, number] = [m, arr[k + 1]]; const l = learnable.get(arr[k]); l ? l.push(e) : learnable.set(arr[k], [e]); } }
@@ -294,7 +295,7 @@ import { vgcRegs } from '../lib/regs';
       const D_ORDER = ['DUber', 'DOU', 'DUU', '(DUU)', 'NFE', 'LC'];
       const ND_ORDER = ['AG', 'Uber', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NFE', 'LC'];
       const ctx = (() => {
-        const f = team().fmt, [fam, t] = f.split('-');
+        const f0 = team().fmt, f = f0.startsWith('ev:') ? (evTier.get(f0) ?? f0) : f0, [fam, t] = f.split('-'); // an AR event sorts by its own tier list (Doubles UU -> Doubles tiers), not Singles (Grant, 07 DEC 2026)
         if (fam === 'sv') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', zu: 'ZU', lc: 'LC' }[t] ?? 'AG'; return { field: tb.tSV, order: SV_ORDER, legalFrom: SV_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
         if (fam === 'dbl') { const from = { ubers: 'DUber', ou: 'DOU', uu: 'DUU', lc: 'LC' }[t] ?? 'DUber'; return { field: tb.tD, order: D_ORDER, legalFrom: D_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
         if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
@@ -466,11 +467,11 @@ import { vgcRegs } from '../lib/regs';
       const TIER_NAME: Record<string, string> = { AG: 'Anything Goes', Illegal: 'Not in a Smogon tier', DUber: 'Doubles Ubers', DOU: 'Doubles OU', DUU: 'Doubles UU', '(DUU)': 'Doubles UU (unranked)' };
       // read the team's format each time: this list outlives format changes and team switches
       let ftKey = '', ft = fmtTiers();
-      const ftNow = () => { const k = team().fmt; if (k !== ftKey) { ftKey = k; ft = fmtTiers(); } return ft; };
+      const ftNow = () => { const k = team().fmt + '|' + (evTier.get(team().fmt) ?? ''); if (k !== ftKey) { ftKey = k; ft = fmtTiers(); } return ft; };
       const tierOf = (x: number) => ftNow().tierOf(x), rank = (x: number) => ftNow().rank(x), legal = (x: number) => ftNow().legal(x);
       // sorted by a heading: keep the sort, but Pokémon the format doesn't allow go to an "Illegal Pokémon" group at the bottom (Grant, 06 DEC 2026)
       const legalFirst = (xs: string[]) => [...xs.filter((x) => legal(+x)), ...xs.filter((x) => !legal(+x))];
-      const byTier = (pool: string[]) => [...pool].sort((a, b) => { const ra = legal(+a) ? rank(+a) : 999, rb = legal(+b) ? rank(+b) : 999; return ra - rb || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
+      const byTier = (pool: string[]) => [...pool].sort((a, b) => { const rk = (x: string) => !legal(+x) ? 999 : rank(+x) < 0 ? 998 : rank(+x), ra = rk(a), rb = rk(b); return ra - rb || idx.species[+a][1].localeCompare(idx.species[+b][1]); });
       let hl = '';
       // "Hoopa-Unbound": base name normal size, the form part smaller (Showdown does this)
       const baseByNum = new Map<number, string>(); idx.species.forEach((y) => { if (!baseByNum.has(y[4])) baseByNum.set(y[4], y[1]); });
@@ -945,6 +946,7 @@ import { vgcRegs } from '../lib/regs';
       // AR events from events.aeronregion.net: upcoming first, then past; each limits the list to its legal Pokémon
       fetch(`${API}/api/dex/events`).then((r) => r.json()).then((d) => {
         const byName = new Map(idx.species.map((s, i) => [s[1], i]));
+        for (const e of d.events) if (e.tier) evTier.set('ev:' + e.slug, e.tier);
         for (const e of d.events) allowed.set('ev:' + e.slug, new Set(e.legal.map((n: string) => byName.get(n)).filter((x: any) => x != null)));
         evOptions(d.events); fmtSel.value = team().fmt; if (!$('tlist').hidden) drawList(); // no editor redraw: it would wipe what's being typed
       }).catch(() => {});
