@@ -436,10 +436,18 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
 #ed.sd .mlist[data-kind='mv'] .mhead, #ed.sd .mlist[data-kind='mv'] .mr { grid-template-columns: 9.5rem 4.9rem 1.9rem 2.3rem 2.3rem 1.9rem minmax(0, 1fr) !important; gap: .45rem !important; }
 #ed.sd .mlist .mbody { overflow-x: hidden !important; }
 @container (max-width: 760px) {
-  #ed.sd .mlist[data-kind='sp'] .mhead, #ed.sd .mlist[data-kind='sp'] .mr { grid-template-columns: 32px minmax(0, 1fr) 10.2rem repeat(7, 2.05rem) !important; gap: .3rem !important; }
-  #ed.sd .mlist[data-kind='sp'] .mhead > :nth-child(4), #ed.sd .mlist[data-kind='sp'] .mr > :nth-child(4) { display: none; }
+  /* 12 tracks = tier | icon | name | types | abilities | 6 stats | BST; the hidden-ability cell (6th in a row) is dropped, and the Abilities heading spans one track instead of two (Grant, 07 DEC 2026: landscape phone had the header and rows wrapping onto two lines) */
+  #ed.sd .mlist[data-kind='sp'] .mhead, #ed.sd .mlist[data-kind='sp'] .mr { grid-template-columns: 2rem 40px minmax(0, 1fr) 74px 6.4rem repeat(6, 1.7rem) 2rem !important; gap: 0 .3rem !important; }
+  #ed.sd .mlist[data-kind='sp'] .mr:not(.brw) > :nth-child(6) { display: none; }
+  #ed.sd .mlist[data-kind='sp'] .mhead .c { grid-column: span 1; }
   #ed.sd .mlist[data-kind='mv'] .mhead > :nth-child(7), #ed.sd .mlist[data-kind='mv'] .mr > :nth-child(7) { display: none; }
   #ed.sd .mlist[data-kind='mv'] .mhead, #ed.sd .mlist[data-kind='mv'] .mr { grid-template-columns: minmax(0, 1fr) 4.9rem 1.9rem 2.4rem 2.4rem 2rem !important; }
+}
+/* between phone and desktop widths the 700px phone rules (team.astro) hid columns the grid above now has room for: show them again */
+@container (min-width: 461px) and (max-width: 760px) {
+  #ed.sd .mlist[data-kind='sp'] .mhead > *, #ed.sd .mlist[data-kind='sp'] .mr:not(.brw) > * { display: revert; }
+  #ed.sd .mlist[data-kind='sp'] .mr:not(.brw) > .sv, #ed.sd .mlist[data-kind='sp'] .mr:not(.brw) > .sdty { display: flex; }
+  #ed.sd .mlist[data-kind='sp'] .mr:not(.brw) > :nth-child(6) { display: none; }
 }
 /* Pokémon filters in the pick list */
 #ed .mfilt { padding: .35rem .7rem; border-bottom: 1px solid var(--line); font-size: .85rem; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; }

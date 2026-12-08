@@ -132,3 +132,4 @@
 - 06 DEC 2026: Teambuilder item list: rows grow to show the whole description (same as abilities).
 - 07 DEC 2026: Teambuilder: an AR event sorts and labels Pokémon with its own tier list (Doubles UU event -> Doubles tiers, no Singles Uber/OU headings), taken from the events API's tier field; Pokémon with no tier in that list sort last (Grant)
 - 07 DEC 2026: Teambuilder, AR event formats: allowed Pokémon the event's tier list doesn't rate (Megas, older Pokémon a UU event allows) sit under "Allowed, not in this tier list" instead of "Not in a Smogon tier" (Grant).
+- 2026-12-07: Teambuilder Pokémon pick list on landscape phones / small tablets (list 461-760px wide): header and rows were wrapping onto two lines because the grid had 10 columns for 12 cells; now one line per Pokémon with tier, icon, name, types, abilities, six stats and BST (hidden ability dropped). Phone portrait layout unchanged

@@ -8,7 +8,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const OUT = '.cache/team-mobile', W = 402, H = 874, PORT = 4512, DBG = 9412;
+const OUT = '.cache/team-mobile', W = +(process.env.W ?? 402), H = +(process.env.H ?? 874), PORT = 4512, DBG = 9412;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 if (!existsSync('dist')) { console.error('No dist/ folder: run npm run build first.'); process.exit(1); }
 await mkdir(OUT, { recursive: true });
@@ -51,7 +51,7 @@ try {
   await tap(newBtn); await sleep(800); await shot('new_team');
   if (!(await ev(`!!document.querySelector('#f-sp')`))) { await tap('#plus'); await sleep(800); }
   await shot('empty_slot');
-  await tap('#f-sp'); await type('Pel'); await shot('typed_Pel');
+  await tap('#f-sp'); await sleep(500); await shot('list_open'); await type('Pel'); await shot('typed_Pel');
   let s = await listState();
   check(s.found && s.visible && s.rows > 0, `Pokémon list shows after typing "Pel" (${JSON.stringify(s)})`);
   const row = await ev(`(() => { const r = [...document.querySelectorAll('#ed .mlist .mbody .mr')].find((r) => /Pelipper/.test(r.textContent)); if (!r) return null; r.id ||= 'ck-row'; return '#' + r.id; })()`);
