@@ -137,3 +137,4 @@
 - 08 DEC 2026: Cobbleverse data 1.8.1 (pack 1.8.1 = COBBLEVERSE-DP-v33; Cobblemon 1.8.4 and mega_showdown 1.3.3 unchanged). Only the pack's own changes applied on top of the current data: Ursaluna gains 15 TM/tutor moves (Superpower, Headbutt, Strength, Rock Climb…), new drops for Spritzee (Kebia Berry 2.5%, Fairy Feather 2.5%) and Duraludon (adds Iron Ingot ×0-1), Rayquaza and Mega Rayquaza no longer list drops. A full `npm run data` also pulled unrelated upstream changes (e.g. Necrozma Dusk Mane/Dawn Wings losing locations), so those were left out.
 
 - 2026-12-08: Winter theme (01 DEC to 06 JAN, automatic): Santa hat on the Wooper logo and favicons, pixel snow with a footer 'Turn snow off' button; off for reduced motion. public/winter.js is the same file on the main site, ARdex and Events. Preview any time with ?winter=1
+- 2026-12-08: Snow now falls behind the page; boxes and the header are slightly see-through while the winter theme is on (public/winter.js).
