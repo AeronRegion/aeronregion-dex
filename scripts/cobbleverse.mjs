@@ -4,7 +4,7 @@
 // Usage: node scripts/cobbleverse.mjs <version> <cobblemon dir> [<more dirs> ...]
 //   Each dir is an extracted jar/zip (the folder that contains data/cobblemon/...).
 //   List them in load order: later ones override earlier ones, like datapacks do in game.
-//   e.g. node scripts/cobbleverse.mjs 1.8.0 x/cobblemon x/mega x/dp
+//   e.g. node scripts/cobbleverse.mjs 1.8.1 x/cobblemon x/mega x/dp
 import fs from 'node:fs';
 import path from 'node:path';
 

@@ -65,7 +65,7 @@ Formats with fewer than 100 teams/battles, and Limitless "CUSTOM" formats, are h
    `mods/Cobblemon-fabric-*.jar`, `mods/mega_showdown-*.jar`, `datapacks/COBBLEVERSE-DP-v*.zip`
 2. Run, listing the folders in that order (later ones override earlier ones):
    ```
-   node scripts/cobbleverse.mjs 1.8.0 path/to/cobblemon path/to/mega_showdown path/to/cobbleverse-dp
+   node scripts/cobbleverse.mjs 1.8.1 path/to/cobblemon path/to/mega_showdown path/to/cobbleverse-dp
    npm run data
    ```
 3. Commit the changed files in `src/data/` and `public/`, and push.
