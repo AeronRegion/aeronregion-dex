@@ -47,6 +47,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.dataset.theme = t; })();
     </script>
+    <script is:inline src="/winter.js" defer></script>
   </head>
   <body>
     <header class="site-header">
