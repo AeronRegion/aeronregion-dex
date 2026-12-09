@@ -141,3 +141,4 @@
 - 2026-12-08: Snow toned down (about half the flakes, smaller, fainter).
 - 2026-12-08: Snow also falls over a photo hero (second canvas inside .hero).
 - 08 DEC 2026: Pokémon of the day name gets more line height and space so the type labels no longer touch the name's descenders (g, y).
+- 08 DEC 2026: format pages list a "Not in <game>" section under Banned Pokémon: Cobbleverse Pokémon the game doesn't have are not allowed (Grant).

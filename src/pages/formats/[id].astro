@@ -36,6 +36,9 @@ for (const s of species as any[]) {
   if (legalIds.has(s.id) || megaIds.has(s.id) || battleOnly.has(s.name) || /-(Gmax|Totem)/.test(s.name)) continue;
   why[s.name] = bannedIds.has(s.id) ? 'is banned in this format' : !inGame.has(s.name) ? `isn't in ${GAME[r.game]}` : dexMiss;
 }
+// Cobbleverse Pokémon the format's game doesn't have at all (Grant, 08 DEC 2026): listed under the bans as not allowed. Forms of a Pokémon the game has are left out.
+const poolIds = new Set(species.filter((s: any) => inGame.has(s.name)).map((s: any) => s.baseSpecies ?? s.name));
+const notInGame = (species as any[]).filter((s) => s.cobbleverse && !inGame.has(s.name) && !battleOnly.has(s.name) && !megaIds.has(s.id) && !bannedIds.has(s.id) && !legalIds.has(s.id) && !/-(Gmax|Totem)/.test(s.name) && !poolIds.has(s.baseSpecies ?? s.name));
 const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase() });
 ---
 <Base title={`${r.name}: rules, bans and allowed Pokémon`} description={desc}>
@@ -63,6 +66,12 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
     <h2 class="sec">Banned Pokémon <span class="soft">· {banned.length}</span></h2>
     <p class="note">{r.id === 'reg-m-c' ? "Not allowed in this regulation (most of these weren't in Pokémon Champions yet)." : r.group.startsWith('VGC') ? 'In the game but not allowed in this regulation.' : 'Banned from this tier (a higher tier, or banned by name).'}</p>
     <div class="cards">{banned.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  </>}
+
+  {notInGame.length > 0 && <>
+    <h2 class="sec">Not in {GAME[r.game]} <span class="soft">· {notInGame.length}</span></h2>
+    <p class="note">In Cobbleverse, but not allowed: these Pokémon aren't in {GAME[r.game]}.</p>
+    <div class="cards">{notInGame.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
   </>}
 
   {restricted.length > 0 && <>
