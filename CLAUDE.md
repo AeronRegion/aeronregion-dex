@@ -41,6 +41,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Pokémon tables and cards use the small box icons (PokemonDB style).
 - Name is "ARdex" (header, tab titles, footer). "arDB" rebrand is undecided; don't change it.
 - Top bar on every page (blue in light mode, dark in dark mode): Pokémon ▾, Tools ▾, search, light/dark toggle, then the shared site buttons Aeron Region ↗ | ARdex (filled, current) | Events ↗ in fixed widths at 1201px+ (below that widths are automatic and the ARdex button is hidden; trophy icon on phones; Grant 05 DEC 2026: buttons sit in the same spots on all three sites), then the account in a fixed right slot ("Sign in ▾" / your name ▾; Grant OK'd 01 DEC 2026; phones show only the person icon). Search: short box, 190px, "Search…"; finds Pokémon, moves, abilities, items and the 18 types, types listed first; its suggestion list opens leftwards when there's no room; dual-typed Pokémon show two small round type symbols instead of one label). NO Home tab; the logo links home.
+- Menus (overhaul, 09 DEC 2026; Grant unlocked the old menu lists): dropdown items sit under small headings, `{ head }` entries in `menus` (Base.astro). Pokémon = Look up / Game mechanics / More lists; Tools = Build a team (Teambuilder, Damage calculator, Coverage checker) / Data (VGC usage, Formats & regulations, Moveset search, Type chart). No "Quick links" part: the Moves page tag filter covers Multi-hit / Priority / Spread. In light mode the dropdowns use the header's dark blue (#2b4566), never --brick-deep (it is light there).
 - Percentages always show two decimals (56.60%, 9.00%).
 - Dates are written "07 NOV 2026" (two-digit day, capital month, spaces), or "APR 2024" without a day (fmtDate in src/lib/usage.ts).
 - Every Pokémon, move, item, ability and type name shown on the site links to its own page (tools included, e.g. VGC usage cards). Only exception: the Teambuilder's editor and pick list, where the data is already shown and a link would pull you off your team.
@@ -48,6 +49,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 
 ### Homepage
 - Heading: "Welcome to ARdex" (no "the Aeron Region Pokédex").
+- Purpose line under the heading: "Pokémon data and team tools for Cobbleverse and VGC." (overhaul, 09 DEC 2026). Hero is short (Pokémon of the day art 220px) so the four tiles show without scrolling at a 1277px window and on phones; keep the tiles above the fold when changing the hero.
 - No logo image on ARdex (it stays on aeronregion.net only); the header shows the "ARdex" text with the tagline "Data & tools in one place" (hidden on phones).
 - Background: Trick Room battle image, darkened.
 - Tiles under the hero: Pokédex, Teambuilder, VGC usage, Type chart. About text describes the database + tools (Teambuilder, coverage, usage).
@@ -113,6 +115,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 
 ### Damage calculator
 - Tools > "Damage calculator" (/calc/). Math is @smogon/calc (same engine as calc.pokemonshowdown.com); Gen 1-9, Singles/Doubles.
+- At windows up to 1500px (Grant's 1277px) the field column is 196px and the stat bar 44px so the EV slider keeps ~60px; check the calc at 1277 after any change to the stat table.
 - Condensed layout: results on top (all 4 moves of both Pokémon as buttons with % ranges; the picked one spelled out with KO chance, rolls behind "Possible damage amounts"), then Pokémon | Field | Pokémon (1180px page). Rare options sit under "More" (gender, fainted allies, boosted stat; Leech Seed, Salt Cure, Battery etc., auras).
 - "Load set ▾": most common set per format from our usage data (/calc/sets-<gen>.json, built from src/data/usage), your Teambuilder teams, or a pasted set.
 - Stats table like the Teambuilder: Base + Showdown stat bar (big: 130px max, moves with EVs/IVs/nature/level), EVs box + slider, IVs, Stat, Boost; compact 24px boxes. No 510 EV total cap (only 252 per stat): "EVs left" goes negative in red so you can test spreads. Field column contents are centered.
