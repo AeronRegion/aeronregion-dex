@@ -160,6 +160,7 @@ try {
     const teams = st.filter((p) => Array.isArray(p.decklist) && p.decklist.length);
     if (!teams.length) continue;
     const f = t.format || 'unknown';
+    if (/^(unknown|custom)$/i.test(f)) continue; // no real format: would show up as "Reg unknown" / "Reg CUSTOM"
     if (!byFmt.has(f)) byFmt.set(f, { ...newF(), from: t.date, to: t.date, events: [] });
     const F = byFmt.get(f); F.tours++;
     if (t.date < F.from) F.from = t.date; if (t.date > F.to) F.to = t.date;

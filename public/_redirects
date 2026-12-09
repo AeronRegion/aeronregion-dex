@@ -1,0 +1,5 @@
+# retired usage formats ("Reg unknown" / "Reg CUSTOM"): send old links to the usage tool
+/usage/lt-unknown /usage/ 302
+/usage/lt-unknown/ /usage/ 302
+/usage/lt-custom /usage/ 302
+/usage/lt-custom/ /usage/ 302

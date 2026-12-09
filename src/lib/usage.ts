@@ -67,7 +67,7 @@ export const GROUPS = [
   { key: 'sm', label: 'Smogon tiers', note: 'Monthly Showdown ladder stats for Smogon singles tiers and Doubles OU' },
 ];
 export const formats = (idx.formats as any[])
-  .filter((f) => !/custom/i.test(f.label) && (f.total ?? 0) >= (f.event ? 32 : 100))
+  .filter((f) => !/custom|unknown/i.test(f.label) && (f.total ?? 0) >= (f.event ? 32 : 100))
   .map((f) => ({ ...f, name: formatName(f), group: f.id.slice(0, 2), ladder: /^s[dm]-/.test(f.id) }))
   .map((f) => ({ ...f, current: !f.ladder || f.current !== false }))
   .sort((a, b) => GROUPS.findIndex((g) => g.key === a.group) - GROUPS.findIndex((g) => g.key === b.group) || Number(b.current) - Number(a.current) || (a.group === 'pd' ? b.id.localeCompare(a.id) : b.period.localeCompare(a.period)) || b.total - a.total);
