@@ -28,7 +28,7 @@ export const CHART: Record<string, Record<string, number>> = {
 };
 export const eff = (atk: string, defs: string[]) => defs.reduce((m, d) => m * (CHART[atk][d] ?? 1), 1);
 export const effLabel: Record<string, string> = { '4': '4', '2': '2', '1': '', '0.5': '½', '0.25': '¼', '0': '0' };
-export const effColor: Record<string, string> = { '4': '#73d216', '2': '#4e9a06', '0.5': '#a40000', '0.25': '#7c0000', '0': '#2e3436' };
+export const effColor: Record<string, string> = { '4': '#73d216', '2': '#3f8208', '0.5': '#a40000', '0.25': '#7c0000', '0': '#2e3436' };
 
 // Abilities that change how much damage a Pokémon takes from a type (defending side).
 // Numbers multiply the normal type chart; 'se' applies only to super-effective hits.
@@ -56,8 +56,9 @@ export const effWith = (atk: string, defs: string[], ability?: string) => {
 };
 const FRAC: Record<string, string> = { '0': '0', '0.125': '⅛', '0.25': '¼', '0.5': '½', '0.625': '⅝', '1': '', '1.25': '1¼', '1.5': '1½', '2': '2', '2.5': '2½', '3': '3', '4': '4' };
 export const effText = (m: number) => FRAC[String(m)] ?? String(+m.toFixed(2));
-export const effBg = (m: number) => m === 1 ? '' : m === 0 ? '#2e3436' : m >= 4 ? '#73d216' : m > 1 ? '#4e9a06' : m <= 0.25 ? '#7c0000' : '#a40000';
+export const effBg = (m: number) => m === 1 ? '' : m === 0 ? '#2e3436' : m >= 4 ? '#73d216' : m > 1 ? '#3f8208' : m <= 0.25 ? '#7c0000' : '#a40000';
 // Text on effectiveness cells (PokemonDB style): yellow on red/green, white on black
-export const effFg = (m: number) => m === 0 ? '#fff' : '#ffdd57';
+// white on the dark green (yellow on it was 2.6:1); yellow stays on the reds
+export const effFg = (m: number) => m === 0 || (m > 1 && m < 4) ? '#fff' : m >= 4 ? '#0b2403' : '#ffdd57'; // dark text on the bright 4x green
 // PokemonDB's type colors, used in the type defenses grid and type chart
 export const dbTypeColors: Record<string, string> = { Normal: '#999988', Fire: '#ff4422', Water: '#1f6fe0', Electric: '#e6b318', Grass: '#5fb83d', Ice: '#3db5e6', Fighting: '#bb5544', Poison: '#aa5599', Ground: '#c9a23e', Flying: '#7080f0', Psychic: '#ff5599', Bug: '#93a614', Rock: '#a6944f', Ghost: '#6666bb', Dragon: '#7766ee', Dark: '#775544', Steel: '#9090a8', Fairy: '#d97fd9' };

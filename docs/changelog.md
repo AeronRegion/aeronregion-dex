@@ -149,3 +149,5 @@
 - 09 DEC 2026 (overhaul): Light mode: the header dropdowns and account menu were white with white text; they now use the header's dark blue.
 - 09 DEC 2026 (overhaul): Homepage: one-line purpose under the heading, shorter hero (smaller Pokémon of the day) so the four tiles show without scrolling at 1277px and on phones.
 - 09 DEC 2026 (overhaul): Damage calculator at a 1277px window (windows up to 1500px): narrower field column and stat bar so the EV slider keeps its room and "SpA 135" no longer overlaps.
+- 09 DEC 2026 (overhaul): Contrast: status badges BRN/FRZ/SLP use dark text, type-effect green is darker with white text (yellow on green was 2.6:1; 4x cells get dark text), footer note lighter.
+- 09 DEC 2026 (overhaul): Spreads card: nature column wide enough for "Adamant" (was cut by 3px). Footer and homepage "Updated" date is now the newest of the data build and the weekly usage refresh (it showed 26 NOV).

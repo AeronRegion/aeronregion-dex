@@ -2,7 +2,7 @@
   "_note": "Status conditions for /status/. Text markup: [[Move]] links a move, {{Ability}} an ability, <<Item>> an item, ((slug|Text)) another status page. major = non-volatile status (one at a time, stays after switching). moves: status = Showdown status id, vol = volatile ids; extra = [move, chance %, note] added by hand (moves the data can't see). Mechanics follow Scarlet & Violet / Showdown; champ = how Pokémon Champions differs.",
   "list": [
     {
-      "slug": "burn", "name": "Burn", "kind": "major", "badge": "BRN", "color": "#ee5533",
+      "slug": "burn", "name": "Burn", "kind": "major", "badge": "BRN", "color": "#ee5533", "ink": "#2a0d04",
       "short": "Loses 1/16 of max HP each turn; physical attacks do half damage.",
       "rules": [
         ["Damage", "Loses 1/16 of its max HP at the end of every turn."],
@@ -16,7 +16,7 @@
       "items": [["Flame Orb", "Causes", "burns the holder at the end of the turn"], ["Rawst Berry", "Cures", "eaten when burned"], ["Lum Berry", "Cures", "cures any status, once"]]
     },
     {
-      "slug": "freeze", "name": "Freeze", "kind": "major", "badge": "FRZ", "color": "#7fb6e0",
+      "slug": "freeze", "name": "Freeze", "kind": "major", "badge": "FRZ", "color": "#7fb6e0", "ink": "#0f2233",
       "short": "Can't move; 20% chance to thaw each turn.",
       "rules": [
         ["Effect", "Can't move. Each turn it tries to move it has a 20% chance to thaw out and act."],
@@ -75,7 +75,7 @@
       "items": [["Toxic Orb", "Causes", "badly poisons the holder at the end of the turn"], ["Pecha Berry", "Cures", "eaten when poisoned"], ["Lum Berry", "Cures", "cures any status, once"]]
     },
     {
-      "slug": "sleep", "name": "Sleep", "kind": "major", "badge": "SLP", "color": "#8e8e7a",
+      "slug": "sleep", "name": "Sleep", "kind": "major", "badge": "SLP", "color": "#8e8e7a", "ink": "#16160f",
       "short": "Can't move for 1–3 turns, except with Sleep Talk and Snore.",
       "rules": [
         ["Effect", "Can't move for 1 to 3 turns, picked at random. It can still use [[Sleep Talk]] and [[Snore]]."],
