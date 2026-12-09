@@ -143,3 +143,9 @@
 - 08 DEC 2026: Pokémon of the day name gets more line height and space so the type labels no longer touch the name's descenders (g, y).
 - 08 DEC 2026: format pages list a "Not in <game>" section under Banned Pokémon: Cobbleverse Pokémon the game doesn't have are not allowed (Grant).
 - 09 DEC 2026: Usage: removed the "Reg unknown" and "Reg CUSTOM" Limitless formats (tournaments with no real format are skipped by scripts/usage.mjs; old /usage/lt-unknown and /usage/lt-custom links redirect to /usage/ via public/_redirects).
+- 09 DEC 2026 (overhaul): Search engines: robots.txt, sitemap.xml (scripts/sitemap.mjs, run by `npm run build`; leaves out admin and the per-month usage views), canonical link on every page, and public/_headers caching (hashed files a year, pictures 30 days, JSON data 1 hour).
+- 09 DEC 2026 (overhaul): Pokémon pages have one h1: the other forms' names (hidden tabs) are h2 styled the same.
+- 09 DEC 2026 (overhaul): Menus regrouped under small headings. Pokémon: Look up / Game mechanics / More lists. Tools: Build a team (Teambuilder, Damage calculator, Coverage checker) / Data (VGC usage, Formats & regulations, Moveset search, Type chart). The Quick links (Multi-hit, Priority, Spread moves) are gone from the menu; the Moves page tag filter and the old ?tag= links still work.
+- 09 DEC 2026 (overhaul): Light mode: the header dropdowns and account menu were white with white text; they now use the header's dark blue.
+- 09 DEC 2026 (overhaul): Homepage: one-line purpose under the heading, shorter hero (smaller Pokémon of the day) so the four tiles show without scrolling at 1277px and on phones.
+- 09 DEC 2026 (overhaul): Damage calculator at a 1277px window (windows up to 1500px): narrower field column and stat bar so the EV slider keeps its room and "SpA 135" no longer overlaps.

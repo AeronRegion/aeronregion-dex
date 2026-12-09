@@ -8,6 +8,8 @@ import learnData from '../data/learn.json';
 import { usageFor, monthName, fmtRange } from '../lib/usage';
 
 const { s, first } = Astro.props as { s: any; first: boolean };
+// one h1 per page: the other forms (hidden tabs) get an h2 that looks the same
+const Tag = first ? 'h1' : 'h2';
 const learn = (learnData as Record<string, [string, string[]][]>)[s.id] ?? [];
 const usage = usageFor(s.id);
 const SRC: Record<string, string> = { sd: 'Showdown ladder', lt: 'Tournaments', pd: 'Official majors', sm: 'Smogon ladder' };
@@ -58,7 +60,7 @@ const spRows = s.cobbleverse?.rows ?? [];
     <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" />
     <div>
       <span class="no">#{String(s.num).padStart(4, '0')}</span>
-      <h1>{formLabel(s)}</h1>
+      <Tag class="t">{formLabel(s)}</Tag>
       <div class="chips">{s.types.map((t: string) => <Type type={t} />)}</div>
       <table class="kv top" style="margin-top:.8rem">
         <tr><th>Height</th><td>{s.height != null ? <>{s.height} m <span class="soft">({imp(s.height)})</span></> : '—'}</td></tr>
@@ -338,12 +340,13 @@ const spRows = s.cobbleverse?.rows ?? [];
 
 <style>
   .hd { display: grid; grid-template-columns: 200px 1fr 330px; gap: 1.6rem; align-items: start; height: 228px; }
-  .hd h1 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .hd .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  h2.t { font-weight: 700 !important; font-size: 22px; }
   .art { width: 210px; height: 210px; object-fit: contain; margin-top: -6px; }
   .no { font-weight: 600; color: var(--ink-soft); }
   .ab { color: var(--link); font-weight: 700; text-decoration: none; }
   .ab:hover { color: var(--ink); }
-  h1 { margin: .1rem 0 .5rem; }
+  .t { margin: .1rem 0 .5rem; }
   .tabs { display: flex; border-bottom: 3px solid var(--ink); margin-top: 1.6rem; }
   .tabs button { font: inherit; font-weight: 700; font-size: 1.05rem; padding: .5rem 1.6rem; background: none; border: 3px solid transparent; border-bottom: 0; margin-bottom: -3px; cursor: pointer; color: var(--ink); }
   .tabs button[aria-selected='true'] { border-color: var(--ink); background: var(--card); }

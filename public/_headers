@@ -1,0 +1,15 @@
+# Built files have a hash in their name: cache for a year
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+# Icons and pictures: 30 days
+/icons/*
+  Cache-Control: public, max-age=2592000
+/*.png
+  Cache-Control: public, max-age=2592000
+/*.webp
+  Cache-Control: public, max-age=2592000
+/*.jpg
+  Cache-Control: public, max-age=2592000
+# Data files change with each deploy: an hour, then check again
+/*.json
+  Cache-Control: public, max-age=3600

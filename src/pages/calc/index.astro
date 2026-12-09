@@ -718,4 +718,14 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
     .calc .eff { white-space: normal; line-height: 1.1; }
     .calc .stt .evc, .calc .stt thead th:nth-child(5) { display: none; }
   }
+  /* Grant's window (1920 screen at 75% = 1277px, page drawn 1.3x): the 1180px page only gets ~940px, so the stat table gave the EV slider no room.
+     Narrower field column and stat bar, a wider name column, so the slider keeps ~60px and "SpA 135" no longer overlaps. */
+  @media (min-width: 901px) and (max-width: 1500px) {
+    .calc .cols { grid-template-columns: 1fr 196px 1fr; gap: .6rem; }
+    .calc .stt th:nth-child(1) { width: 2.7rem; } .calc .stt th:nth-child(2) { width: 2.1rem; }
+    .calc .stt th:nth-child(3) { width: 44px; } .calc .stt .sbar { padding-left: 2px; }
+    .calc .stt th:nth-child(4) { width: 2.9rem; } .calc .stt th:nth-child(6) { width: 2.5rem; } .calc .stt th:nth-child(7) { width: 2.3rem; } .calc .stt th:nth-child(8) { width: 2.3rem; }
+    .calc .mrow { grid-template-columns: 8.4rem 7.4rem auto; gap: .4rem; }
+    .calc .g2.one .field { width: 12.5rem; }
+  }
 </style>

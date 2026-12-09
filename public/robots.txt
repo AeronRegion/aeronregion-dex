@@ -1,0 +1,8 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /usage/sd-
+Disallow: /usage/sm-
+Disallow: /usage/pd-
+Disallow: /usage/lt-
+
+Sitemap: https://dex.aeronregion.net/sitemap.xml

@@ -17,6 +17,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
     <div class="hero-in">
       <div class="left">
         <h1>Welcome to ARdex</h1>
+        <p class="sub">Pokémon data and team tools for Cobbleverse and VGC.</p>
         <form class="big" role="search">
           <input data-find placeholder="Search a Pokémon, move, ability or item…" autocomplete="off" aria-label="Search" />
           <button type="submit">Search</button>
@@ -84,21 +85,22 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 <style>
   /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways (on html: clip on body still let the window scroll) */
   :global(html:has(#potd)) { overflow-x: clip; }
-  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 2.8rem 1.25rem 5.4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); min-height: 520px; }
-  .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 420px; gap: 2rem; align-items: center; }
+  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 1.6rem 1.25rem 4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); min-height: 0; }
+  .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: center; }
   .hero a { color: #fff; }
-  h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 1.1rem; opacity: .95; text-shadow: 0 1px 3px rgb(0 0 0 / .3); }
-  .big { display: flex; max-width: 580px; background: var(--card); border: 3px solid #07142a; box-shadow: 5px 5px 0 #07142a; position: relative; margin-bottom: 2.2rem; }
+  h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 .3rem; opacity: .95; text-shadow: 0 1px 3px rgb(0 0 0 / .3); }
+  .sub { margin: 0 0 1rem; font-size: .95rem; opacity: .85; }
+  .big { display: flex; max-width: 580px; background: var(--card); border: 3px solid #07142a; box-shadow: 5px 5px 0 #07142a; position: relative; margin-bottom: 1.3rem; }
   .big input { flex: 1; border: 0; background: none; font: inherit; font-size: 1.08rem; padding: .85rem 1rem; color: var(--ink); min-width: 0; }
   .big input:focus { outline: none; }
   .big button { font: inherit; font-weight: 800; font-size: 1.05rem; background: #59c4fb; color: #07142a; border: 0; border-left: 3px solid #07142a; padding: 0 1.4rem; cursor: pointer; }
   .big button:hover { background: #7fd3ff; }
   .pl { display: block; font-size: .85rem; font-weight: 700; opacity: .85; }
-  .pn { display: inline-block; font-size: clamp(2.8rem, 6vw, 4rem); font-weight: 800; line-height: 1.15; margin: .15rem 0 .7rem; text-decoration: none; text-shadow: 0 2px 6px rgb(0 0 0 / .3); }
+  .pn { display: inline-block; font-size: clamp(2.4rem, 5vw, 3.2rem); font-weight: 800; line-height: 1.15; margin: .1rem 0 .5rem; text-decoration: none; text-shadow: 0 2px 6px rgb(0 0 0 / .3); }
   .pn:hover { opacity: .85; }
   .pty { display: flex; gap: .3rem; }
   .pty :global(a) { font-size: .8rem; font-weight: 700; padding: .05rem .6rem; border: 1px solid rgb(0 0 0 / .3); text-decoration: none; color: #fff !important; }
-  .pinfo { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: 1rem; font-size: .95rem; }
+  .pinfo { display: flex; gap: 1.4rem; flex-wrap: wrap; margin-top: .6rem; font-size: .95rem; }
   .pinfo > span { display: flex; align-items: center; gap: .4rem; }
   .pab { display: block; margin-top: .5rem; font-size: .95rem; }
   .pab :global(a) { font-weight: 700; text-decoration: none; color: #fff !important; }
@@ -106,14 +108,14 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
   .pab :global(.hid) { opacity: .75; }
   .right { display: flex; flex-direction: column; align-items: center; gap: .6rem; }
   .pa { display: block; filter: drop-shadow(0 14px 14px rgb(0 0 0 / .35)); }
-  .pa img { width: 340px; height: 340px; object-fit: contain; animation: drift 6s ease-in-out infinite; will-change: transform; }
+  .pa img { width: 220px; height: 220px; object-fit: contain; animation: drift 6s ease-in-out infinite; will-change: transform; }
   @keyframes drift { 0%, 100% { transform: translate3d(0, 0, 0); } 25% { transform: translate3d(2px, -2px, 0); } 50% { transform: translate3d(0, -4px, 0); } 75% { transform: translate3d(-2px, -2px, 0); } }
-  .pstats { width: 300px; background: rgb(0 0 0 / .28); padding: .7rem .9rem; }
+  .pstats { width: 280px; background: rgb(0 0 0 / .28); padding: .5rem .8rem; }
   .pstats :global(.ps) { display: grid; grid-template-columns: 62px 34px 1fr; gap: .45rem; align-items: center; font-size: .85rem; margin: .1rem 0; }
   .pstats :global(.ps i) { height: 7px; background: rgb(255 255 255 / .18); }
   .pstats :global(.ps.tot i) { background: none; }
   .pstats :global(.ps u) { display: block; height: 100%; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: -2.8rem; position: relative; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: -2.6rem; position: relative; }
   .tile { display: flex; gap: .8rem; align-items: center; padding: .9rem 1rem; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); text-decoration: none; color: var(--ink); transition: transform .08s, box-shadow .08s; }
   .tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); color: var(--ink); }
   .tile img { width: 48px; height: 48px; image-rendering: pixelated; margin: -4px; flex: none; }

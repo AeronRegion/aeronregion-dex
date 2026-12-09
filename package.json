@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/sitemap.mjs",
     "preview": "astro preview",
     "data": "node scripts/prepare.mjs && node scripts/spawn-readable.mjs",
     "check:mobile": "node scripts/check-mobile.mjs",
