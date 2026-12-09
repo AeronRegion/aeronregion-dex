@@ -33,6 +33,8 @@ const PROBE = `(() => {
   const W = document.documentElement.clientWidth, bad = [];
   const name = (el) => el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (typeof el.className === 'string' && el.className ? '.' + el.className.trim().split(/\\s+/).slice(0, 2).join('.') : '');
   if (document.documentElement.scrollWidth > W + 1) bad.push('page is ' + document.documentElement.scrollWidth + 'px wide (screen ' + W + 'px)');
+  if (document.querySelectorAll('[id="main"]').length > 1) bad.push('two elements have id="main" (the skip link target); a script can wipe the page');
+  if (document.querySelector('main') && document.querySelector('main').children.length === 0) bad.push('main is empty');
   for (const el of document.querySelectorAll('main *')) {
     if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
     const cs = getComputedStyle(el);

@@ -30,7 +30,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       <div><div class="rlab"><span id="rl1"></span>'s moves</div><div class="mvb" id="r1"></div></div>
       <div><div class="rlab"><span id="rl2"></span>'s moves</div><div class="mvb" id="r2"></div></div>
     </div>
-    <button type="button" class="main" id="main" title="Click to copy"></button>
+    <button type="button" class="main" id="calcmain" title="Click to copy"></button>
     <span class="copied soft" id="copied" hidden>Copied</span>
     <p class="spd soft" id="spd"></p>
     <details class="rolls" id="rollsd"><summary>Possible damage amounts</summary><p id="rolls"></p></details>
@@ -284,7 +284,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       }
       let [a, i] = S.sel; if (!results[a][i]) { const k = results[0].findIndex(Boolean); S.sel = k >= 0 ? [0, k] : [1, Math.max(0, results[1].findIndex(Boolean))]; [a, i] = S.sel; }
       const r = results[a][i];
-      $('main').textContent = r ? r.desc : 'Pick a move.';
+      $("calcmain").textContent = r ? r.desc : 'Pick a move.';
       $('rolls').textContent = r && r.rolls.length ? `(${r.rolls.join(', ')})` : '—';
       // who moves first: final Speed from @smogon/calc (boosts, Choice Scarf, Iron Ball, paralysis, Tailwind, Swift Swim etc.; priority and Trick Room not counted).
       // The Spe cell in each stats table shows this final number too (dotted underline when it differs; raw stat in the tooltip).
@@ -535,9 +535,9 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
     });
     // click the result line to copy it
     let copiedT = 0;
-    $('main').addEventListener('click', async () => {
-      const t = $('main').textContent ?? ''; if (!t || t === 'Pick a move.') return;
-      try { await navigator.clipboard.writeText(t); } catch { const r = document.createRange(); r.selectNodeContents($('main')); const sel = getSelection()!; sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges(); }
+    $("calcmain").addEventListener('click', async () => {
+      const t = $("calcmain").textContent ?? ''; if (!t || t === 'Pick a move.') return;
+      try { await navigator.clipboard.writeText(t); } catch { const r = document.createRange(); r.selectNodeContents($("calcmain")); const sel = getSelection()!; sel.removeAllRanges(); sel.addRange(r); document.execCommand('copy'); sel.removeAllRanges(); }
       $('copied').hidden = false; clearTimeout(copiedT); copiedT = window.setTimeout(() => ($('copied').hidden = true), 1500);
     });
     document.addEventListener('click', (e) => { if (!(e.target as HTMLElement).closest('.ld')) closeMenus(); });
