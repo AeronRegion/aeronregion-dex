@@ -1,0 +1,15 @@
+---
+// One Pokémon row of the Pokédex table (used by DexTable, in the table and in the deferred forms template).
+import Type from './Type.astro';
+import { pokeUrl, iconUrl, boxIconUrl } from '../lib/data';
+const { s } = Astro.props as { s: any };
+---
+<tr data-q={`${s.name} ${s.num} ${Object.values(s.abilities).join(' ')}`.toLowerCase()} data-t={s.types.join(' ')} data-form={s.forme ? 1 : 0}>
+        <td class="n soft" data-v={s.num}>{String(s.num).padStart(4, '0')}</td>
+        <td><img class="sprite" src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /></td>
+        <td><a href={pokeUrl(s)}>{s.name}</a></td>
+        <td><div class="chips">{s.types.map((t: string) => <Type type={t} small />)}</div></td>
+        <td class="tgt">{s.ev.join(', ')}</td>
+        {['hp', 'atk', 'def', 'spa', 'spd', 'spe'].map((k) => <td class="n">{s.stats[k]}</td>)}
+        <td class="n"><b>{s.bst}</b></td>
+      </tr>

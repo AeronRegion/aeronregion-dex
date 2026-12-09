@@ -1,5 +1,5 @@
 // VGC usage data (src/data/usage/, written weekly by scripts/usage.mjs) plus name lookups for the Usage pages.
-import { species, moves, items, abilities } from './data';
+import { species, moves, items, abilities, meta } from './data';
 
 // Read from disk one file at a time (build time only): bundling all usage JSON at once runs the build out of memory.
 import fs from 'node:fs';
@@ -103,6 +103,8 @@ export const pickerGroups = (src: string) => {
   return games.map((g) => ({ game: g, items: list.filter((f) => f.game === g).sort((a, b) => (a.tord ?? 0) - (b.tord ?? 0) || b.period.localeCompare(a.period)) }));
 };
 export const updated = idx.updated as string;
+// footer / homepage date: newest of the Pokémon data build and the weekly usage refresh (the build date alone went stale)
+export const lastUpdated = [meta.built, updated].filter(Boolean).sort().at(-1) as string;
 export const loadFormat = (id: string) => get(id);
 
 // Pokémon id -> where it shows up in VGC usage (one row per format, default views only), for the Pokémon pages

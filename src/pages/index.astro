@@ -1,5 +1,5 @@
 ---
-import { fmtDate, formats, updated as usageUpdated } from '../lib/usage';
+import { fmtDate, formats, lastUpdated } from '../lib/usage';
 import Base from '../layouts/Base.astro';
 import { moves, abilities, items, meta, groups } from '../lib/data';
 import { TYPES, typeColors } from '../lib/types';
@@ -47,7 +47,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 
   <div class="about">
     <p>ARdex is the Aeron Region's Pokémon database and toolkit. Every Pokémon, move, ability and item has its own page with stats, type matchups and full movepools, plus where it spawns in Cobbleverse {meta.cobbleverse}, read straight from the pack's own files. When you're ready to battle, the Teambuilder imports and exports Showdown sets, the coverage checker shows what your team can't hit, and VGC usage shows what's being played on the Showdown ladder, in Smogon tiers and at official majors, refreshed every week.</p>
-    <p class="note">Data from Cobbleverse, Pokémon Showdown, PokéAPI, Limitless and RK9 team lists · Updated {fmtDate([meta.built, usageUpdated].filter(Boolean).sort().at(-1))} · Part of <a href="https://aeronregion.net">Aeron Region</a></p>
+    <p class="note">Data from Cobbleverse, Pokémon Showdown, PokéAPI, Limitless and RK9 team lists · Updated {fmtDate(lastUpdated)} · Part of <a href="https://aeronregion.net">Aeron Region</a></p>
   </div>
 </Base>
 
@@ -85,7 +85,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 <style>
   /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways (on html: clip on body still let the window scroll) */
   :global(html:has(#potd)) { overflow-x: clip; }
-  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 1.6rem 1.25rem 4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); min-height: 0; }
+  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 1.6rem 1.25rem 4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); }
   .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: center; }
   .hero a { color: #fff; }
   h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 .3rem; opacity: .95; text-shadow: 0 1px 3px rgb(0 0 0 / .3); }

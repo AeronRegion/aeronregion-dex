@@ -3,7 +3,7 @@
 import { readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 const SITE = 'https://dex.aeronregion.net';
-const skip = (p) => p.startsWith('/admin/') || p === '/404/' || (p.startsWith('/usage/') && p !== '/usage/') || p.startsWith('/calc/sets') || p.startsWith('/sets/');
+const skip = (p) => p.startsWith('/admin/') || (p.startsWith('/usage/') && p !== '/usage/');
 const urls = [];
 const walk = (dir, url) => {
   for (const name of readdirSync(dir)) {

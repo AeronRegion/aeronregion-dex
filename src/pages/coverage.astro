@@ -102,7 +102,7 @@ import { GAMES, meta } from '../lib/data';
     };
     const txt = (m: number) => m === 1 ? '' : m === 0 ? '0' : m === 0.5 ? '½' : m === 0.25 ? '¼' : m === 0.75 ? '¾' : String(+m.toFixed(2));
     const bg = (m: number) => m === 1 ? '' : m === 0 ? '#2e3436' : m >= 4 ? '#73d216' : m > 1 ? '#3f8208' : m <= 0.25 ? '#7c0000' : '#a40000';
-    const cell = (m: number, title = '') => `<td title="${title}" style="${bg(m) ? `background:${bg(m)};color:${m === 0 || (m > 1 && m < 4) ? '#fff' : '#ffdd57'}` : ''}">${txt(m)}</td>`;
+    const cell = (m: number, title = '') => `<td title="${title}" style="${bg(m) ? `background:${bg(m)};color:${m === 0 || (m > 1 && m < 4) ? '#fff' : m >= 4 ? '#0b2403' : '#ffdd57'}` : ''}">${txt(m)}</td>`;
     // defense cells use defensive colours: red = takes extra damage, green = takes less, black = immune
     const dcell = (m: number) => { const c = m === 0 ? 'im' : m >= 4 ? 'w4' : m > 1 ? 'w2' : m <= 0.25 ? 'r4' : m < 1 ? 'r2' : ''; return `<td class="dc ${c}">${m === 1 ? '' : m === 0 ? '0' : m === 0.5 ? '½' : m === 0.25 ? '¼' : m + '×'}</td>`; };
     const verdict = (w: number, r: number) => (w >= 3 || w - r >= 2 ? ['bad', 'Bad'] : w > r || (w > 0 && w === r) ? ['ok', 'OK'] : ['good', 'Good']);
@@ -314,7 +314,6 @@ import { GAMES, meta } from '../lib/data';
   :global(html[data-theme='dark']) .mx :global(td.res) { color: #2f6b06; border-color: #4e9a06; background: #e3f1d6; }
   :global(html[data-theme='dark']) .mx :global(td.weak), :global(html[data-theme='dark']) .mx :global(td.tot.wk) { color: #a40000; border-color: #a40000; background: #f7dede; }
   :global(html[data-theme='dark']) .mx :global(td.neg), :global(html[data-theme='dark']) .mx :global(tr.worst td.weak) { color: #fff; background: #a40000; border-color: #a40000; }
-  :global(html[data-theme='dark']) .mx :global(td[style*='background']:not([style*='#3f8208'])) { color: #ffdd57; }
   :global(html[data-theme='dark']) .mx :global(td.none) { background: repeating-linear-gradient(45deg, #d5dbe2 0 4px, #eef1f4 4px 8px); }
   :global(.tchip) { display: inline-block; font-weight: 700; font-size: .68rem; padding: 0 .35rem; margin-right: .2rem; color: #fff; text-shadow: 1px 1px 1px rgb(0 0 0 / .5); border: 1px solid rgb(0 0 0 / .25); }
 </style>

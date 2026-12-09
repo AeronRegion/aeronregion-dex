@@ -1,12 +1,10 @@
 ---
-import { fmtDate, updated as usageUpdated } from '../lib/usage';
+import { fmtDate, lastUpdated } from '../lib/usage';
 import '../styles/global.css';
 import { meta } from '../lib/data';
 const { noindex = false, title, description = 'Pokédex, moves, items, type chart and moveset search, with Cobbleverse movepools.' } = Astro.props;
 const fullTitle = title ? `${title} | ARdex` : 'ARdex | Aeron Region Pokédex';
 const path = Astro.url.pathname;
-// footer date: the newest of the Pokémon data build and the weekly usage refresh (the build date alone went stale)
-const newest = [meta.built, usageUpdated].filter(Boolean).sort().at(-1);
 // link previews (Discord etc.): Pokémon pages pass their artwork as `image` (small thumbnail card); everything else gets the big ARdex card
 const SITE = 'https://dex.aeronregion.net';
 const ogImage = Astro.props.image ?? SITE + '/og.jpg';
@@ -88,7 +86,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     <main class="wrap"><slot /></main>
     <footer class="band site-footer">
       <div class="wrap">
-        <p>Data from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> and <a href="https://pokeapi.co">PokéAPI</a>{meta.cobbleverse && <>, plus Cobbleverse {meta.cobbleverse} pack files</>}. Usage stats from Smogon (Showdown ladder), Limitless and RK9 team lists. Sprites from PokéAPI. Updated {fmtDate(newest)}.</p>
+        <p>Data from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> and <a href="https://pokeapi.co">PokéAPI</a>{meta.cobbleverse && <>, plus Cobbleverse {meta.cobbleverse} pack files</>}. Usage stats from Smogon (Showdown ladder), Limitless and RK9 team lists. Sprites from PokéAPI. Updated {fmtDate(lastUpdated)}.</p>
         <p class="soft">ARdex is part of <a href="https://aeronregion.net">Aeron Region</a>, alongside <a href="https://events.aeronregion.net">Aeron Region Events</a>. Fan-made and not affiliated with Nintendo, Game Freak, The Pokémon Company, Mojang or Microsoft. Pokémon and its names are trademarks of their owners.</p>
       </div>
     </footer>

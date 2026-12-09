@@ -152,3 +152,4 @@
 - 09 DEC 2026 (overhaul): Contrast: status badges BRN/FRZ/SLP use dark text, type-effect green is darker with white text (yellow on green was 2.6:1; 4x cells get dark text), footer note lighter.
 - 09 DEC 2026 (overhaul): Spreads card: nature column wide enough for "Adamant" (was cut by 3px). Footer and homepage "Updated" date is now the newest of the data build and the weekly usage refresh (it showed 26 NOV).
 - 09 DEC 2026 (overhaul): Pokédex list: form rows load only when "Show forms" is ticked (a <template> in DexTable, deferForms), 4,300 fewer DOM nodes at load.
+- 09 DEC 2026 (overhaul): Cleanup after review: one DexRow component, one lastUpdated date, coverage page 4x cells get dark text, sitemap script trimmed.
