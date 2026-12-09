@@ -336,13 +336,13 @@ import { vgcRegs } from '../lib/regs';
             <div class="types">${s[2].map(chip).join(' ')} <a href="${s[5]}" class="dexl">Dex page</a></div>
           </div>
           <div class="c-nm">
-            <label class="fl"><span class="cap">Pokémon</span><input class="field" id="f-sp" value="${empty ? '' : esc(s[1])}" placeholder="Choose a Pokémon" autocomplete="off" /></label>
-            <label class="fl"><span class="cap">Item</span><span class="iwrap">${itemIcon(m.item) ? `<img class="itemic" src="${itemIcon(m.item)}" alt="" width="24" height="24" />` : ''}<input class="field" id="f-item" value="${esc(m.item)}" placeholder="No item" autocomplete="off" /></span></label>
+            <label class="fl"><span class="cap">Pokémon</span><input aria-label="Choose a Pokémon" class="field" id="f-sp" value="${empty ? '' : esc(s[1])}" placeholder="Choose a Pokémon" autocomplete="off" /></label>
+            <label class="fl"><span class="cap">Item</span><span class="iwrap">${itemIcon(m.item) ? `<img class="itemic" src="${itemIcon(m.item)}" alt="" width="24" height="24" />` : ''}<input aria-label="No item" class="field" id="f-item" value="${esc(m.item)}" placeholder="No item" autocomplete="off" /></span></label>
             <label class="fl"><span class="cap">Ability</span><input class="field" id="f-ab" value="${esc(m.ab)}" autocomplete="off" /></label>
           </div>
           <div class="c-mv col b">
             <span class="cap">Moves</span>
-            ${[0, 1, 2, 3].map((j) => `<div class="slot mrow"><input class="field mvin" data-j="${j}" value="${esc(m.moves[j] ? moveName(m.moves[j]) : '')}" placeholder="Move ${j + 1}" autocomplete="off" />${moveInfo(m.moves[j])}</div>`).join('')}
+            ${[0, 1, 2, 3].map((j) => `<div class="slot mrow"><input aria-label="Move ${j + 1}" class="field mvin" data-j="${j}" value="${esc(m.moves[j] ? moveName(m.moves[j]) : '')}" placeholder="Move ${j + 1}" autocomplete="off" />${moveInfo(m.moves[j])}</div>`).join('')}
           </div>
         </div>
         <div class="col c evp">
@@ -672,7 +672,7 @@ import { vgcRegs } from '../lib/regs';
       if (!hasMoves) h += '<p class="note">Add attacking moves to check which types the team can\'t hit.</p>';
       if (r.mons.length || (fixLetters && r.problems.length)) {
         const rep = full ? `<label class="lab2">Replaces <select class="field" id="fxrep">${t.mons.map((m, k) => `<option value="${k}"${k === r.worst ? ' selected' : ''}>${esc(spOf(m)[1])}${k === r.worst ? ' (weakest fit)' : ''}</option>`).join('')}</select></label>` : '';
-        const let_ = `<label class="lab2" title="Only suggest Pokémon starting with these letters (type TC for T or C; Irons and Tapus count by their second word)">Starts with <input class="field fxlet" id="fxlet" value="${esc(fixLetters)}" placeholder="Any" maxlength="26" autocomplete="off" spellcheck="false" /></label>`;
+        const let_ = `<label class="lab2" title="Only suggest Pokémon starting with these letters (type TC for T or C; Irons and Tapus count by their second word)">Starts with <input aria-label="Any" class="field fxlet" id="fxlet" value="${esc(fixLetters)}" placeholder="Any" maxlength="26" autocomplete="off" spellcheck="false" /></label>`;
         const none = `<p class="note">No legal Pokémon starting with ${fixLetters.split('').join(' or ')} patch this.</p>`;
         const pages = Math.max(1, Math.ceil(r.mons.length / 6)); fixPage %= pages;
         const shownMons = r.mons.slice(fixPage * 6, fixPage * 6 + 6);
@@ -789,7 +789,7 @@ import { vgcRegs } from '../lib/regs';
       const list2 = byEdited(teams.map((t, k) => ({ t, k }))).filter(({ t }) => (!folder || t.fmt === folder) && (!tq || (t.name + ' ' + t.mons.map((m) => spOf(m)[1]).join(' ')).toLowerCase().includes(tq)));
       $('tlist').innerHTML = `<nav class="tfold" aria-label="Filter teams by format"><span class="tfh">Formats</span><button type="button" class="tf${folder ? '' : ' on'}" data-f="">All teams <span class="soft">${teams.length}</span></button>${fmts.map((f) => `<button type="button" class="tf${folder === f ? ' on' : ''}" data-f="${esc(f)}">${esc(fmtLabel(f))} <span class="soft">${teams.filter((t) => t.fmt === f).length}</span></button>`).join('')}</nav>
         <section class="tmain"><h2>${folder ? esc(fmtLabel(folder)) + ' teams' : 'All teams'} <span class="soft">(${list2.length})</span></h2>
-        <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
+        <div class="tbar"><button class="sm" type="button" id="tnew">+ New Team</button><input aria-label="Search teams" class="field tsearch" id="tq" placeholder="Search teams" value="${esc(tq)}" /></div>
         <div class="tboxes">${list2.map(({ t, k }) => `<div class="trow"><button type="button" class="tbox" data-k="${k}"><span class="tt"><span class="soft">[${esc(fmtLabel(t.fmt))}]</span> <b>${esc(t.name || 'Untitled team')}</b></span><span class="ti">${t.mons.map(boxIcon).join('')}</span></button>
           <button type="button" class="ta" data-a="edit" data-k="${k}" title="Edit">✎ Edit</button><button type="button" class="ta" data-a="dup" data-k="${k}" title="Duplicate">⧉ Copy</button><button type="button" class="ta del" data-a="del" data-k="${k}">${delArm === k ? 'Click again' : '🗑 Delete'}</button></div>`).join('') || '<p class="note">No teams here yet.</p>'}</div>
         ${acctBox()}</section>`;

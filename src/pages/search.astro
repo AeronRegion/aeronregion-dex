@@ -8,7 +8,7 @@ import { TYPES } from '../lib/types';
     <h1>Moveset search</h1>
     <p class="intro">Pick up to 4 moves to see every Pokémon that can learn all of them.</p>
     <form id="f">
-      <div class="slots">{[0, 1, 2, 3].map(() => <div class="slot"><input class="field mv" placeholder="Add a move…" autocomplete="off" /></div>)}</div>
+      <div class="slots">{[0, 1, 2, 3].map(() => <div class="slot"><input aria-label="Add a move" class="field mv" placeholder="Add a move…" autocomplete="off" /></div>)}</div>
       <div class="opts">
         <label class="lab2">Movepool
           <select class="field" id="game" aria-label="Movepool">
@@ -18,7 +18,7 @@ import { TYPES } from '../lib/types';
           </select>
         </label>
         <label class="chk"><input type="checkbox" id="abOn" /> Ability</label>
-        <div class="slot extra" id="abSlot" hidden><input class="field" id="ab" placeholder="Ability…" autocomplete="off" /></div>
+        <div class="slot extra" id="abSlot" hidden><input aria-label="Ability" class="field" id="ab" placeholder="Ability…" autocomplete="off" /></div>
         <label class="chk"><input type="checkbox" id="tyOn" /> Type</label>
         <div class="slot extra" id="tySlot" hidden><select class="field" id="ty"><option value="">Pick a type</option>{TYPES.map((t) => <option>{t}</option>)}</select></div>
         <button class="block" type="submit">Find Pokémon</button>

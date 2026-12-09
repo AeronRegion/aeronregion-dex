@@ -73,6 +73,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
     document.getElementById('pnum')!.textContent = '#' + String(num).padStart(4, '0');
     document.getElementById('pname')!.textContent = name;
     document.getElementById('ptypes')!.innerHTML = types.map((t) => `<a class="chip" data-type="${t}" href="/types/${t.toLowerCase()}/" style="--c:${TC[t]};--t:#fff">${t}</a>`).join('');
+    (document.getElementById('part') as HTMLImageElement).alt = name;
     (document.getElementById('part') as HTMLImageElement).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${art}.png`;
     const labels = ['HP', 'Attack', 'Defense', 'Sp. Atk.', 'Sp. Def.', 'Speed'];
     document.getElementById('pstats')!.innerHTML = stats.map((v, i) => `<span class="ps"><span>${labels[i]}</span><b>${v}</b><i><u style="width:${Math.min(100, v / 1.6)}%;background:${col(v)}"></u></i></span>`).join('') + `<span class="ps tot"><span>Total</span><b>${stats.reduce((a, b) => a + b, 0)}</b><i></i></span>`;

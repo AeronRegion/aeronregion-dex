@@ -7,8 +7,8 @@ import { TYPES } from '../../lib/types';
 <Base title="Pokédex: all Pokémon with stats" description="Every Pokémon with stats, types, EV yields and Cobbleverse spawns.">
   <h1>Pokédex</h1>
   <div class="controls">
-    <input class="field" id="q" placeholder="Search by name, number or ability…" style="flex:1;min-width:240px" autofocus />
-    <select class="field" id="t"><option value="">All types</option>{TYPES.map((t) => <option>{t}</option>)}</select>
+    <input aria-label="Search by name, number or ability" class="field" id="q" placeholder="Search by name, number or ability…" style="flex:1;min-width:240px" autofocus />
+    <select class="field" id="t" aria-label="Filter by type"><option value="">All types</option>{TYPES.map((t) => <option>{t}</option>)}</select>
     <label class="note"><input type="checkbox" id="forms" /> Show forms</label>
   </div>
   <p class="note" id="count"></p>

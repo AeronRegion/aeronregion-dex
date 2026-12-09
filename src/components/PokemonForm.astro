@@ -57,7 +57,7 @@ const spRows = s.cobbleverse?.rows ?? [];
 ---
 <div class="form" data-form={formSlug(s)} hidden={!first}>
   <section class="hd">
-    <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" />
+    <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" loading={first ? undefined : 'lazy'} decoding="async" />
     <div>
       <span class="no">#{String(s.num).padStart(4, '0')}</span>
       <Tag class="t">{formLabel(s)}</Tag>
@@ -209,7 +209,7 @@ const spRows = s.cobbleverse?.rows ?? [];
         {gens.map((g) => <option value={g}>{GAMES[g]}</option>)}
       </select>
       <div class="seg split"><button aria-pressed="true" data-split="0">One list</button><button aria-pressed="false" data-split="1">By how it learns</button></div>
-      <input class="field mfilter" placeholder="Filter moves or types…" style="margin-left:auto;min-width:240px" />
+      <input aria-label="Filter moves or types" class="field mfilter" placeholder="Filter moves or types…" style="margin-left:auto;min-width:240px" />
     </div>
     <p class="note mcount"></p>
     <div class="msplit"></div>

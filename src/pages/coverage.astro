@@ -18,7 +18,7 @@ import { GAMES, meta } from '../lib/data';
     <button class="sm" id="rand" type="button">Randomize team</button>
   </div>
   <div class="controls">
-    <div class="slot addslot"><input class="field" id="add" placeholder="Add a Pokémon…" autocomplete="off" /></div>
+    <div class="slot addslot"><input aria-label="Add a Pokémon" class="field" id="add" placeholder="Add a Pokémon…" autocomplete="off" /></div>
     <span class="soft" id="n">0 / 14</span>
     <div class="acts">
       <a class="sm" href="https://play.pokemonshowdown.com/teambuilder" target="_blank" rel="noopener">Open Showdown ↗</a>
@@ -152,7 +152,7 @@ import { GAMES, meta } from '../lib/data';
       $('team').innerHTML = team.map((t, k) => { const s = d.species[t.i]; const abs = abilitiesOf(s); return `<div class="mon${t.off ? ' off' : ''}" data-k="${k}">
         <div class="top"><img src="${s[3] ? SPR + s[3] + '.png' : ''}" alt="" width="48" height="48" /><div><a href="${s[5]}">${esc(s[1])}</a><div>${s[2].map(chip).join('')}</div></div><button type="button" class="sm inc" aria-pressed="${!t.off}">${t.off ? 'Left out' : 'Included'}</button><button type="button" class="rm" aria-label="Remove ${esc(s[1])}">×</button></div>
         <select class="field absel" aria-label="Ability">${abs.map((a) => `<option${a === t.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select>
-        ${[0, 1, 2, 3].map((j) => { const x = t.moves[j] ? mv(t.moves[j]) : null; return `<div class="slot"><input class="field mvin" data-j="${j}" placeholder="Move ${j + 1}" value="${x ? esc(x[0]) : ''}" autocomplete="off" />${mvTag(x)}</div>`; }).join('')}
+        ${[0, 1, 2, 3].map((j) => { const x = t.moves[j] ? mv(t.moves[j]) : null; return `<div class="slot"><input aria-label="Move ${j + 1}" class="field mvin" data-j="${j}" placeholder="Move ${j + 1}" value="${x ? esc(x[0]) : ''}" autocomplete="off" />${mvTag(x)}</div>`; }).join('')}
       </div>`; }).join('');
       $('team').querySelectorAll<HTMLElement>('.mon').forEach((el) => {
         const t = team[+el.dataset.k!];

@@ -66,11 +66,11 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
               <tr data-s={k}>
                 <th>{l}</th><td class="n" data-k={`b-${k}`}></td>
                 <td class="sbar"><i data-k={`bar-${k}`}></i></td>
-                <td class="n ev"><input class="field num" data-k={`ev-${k}`} type="number" min="0" max="252" step="4" /></td>
+                <td class="n ev"><input class="field num" data-k={`ev-${k}`} type="number" min="0" max="252" step="4" aria-label={`${l} EVs`} /></td>
                 <td class="ev evc"><input type="range" class="evr" data-k={`evr-${k}`} min="0" max="252" step="4" aria-label={`${l} EVs`} /></td>
-                <td class="n"><input class="field num" data-k={`iv-${k}`} type="number" min="0" max="31" /></td>
+                <td class="n"><input class="field num" data-k={`iv-${k}`} type="number" min="0" max="31" aria-label={`${l} IVs`} /></td>
                 <td class="n tot" data-k={`s-${k}`}></td>
-                <td class="n">{k === 'hp' ? '' : <select class="field bst" data-k={`bo-${k}`}>{[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map((b) => <option value={b} selected={b === 0}>{b > 0 ? `+${b}` : b}</option>)}</select>}</td>
+                <td class="n">{k === 'hp' ? '' : <select class="field bst" data-k={`bo-${k}`} aria-label={`${l} boost`}>{[6, 5, 4, 3, 2, 1, 0, -1, -2, -3, -4, -5, -6].map((b) => <option value={b} selected={b === 0}>{b > 0 ? `+${b}` : b}</option>)}</select>}</td>
               </tr>
             ))}
           </tbody>
@@ -90,10 +90,10 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
         <div class="mvs">
           {[0, 1, 2, 3].map((i) => (
             <div class="mv" data-i={i}>
-              <input class="field mvn" data-k={`m${i}`} placeholder={`Move ${i + 1}`} />
+              <input class="field mvn" data-k={`m${i}`} placeholder={`Move ${i + 1}`} aria-label={`Move ${i + 1}`} />
               <span class="mt" data-k={`mt${i}`}></span>
               <select class="field hits" data-k={`h${i}`} title="Number of hits" hidden></select>
-              <input class="field num bp" data-k={`bp${i}`} type="number" min="0" title="Base power (change it for moves like Last Respects)" />
+              <input class="field num bp" data-k={`bp${i}`} type="number" min="0" aria-label={`Move ${i + 1} base power`} title="Base power (change it for moves like Last Respects)" />
               <span class="chk"><input type="checkbox" data-k={`c${i}`} id={`c${p}${i}`} /><label for={`c${p}${i}`}>Crit</label></span>
               <span class="chk g7only"><input type="checkbox" data-k={`z${i}`} id={`z${p}${i}`} /><label for={`z${p}${i}`}>Z</label></span>
             </div>

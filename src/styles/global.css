@@ -601,3 +601,8 @@ html[data-theme='dark'] .data tbody tr:hover td { background: rgb(255 255 255 / 
 html[data-theme='dark'] .card:hover { background: rgb(255 255 255 / .06); color: inherit; }
 /* PokemonDB's physical icon is dark red with a see-through middle; a faint light edge keeps it visible on dark backgrounds */
 html[data-theme='dark'] svg image[href$='move-physical.png'] { filter: drop-shadow(0 0 .5px rgb(255 255 255 / .55)); }
+
+/* skip link: first tab stop, visible only when focused (same as aeronregion.net) */
+.skip { position: absolute; left: .5rem; top: -4rem; z-index: 100; background: #1d2b3a; color: #fff; padding: .6rem 1rem; font-weight: 700; text-decoration: none; }
+.skip:focus { top: .5rem; }
+main:focus { outline: none; }

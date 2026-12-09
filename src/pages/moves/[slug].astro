@@ -63,7 +63,7 @@ const causes = statusesOfMove(m.id);
         {hasC && <option value="0">Cobbleverse {meta.cobbleverse}</option>}
         {gens.map((g) => <option value={g}>{GAMES[g]}</option>)}
       </select>
-      <input class="field" id="lf" placeholder="Filter by name or type…" style="margin-left:auto;min-width:220px" />
+      <input aria-label="Filter by name or type" class="field" id="lf" placeholder="Filter by name or type…" style="margin-left:auto;min-width:220px" />
     </div>
     <div class="cards" id="learners">
       {learners.map(({ s, mask }) => (

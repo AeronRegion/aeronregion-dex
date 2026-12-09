@@ -58,6 +58,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     <script is:inline src="/winter.js" defer></script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="wrap bar">
         <a href="/" class="brand"><span class="bt">ARdex<small class="tag">Data &amp; tools in one place</small></span></a>
@@ -84,7 +85,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         </div></div>
       </div>
     </header>
-    <main class="wrap"><slot /></main>
+    <main class="wrap" id="main" tabindex="-1"><slot /></main>
     <footer class="band site-footer">
       <div class="wrap">
         <p>Data from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> and <a href="https://pokeapi.co">PokéAPI</a>{meta.cobbleverse && <>, plus Cobbleverse {meta.cobbleverse} pack files</>}. Usage stats from Smogon (Showdown ladder), Limitless and RK9 team lists. Sprites from PokéAPI. Updated {fmtDate(lastUpdated)}.</p>
@@ -198,6 +199,10 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   .bar { display: flex; align-items: center; gap: 1.4rem; height: 56px; width: min(100% - 2.5rem, 1280px); }
   .home, .more > button, .lnk { font: inherit; font-weight: 700; font-size: 1rem; color: var(--on-brick); text-decoration: none; background: none; border: 0; cursor: pointer;
     display: flex; align-items: center; gap: .45rem; height: 56px; padding: 0 .2rem; border-bottom: 3px solid transparent; margin-bottom: -3px; }
+  /* 44px tap areas without changing the look (robustness pass, 09 DEC 2026) */
+  .brand, .ar, .mode, .rslot .acb { position: relative; }
+  .ar::after, .mode::after, .rslot .acb::after { content: ''; position: absolute; inset: -6px -3px; }
+  .brand::after { content: ''; position: absolute; inset: -10px 0; }
   .brand { display: flex; align-items: center; gap: .55rem; font-weight: 800; font-size: 1.45rem; color: var(--on-brick); text-decoration: none; white-space: nowrap; margin-right: .6rem; }
   .brand img { width: 40px; height: 40px; image-rendering: pixelated; }
   .brand:hover { color: #fff; }
