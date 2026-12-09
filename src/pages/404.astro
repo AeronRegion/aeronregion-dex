@@ -1,7 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 ---
-<Base title="Not found">
-  <h1>Not found</h1>
-  <p>That page doesn't exist. Try the search box at the top, or go back to the <a href="/pokedex/">Pokédex</a>.</p>
+<Base title="Page not found">
+  <h1>We can't find that page</h1>
+  <p style="max-width:56ch">It may have moved, or the link has a typo. Try the search box at the top.</p>
+  <p class="nf-row"><a class="block" href="/pokedex/">Open the Pokédex</a> <a class="block" href="/">ARdex home</a></p>
 </Base>
+<style>
+  .nf-row { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+</style>

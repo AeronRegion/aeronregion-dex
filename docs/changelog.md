@@ -153,3 +153,4 @@
 - 09 DEC 2026 (overhaul): Spreads card: nature column wide enough for "Adamant" (was cut by 3px). Footer and homepage "Updated" date is now the newest of the data build and the weekly usage refresh (it showed 26 NOV).
 - 09 DEC 2026 (overhaul): Pokédex list: form rows load only when "Show forms" is ticked (a <template> in DexTable, deferForms), 4,300 fewer DOM nodes at load.
 - 09 DEC 2026 (overhaul): Cleanup after review: one DexRow component, one lastUpdated date, coverage page 4x cells get dark text, sitemap script trimmed.
+- 2026-12-09 (overhaul 6, cross-site consistency): phone top bar says "Main site" (was "AR") and "Events" at 400px+ (trophy only under 400px), outlined site buttons 38px high like the other two sites, tighter row at 450px and under so the account stays on row 2; 404 page matches the other sites (heading, two buttons); 512px favicon link; "AR Events" wording; footer link row.

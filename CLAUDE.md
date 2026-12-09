@@ -34,7 +34,7 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 
 ## Locked decisions
 ### Global
-- Look: light-blue, Showdown-like utility style (thin 1px borders, little bold). Body text Segoe UI/system; the "ARdex" logo text stays heavy Rubik. Site must not look AI-built.
+- Look: light-blue, Showdown-like utility style (thin 1px borders, little bold). Body text Segoe UI/system; headings h1/h2 Rubik 700; the "ARdex" logo text stays heavy Rubik (same font rule on all three sites, decided 09 DEC 2026). Footer link row shared with the other two sites. Phone top bar: "Main site" and "Events" (trophy under 400px), like AR Events. Site must not look AI-built.
 - Dark mode: neutral grays, toggled in the header; the `theme` cookie on .aeronregion.net is shared with the main site.
 - Links are blue. Underlined only inside sentences; elsewhere underline on hover. Pokémon names are never underlined.
 - Type labels: the rounded Scarlet & Violet type icons from PokeAPI (sprites/types/generation-ix/scarlet-violet/<id>.png, type symbol + name), 80x16 everywhere, via `data-type` on .chip/.tchip/.ac-t (CSS in global.css). Every new type label must carry data-type. Pokémon cards show types as colored text ("#0131 / Water · Ice").

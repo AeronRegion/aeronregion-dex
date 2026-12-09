@@ -36,6 +36,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-512.png" type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href="/favicon-180.png" />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -74,9 +75,9 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         <form class="find" action="/pokedex/" role="search"><input id="find" placeholder="Search…" autocomplete="off" aria-label="Search" /></form>
         <button type="button" class="mode" id="mode" aria-label="Switch to dark mode" title="Dark mode"><span class="moon" aria-hidden="true">☾</span><span class="sun" aria-hidden="true">☀</span></button>
         {/* Site buttons: same order on all three sites (Aeron Region, ARdex, Events); the current site is filled */}
-        <a class="ar" data-s="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span aria-hidden="true">↗</span></a>
+        <a class="ar" data-s="ar" href="https://aeronregion.net"><span class="arl">Aeron Region</span> <span class="arr" aria-hidden="true">↗</span></a>
         <a class="ar cur" data-s="dex" href="/" aria-current="true" title="You're on ARdex">ARdex</a>
-        <a class="ar ev" data-s="ev" href="https://events.aeronregion.net" title="Aeron Region Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
+        <a class="ar ev" data-s="ev" href="https://events.aeronregion.net" title="AR Events (tournaments, draws, team sheets)" aria-label="Events"><svg class="evi" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 1h8v2h3v2.5A3.5 3.5 0 0 1 11.8 9 4 4 0 0 1 9 11.4V13h2.5v2h-7v-2H7v-1.6A4 4 0 0 1 4.2 9 3.5 3.5 0 0 1 1 5.5V3h3zm8 3.2V7.6A1.6 1.6 0 0 0 13.3 6V4.2zM4 4.2H2.7V6A1.6 1.6 0 0 0 4 7.6z" fill="currentColor"/></svg><span class="arl">Events</span> <span class="arr" aria-hidden="true">↗</span></a>
         <div class="rslot"><div class="more hacct" id="acct">
           <button type="button" class="acb" aria-haspopup="true"><svg class="pi" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="5" r="3" fill="currentColor"/><path d="M2 15c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill="currentColor"/></svg><img class="av-h" alt="" width="24" height="24" hidden /><span class="acn">Sign in</span><span class="car">▾</span></button>
           <div class="menu amenu" id="amenu"></div>
@@ -87,7 +88,8 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     <footer class="band site-footer">
       <div class="wrap">
         <p>Data from <a href="https://github.com/smogon/pokemon-showdown">Pokémon Showdown</a> and <a href="https://pokeapi.co">PokéAPI</a>{meta.cobbleverse && <>, plus Cobbleverse {meta.cobbleverse} pack files</>}. Usage stats from Smogon (Showdown ladder), Limitless and RK9 team lists. Sprites from PokéAPI. Updated {fmtDate(lastUpdated)}.</p>
-        <p class="soft">ARdex is part of <a href="https://aeronregion.net">Aeron Region</a>, alongside <a href="https://events.aeronregion.net">Aeron Region Events</a>. Fan-made and not affiliated with Nintendo, Game Freak, The Pokémon Company, Mojang or Microsoft. Pokémon and its names are trademarks of their owners.</p>
+        <p class="soft">ARdex is part of <a href="https://aeronregion.net">Aeron Region</a>, alongside <a href="https://events.aeronregion.net">AR Events</a>. Fan-made and not affiliated with Nintendo, Game Freak, The Pokémon Company, Mojang or Microsoft. Pokémon and its names are trademarks of their owners.</p>
+        <nav class="foot-links" aria-label="Aeron Region sites and info"><a href="https://aeronregion.net">Aeron Region</a><a href="https://dex.aeronregion.net">ARdex</a><a href="https://events.aeronregion.net">AR Events</a><a href="https://discord.gg/zC4YKx5sDx" rel="noopener">Discord</a><a href="https://events.aeronregion.net/privacy">Privacy</a><a href="https://events.aeronregion.net/terms">Terms</a></nav>
       </div>
     </footer>
     <script>
@@ -234,7 +236,7 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     .ev .arl { display: none; } .ev .evi { display: inline; }
   }
   .rslot .acb { max-width: calc(132px / var(--z, 1)); }
-  @media (min-width: 1201px) { [data-s] { display: inline-flex; align-items: center; justify-content: center; column-gap: .25em; box-sizing: border-box; white-space: nowrap; } [data-s="ar"] { width: calc(142px / var(--z, 1)); } [data-s="dex"] { width: calc(94px / var(--z, 1)); } [data-s="ev"] { width: calc(98px / var(--z, 1)); } [data-s] .arl { display: inline; } }
+  @media (min-width: 1201px) { [data-s] { display: inline-flex; align-items: center; justify-content: center; column-gap: .25em; box-sizing: border-box; white-space: nowrap; } [data-s="ar"] { width: calc(142px / var(--z, 1)); } [data-s="dex"] { width: calc(94px / var(--z, 1)); } [data-s="ev"] { width: calc(98px / var(--z, 1)); } [data-s] .arl { display: inline; } .ar[data-s] { height: calc(38px / var(--z, 1)); padding-top: 0; padding-bottom: 0; } }
   .mode { background: none; border: 2px solid var(--brick); color: var(--on-brick); font-size: 1rem; line-height: 1; width: 2.1rem; height: 2.1rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
   .mode:hover { background: var(--brick); }
   .mode .sun { display: none; }
@@ -264,25 +266,27 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
     .mode { order: 10; margin: -.4rem -.4rem 0 0; }
     .menu { left: auto; right: -.6rem; }
     .ar { order: 11; font-size: .85rem; padding: .32rem .5rem; margin: -.4rem 0 0 0; }
-    .arl { display: none; }
+    .ar:not(.ev) .arl { display: none; }
     .hacct { order: 12; margin: -.4rem -.4rem 0 0; }
     .hacct > .menu { right: -.4rem; }
     .more > .acb { padding: .32rem .5rem; font-size: .85rem; height: auto; margin: 0; border: 2px solid var(--brick); color: var(--on-brick); }
     .acn, .acb .car { display: none; }
-    .ar::before { content: "AR"; }
+    .ar:not(.ev)::before { content: "Main site"; }
     .rslot { display: contents; }
     .ar.cur { display: none; }
     .ev { order: 11; display: inline-flex; align-items: center; gap: .25rem; }
     .ev::before { content: none; }
-    .evi { display: inline; }
-    .ev .arr { display: none; }
+    .evi { display: none; }
+    .arr { display: none; }
   }
-  /* small phones (360-380px): the search box gives up room so Events, AR and the account stay on one row */
-  @media (max-width: 390px) {
+  /* phones under 400px: Events shrinks to the trophy (same rule as aeronregion.net and AR Events) */
+  @media (max-width: 399px) { .ev .arl { display: none; } .ev .evi { display: inline; } }
+  /* phones up to 450px: the search box gives up room so Events, AR and the account stay on one row */
+  @media (max-width: 450px) {
     .bar { gap: 0 .6rem; }
-    .find { flex-basis: 100px; }
     .ar, .more > .acb { padding-left: .4rem; padding-right: .4rem; }
   }
+  @media (max-width: 390px) { .find { flex-basis: 100px; } }
   /* Shared top bar size (Grant, 05 DEC 2026: "standard size banner so going between websites has the same sizing").
      Same on-screen sizes as aeronregion.net and events.aeronregion.net: 56px bar, 1280px wide, Rubik 23.2px logo,
      16.32px tabs, 14.72px outlined buttons, 33.6px dark-mode box. Desktop pages are drawn 1.3x (--z),
@@ -300,5 +304,9 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
   }
   main { padding: 1.4rem 0 1rem; }
   .site-footer :global(.soft) { color: #e3ebf5; } /* was 3.9:1 on the light-mode footer */
+  .site-footer :global(.foot-links) { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin: .6rem 0 0; }
+  .site-footer :global(.foot-links a) { display: inline-flex; align-items: center; min-height: 36px; color: var(--on-brick-soft); text-decoration: none; }
+  .site-footer :global(.foot-links a:hover) { color: var(--on-brick); text-decoration: underline; }
+  @media (max-width: 700px) { .site-footer :global(.foot-links a) { min-height: 44px; } }
   .site-footer { border-top: 4px solid var(--brick-deep); padding: 1.6rem 0 .6rem; margin-top: 4rem; font-size: .88rem; }
 </style>
