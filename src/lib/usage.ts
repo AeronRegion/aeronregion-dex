@@ -40,7 +40,8 @@ export const abilityName = (x: string) => abBy.get(toID(x)) ?? x;
 // readable format names
 const regLabel = (r: string) => (r.length === 2 ? `${r[0]}-${r[1]}` : r).toUpperCase();
 const GAME: Record<string, string> = { '8': 'Sword & Shield', '9': 'Scarlet & Violet' };
-const TIER: Record<string, string> = { ubers: 'Ubers', ou: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', lc: 'LC', monotype: 'Monotype', doublesou: 'Doubles OU' };
+// singles tiers say "Singles" so they can't be mistaken for doubles (Grant, 10 DEC 2026: Cresselia's UU usage looked like Doubles UU)
+const TIER: Record<string, string> = { ubers: 'Singles Ubers', ou: 'Singles OU', uu: 'Singles UU', ru: 'Singles RU', nu: 'Singles NU', pu: 'Singles PU', lc: 'Singles LC', monotype: 'Singles Monotype', doublesou: 'Doubles OU' };
 const TIER_ORDER = Object.keys(TIER);
 export const formatName = (f: any) => {
   if (f.id.startsWith('sd-')) {
