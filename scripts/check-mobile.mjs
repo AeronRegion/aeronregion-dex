@@ -54,8 +54,8 @@ for (const path of PAGES) {
   await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 2, mobile: true });
   await send('Page.enable'); await send('Page.navigate', { url: `http://localhost:${PORT}${path}` });
   await new Promise((r) => setTimeout(r, 2500));
-  // Pokémon pages: also open the Moves tab
-  if (path.startsWith('/pokemon/')) { await send('Runtime.evaluate', { expression: "document.querySelectorAll('.tabs button')[1]?.click()" }); await new Promise((r) => setTimeout(r, 600)); }
+  // Pokémon pages: moves sit on the same page since 10 DEC 2026 (no Moves tab); open the full list so every row is checked
+  if (path.startsWith('/pokemon/')) { await send('Runtime.evaluate', { expression: "document.querySelector('.form:not([hidden]) .mall')?.click()" }); await new Promise((r) => setTimeout(r, 600)); }
   const res = await send('Runtime.evaluate', { returnByValue: true, expression: PROBE });
   const shot = await send('Page.captureScreenshot', { format: 'png' });
   const file = `.cache/mobile/${path.replace(/\W+/g, '_').replace(/^_|_$/g, '') || 'home'}.png`;
