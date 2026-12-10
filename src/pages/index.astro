@@ -33,17 +33,16 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
         <span class="pstats" id="pstats"></span>
       </div>
     </div>
+    <div class="tiles">
+      {tiles.map((t) => (
+        <a href={t.href} class="tile">
+          {t.icon ? <img src={ITEM + t.icon + '.png'} alt="" width="48" height="48" />
+            : <span class="mini">{TYPES.slice(0, 9).map((x) => <i style={`background:${typeColors[x]}`}></i>)}</span>}
+          <span><b>{t.name}</b><small>{t.text}</small></span>
+        </a>
+      ))}
+    </div>
   </section>
-
-  <div class="tiles">
-    {tiles.map((t) => (
-      <a href={t.href} class="tile">
-        {t.icon ? <img src={ITEM + t.icon + '.png'} alt="" width="48" height="48" />
-          : <span class="mini">{TYPES.slice(0, 9).map((x) => <i style={`background:${typeColors[x]}`}></i>)}</span>}
-        <span><b>{t.name}</b><small>{t.text}</small></span>
-      </a>
-    ))}
-  </div>
 
   <div class="about">
     <p>ARdex is the Aeron Region's Pokémon database and toolkit. Every Pokémon, move, ability and item has its own page with stats, type matchups and full movepools, plus where it spawns in Cobbleverse {meta.cobbleverse}, read straight from the pack's own files. When you're ready to battle, the Teambuilder imports and exports Showdown sets, the coverage checker shows what your team can't hit, and VGC usage shows what's being played on the Showdown ladder, in Smogon tiers and at official majors, refreshed every week.</p>
@@ -86,9 +85,9 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
 <style>
   /* 50vw includes the scrollbar: clip the few px it adds so the homepage never scrolls sideways (on html: clip on body still let the window scroll) */
   :global(html:has(#potd)) { overflow-x: clip; }
-  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 1.6rem 1.25rem 4rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); }
+  .hero { margin: -1.4rem calc(50% - 50vw / var(--z, 1)) 0; padding: 1.6rem 1.25rem 1.6rem; color: #fff; background: linear-gradient(110deg, #3b4049, #23262b); }
   .hero-in { width: min(100%, 1180px); margin: 0 auto; display: grid; grid-template-columns: 1fr 340px; gap: 2rem; align-items: center; }
-  .hero a { color: #fff; }
+  .hero a:not(.tile) { color: #fff; }
   h1 { font-size: 1.45rem; font-weight: 600; margin: 0 0 .3rem; opacity: .95; text-shadow: 0 1px 3px rgb(0 0 0 / .3); }
   .sub { margin: 0 0 1rem; font-size: .95rem; opacity: .85; }
   .big { display: flex; max-width: 580px; background: var(--card); border: 3px solid #07142a; box-shadow: 5px 5px 0 #07142a; position: relative; margin-bottom: 1.3rem; }
@@ -116,7 +115,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
   .pstats :global(.ps i) { height: 7px; background: rgb(255 255 255 / .18); }
   .pstats :global(.ps.tot i) { background: none; }
   .pstats :global(.ps u) { display: block; height: 100%; }
-  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: -2.6rem; position: relative; }
+  .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; width: min(100%, 940px); margin: 1.6rem auto 0; position: relative; } /* inside the hero picture (Grant, 09 DEC 2026: tiles split by the picture's edge looked awkward) */
   .tile { display: flex; gap: .8rem; align-items: center; padding: .9rem 1rem; background: var(--card); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); text-decoration: none; color: var(--ink); transition: transform .08s, box-shadow .08s; }
   .tile:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--shadow); color: var(--ink); }
   .tile img { width: 48px; height: 48px; image-rendering: pixelated; margin: -4px; flex: none; }
@@ -130,7 +129,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
   @media (prefers-reduced-motion: reduce) { .pa img { animation: none; } }
   @media (max-width: 960px) { .hero-in { grid-template-columns: 1fr; } .pa img { width: 220px; height: 220px; } .tiles { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 520px) {
-    .hero { padding: 1.6rem 1rem 4rem; min-height: 0; }
+    .hero { padding: 1.6rem 1rem 1.2rem; min-height: 0; }
     .tiles { grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: .6rem; }
     .tile b { white-space: nowrap; font-size: .95rem; } .tile .mini { flex: none; transform: scale(.8); }
     .tile { padding: .6rem; gap: .5rem; } .tile img { width: 36px; height: 36px; } .tile small { display: none; }
