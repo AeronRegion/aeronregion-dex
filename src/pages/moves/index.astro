@@ -2,12 +2,21 @@
 import Base from '../../layouts/Base.astro';
 import Type from '../../components/Type.astro';
 import Cat from '../../components/Cat.astro';
-import { moves, moveUrl } from '../../lib/data';
+import { moves, moveUrl, species, speciesById } from '../../lib/data';
+import learnData from '../../data/learn.json';
 import { TYPES } from '../../lib/types';
 const catOrder: Record<string, number> = { Physical: 0, Special: 1, Status: 2 };
 const TAGS = ['Multi-hit', 'Priority', 'Negative priority', 'Spread', 'Contact', 'Sound', 'Punch', 'Bite', 'Slicing', 'Pulse', 'Ball / bomb', 'Wind', 'Healing', 'Draining', 'Recoil', 'High crit', 'Pivot (switches out)', 'Two-turn', 'Secondary effect'];
 // any other tag in the data (Let's Go exclusive, Z-Move, Max Move…) also gets an option, so every tag link filters
 TAGS.push(...[...new Set(moves.flatMap((m) => m.tags))].filter((t) => !TAGS.includes(t)).sort());
+// Signature moves (Grant, 11 DEC 2026): learned by one evolution family only (event-only learners don't count)
+const familyOf = (sid: string) => { const sp = speciesById.get(sid); return sp?.evo?.[0]?.[0]?.num ?? sp?.num ?? sid; };
+const fams = new Map<string, Set<unknown>>();
+for (const [sid, ls] of Object.entries(learnData as Record<string, [string, string[]][]>)) {
+  for (const [mid, src] of ls) if (src.some((c) => c[1] !== 'S')) (fams.get(mid) ?? fams.set(mid, new Set()).get(mid)!).add(familyOf(sid));
+}
+const sig = new Set([...fams].filter(([, f]) => f.size === 1).map(([m]) => m));
+TAGS.splice(0, 0, 'Signature');
 const list = [...moves].sort((a, b) => catOrder[a.cat] - catOrder[b.cat] || a.name.localeCompare(b.name));
 ---
 <Base title="Pokémon moves list" description="Every move with type, category, power, accuracy, PP, priority and target.">
@@ -22,7 +31,7 @@ const list = [...moves].sort((a, b) => catOrder[a.cat] - catOrder[b.cat] || a.na
     <thead><tr><th data-sort="text">Move</th><th data-sort="text">Type</th><th data-sort="num" class="sorted asc">Cat.</th><th data-sort="num">Power</th><th data-sort="num">Acc</th><th data-sort="num">PP</th><th data-sort="num" class="pri">Priority</th><th data-sort="text">Target</th><th>Effect</th></tr></thead>
     <tbody>
       {list.map((m) => (
-        <tr data-q={`${m.name} ${m.short}`.toLowerCase()} data-t={m.type} data-g={m.tags.join('|')}>
+        <tr data-q={`${m.name} ${m.short}`.toLowerCase()} data-t={m.type} data-g={[...m.tags, ...(sig.has(m.id) ? ['Signature'] : [])].join('|')}>
           <td><a href={moveUrl(m)}>{m.name}</a></td>
           <td data-v={m.type}><Type type={m.type} small /></td>
           <td data-v={catOrder[m.cat]}><Cat cat={m.cat} /></td>

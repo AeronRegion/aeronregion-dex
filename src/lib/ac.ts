@@ -31,8 +31,14 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
     const room = document.documentElement.clientWidth - input.getBoundingClientRect().left - 8;
     box.style.width = (rich ? Math.max(input.offsetWidth, Math.min(640, room)) : Math.max(input.offsetWidth, 260)) + 'px';
     // a short box near the right edge (the header search): open the list leftwards so it stays on screen
+    const vw = document.documentElement.clientWidth;
+    if (parseFloat(box.style.width) > vw - 16) box.style.width = (vw - 16) + 'px';
     const w = box.offsetWidth || parseFloat(box.style.width);
     if (w > input.offsetWidth && (input.id === 'find' || room < w)) box.style.left = (input.offsetLeft + input.offsetWidth - w) + 'px';
+    // never past either edge of the window (phones: the header search sits at the left, so opening leftwards cut the list off; Grant, 11 DEC 2026)
+    const r = box.getBoundingClientRect(), z = r.width / (box.offsetWidth || r.width || 1);
+    if (r.left < 8) box.style.left = (parseFloat(box.style.left) + (8 - r.left) / z) + 'px';
+    else if (r.right > vw - 8) box.style.left = (parseFloat(box.style.left) - (r.right - vw + 8) / z) + 'px';
   };
   const render = () => {
     // entries that are pages (the header search) are real links, so middle-click / Ctrl+click opens them in a new tab
