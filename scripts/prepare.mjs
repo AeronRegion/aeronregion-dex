@@ -7,6 +7,7 @@ import { Dex } from '@pkmn/dex';
 import { parse } from 'csv-parse/sync';
 import fs from 'node:fs';
 import { megaMap } from './megamap.mjs';
+import { applyTextFixes } from './text-fixes.mjs';
 
 const CACHE = '.cache';
 const OUT = 'src/data';
@@ -260,6 +261,8 @@ const abilities = Dex.abilities.all().filter((a) => a.exists && a.num > 0 && !['
   id: a.id, name: a.name, gen: a.gen, desc: a.desc || a.shortDesc, short: a.shortDesc || a.desc,
   holders: holdersOf(a),
 })).sort((a, b) => a.name.localeCompare(b.name));
+// checked text/number fixes (src/data/*-effects.json), so every page and tb.json shows the corrected text
+applyTextFixes({ abilities, moves, items });
 const write = (n, d) => fs.writeFileSync(`${OUT}/${n}.json`, JSON.stringify(d));
 write('species', out); write('abilities', abilities); write('moves', moves); write('items', items); write('learn', learn); write('learnedBy', learnedBy);
 // names for the header search box

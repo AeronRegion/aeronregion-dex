@@ -1,0 +1,111 @@
+{
+ "diveball": {
+  "effect": "Catches Pokémon that live in water with 3.5x the rate of a Poké Ball.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): 3.5x on Pokémon in water"
+ },
+ "duskball": {
+  "effect": "Catches Pokémon at night or in caves with 3x the rate of a Poké Ball.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): 3x (3.5x was Gen IV-VI)"
+ },
+ "grepaberry": {
+  "desc": "When used on a Pokémon, lowers its Sp. Def EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers Sp. Def EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "hondewberry": {
+  "desc": "When used on a Pokémon, lowers its Sp. Atk EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers Sp. Atk EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "kelpsyberry": {
+  "desc": "When used on a Pokémon, lowers its Attack EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers Attack EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "lureball": {
+  "effect": "Works better on Pokémon hooked while fishing (4x in Sword / Shield and Scarlet / Violet).",
+  "why": "Bulbapedia: 3x in Gen II/IV, 5x Gen VII, 4x Gen VIII-IX; PokéAPI's text was the Gen II value"
+ },
+ "machobrace": {
+  "desc": "Doubles the EVs the holder earns from battles, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Showdown's text left out the main effect (double EVs); PokemonDB: promotes strong growth but lowers Speed"
+ },
+ "metalpowder": {
+  "effect": null,
+  "why": "PokéAPI's text (Defense and Sp. Def +50%) is outdated; it doubles Ditto's Defense (Showdown, PokemonDB 'Increases Defense')"
+ },
+ "nestball": {
+  "effect": "Works better on lower-level wild Pokémon, up to 4x the rate of a Poké Ball at level 1.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): up to 4x for low levels (Gen VIII+)"
+ },
+ "netball": {
+  "effect": "Catches Water- and Bug-type Pokémon with 3.5x the rate of a Poké Ball.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): 3.5x (3x before Gen VII)"
+ },
+ "pomegberry": {
+  "desc": "When used on a Pokémon, lowers its HP EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers HP EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "poweranklet": {
+  "desc": "The holder gains 8 extra Speed EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "powerband": {
+  "desc": "The holder gains 8 extra Sp. Def EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "powerbelt": {
+  "desc": "The holder gains 8 extra Defense EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "powerbracer": {
+  "desc": "The holder gains 8 extra Attack EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "powerlens": {
+  "desc": "The holder gains 8 extra Sp. Atk EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "powerweight": {
+  "desc": "The holder gains 8 extra HP EVs whenever it earns EVs from a battle, but its Speed is halved in battle.",
+  "effect": null,
+  "why": "Bulbapedia (Power Weight): 8 EVs from Gen VII on (4 before); Showdown's text left out the EV gain and PokéAPI's says 4"
+ },
+ "qualotberry": {
+  "desc": "When used on a Pokémon, lowers its Defense EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers Defense EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "quickball": {
+  "effect": "Catches wild Pokémon with 5x the rate of a Poké Ball on the first turn of a battle.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): 5x on the first turn"
+ },
+ "rarebone": {
+  "desc": "A valuable bone to sell at shops. In battle its only use is being thrown with Fling (100 power).",
+  "why": "'No competitive use' is not an effect description; PokemonDB: can be sold for a high price"
+ },
+ "repeatball": {
+  "effect": "Catches Pokémon already registered in the Pokédex with 3.5x the rate of a Poké Ball.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): 3.5x (3x before Gen VII)"
+ },
+ "souldew": {
+  "effect": null,
+  "why": "PokéAPI's text (Sp. Atk and Sp. Def x1.5) is the Gen III-VI effect; since Gen VII it boosts Psychic and Dragon moves 1.2x (PokemonDB, Showdown)"
+ },
+ "tamatoberry": {
+  "desc": "When used on a Pokémon, lowers its Speed EVs by 10 and raises its friendship. It does nothing when held in battle.",
+  "effect": null,
+  "why": "PokemonDB and PokéAPI: lowers Speed EVs by 10 and raises friendship; Showdown's text only covers battle, where it does nothing"
+ },
+ "timerball": {
+  "effect": "The catch rate rises the more turns have passed, up to 4x the rate of a Poké Ball.",
+  "why": "PokéAPI's text gives older-game catch rates; PokemonDB / Bulbapedia (Gen VII+): rises each turn up to 4x"
+ }
+}

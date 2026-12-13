@@ -1,0 +1,109 @@
+{
+ "zippyzap": {
+  "power": 50,
+  "pp": 15,
+  "maxpp": 24,
+  "desc": "Usually goes first (+2 priority) and always lands a critical hit.",
+  "short": "Goes first. Always lands a critical hit.",
+  "tags": [
+   "Let's Go exclusive",
+   "Priority",
+   "Contact",
+   "Always crits"
+  ],
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 50 power, 100% accuracy, 15 PP, +2 priority and a guaranteed critical hit (no evasion boost). Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "sizzlyslide": {
+  "power": 90,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "buzzybuzz": {
+  "power": 90,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "bouncybubble": {
+  "power": 90,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "glitzyglow": {
+  "power": 90,
+  "acc": 100,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "baddybad": {
+  "power": 90,
+  "acc": 100,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "freezyfrost": {
+  "power": 90,
+  "acc": 100,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "sappyseed": {
+  "power": 90,
+  "acc": 100,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "sparklyswirl": {
+  "power": 90,
+  "acc": 100,
+  "pp": 15,
+  "maxpp": 24,
+  "why": "Serebii Let's Go attackdex (attackdex-sm) and PokemonDB move list: in Let's Go, the only games with this move, it has 90 power, 100% accuracy, 15 PP. Showdown's numbers are the unused Sword/Shield data values."
+ },
+ "behemothbash": {
+  "desc": "Deals double damage to a Dynamaxed target. Dynamax only exists in Sword / Shield, so in other games it has no extra effect.",
+  "short": "Double damage to a Dynamaxed target (Sword / Shield).",
+  "why": "Showdown's gen 9 text says 'No additional effect' because Dynamax is gone; PokemonDB and Bulbapedia: damage doubles against a Dynamaxed target"
+ },
+ "behemothblade": {
+  "desc": "Deals double damage to a Dynamaxed target. Dynamax only exists in Sword / Shield, so in other games it has no extra effect.",
+  "short": "Double damage to a Dynamaxed target (Sword / Shield).",
+  "why": "same as Behemoth Bash"
+ },
+ "dynamaxcannon": {
+  "desc": "Deals double damage to a Dynamaxed target. Dynamax only exists in Sword / Shield, so in other games it has no extra effect.",
+  "short": "Double damage to a Dynamaxed target (Sword / Shield).",
+  "why": "same as Behemoth Bash"
+ },
+ "splash": {
+  "desc": "Does nothing.",
+  "short": "Does nothing.",
+  "why": "'No competitive use' is not an effect description (PokemonDB: 'Doesn't do ANYTHING')"
+ },
+ "celebrate": {
+  "desc": "Does nothing in battle: the Pokémon congratulates you.",
+  "short": "Does nothing.",
+  "why": "'No competitive use' is not an effect description"
+ },
+ "holdhands": {
+  "desc": "Does nothing in battle. Fails if there is no ally next to the user.",
+  "short": "Does nothing. Needs an adjacent ally.",
+  "why": "'No competitive use' is not an effect description"
+ },
+ "happyhour": {
+  "desc": "Doubles the prize money from the battle. It has no other effect.",
+  "short": "Doubles prize money from the battle.",
+  "why": "'No competitive use' is not an effect description; PokemonDB: doubles prize money from trainer battles"
+ },
+ "nihillight": {
+  "desc": "Hits all adjacent foes and ignores their stat changes (Defense, Sp. Def and evasion boosts). It also hits Fairy-type Pokémon, even though it is a Dragon-type move.",
+  "short": "Ignores the targets' stat changes; hits Fairy types. Hits foes.",
+  "why": "Showdown has no text for this new move; Bulbapedia: ignores any stat changes affecting its targets and ignores the Fairy type's immunity to Dragon moves (Showdown data: ignoreDefensive, ignoreEvasion, ignoreImmunity Dragon)"
+ }
+}
