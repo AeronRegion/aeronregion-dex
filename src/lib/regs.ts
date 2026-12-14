@@ -4,7 +4,7 @@ import { speciesById, moveById, abilityByName, itemByName } from './data';
 import { formats as usageFormats } from './usage';
 
 export type Reg = {
-  id: string; group: string; name: string; when: string | null; showdown: string; game: 'sv' | 'champions';
+  id: string; group: string; name: string; when: string | null; showdown: string; game: 'sv' | 'champions' | 'natdex';
   gameType: string; level: number; teamSize: number; picked: number | null; pickRule: string | null;
   speciesClause: boolean; itemClause: boolean; restrictedMax: number; restricted: string[];
   pool: string[]; legal: string[]; items: string[]; megaBans: string[]; megas: string[]; banned: string[]; banMoves: string[]; banAbilities: string[]; banItems: string[];
@@ -26,7 +26,7 @@ export const it = (name: string) => itemByName.get(name) ?? null;
 /** Only names ARdex knows (cosmetic forms like Pikachu-Kalos or Arceus-Fire are covered by their base). */
 export const known = (names: string[]) => names.map(sp).filter(Boolean) as any[];
 
-export const GAME = { sv: 'Scarlet & Violet', champions: 'Pokémon Champions' } as const;
+export const GAME = { sv: 'Scarlet & Violet', champions: 'Pokémon Champions', natdex: 'National Dex' } as const;
 export const battleLabel = (r: Reg) => `${r.gameType === 'doubles' ? 'Doubles' : 'Singles'}, ${r.picked ? `bring ${r.teamSize} pick ${r.picked}` : `${r.teamSize}v${r.teamSize}`}`;
 
 // Pokédex limits worth spelling out (the pool already applies them)

@@ -18,7 +18,7 @@ import { vgcRegs } from '../lib/regs';
         <option value="champ">Pokémon Champions (Stat Points)</option>
         <optgroup label="S/V Singles">{['ou:OU', 'ubers:Ubers', 'uu:UU', 'ru:RU', 'nu:NU', 'pu:PU', 'zu:ZU', 'lc:LC', 'mono:Monotype', 'ag:Anything Goes'].map((x) => <option value={'sv-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         <optgroup label="S/V Doubles">{['ou:Doubles OU', 'ubers:Doubles Ubers', 'uu:Doubles UU', 'lc:Doubles LC'].map((x) => <option value={'dbl-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
-        <optgroup label="National Dex">{['ou:National Dex', 'ubers:National Dex Ubers', 'uu:National Dex UU', 'mono:National Dex Monotype', 'ag:National Dex AG'].map((x) => <option value={'nd-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
+        <optgroup label="National Dex">{['ou:National Dex', 'ubers:National Dex Ubers', 'uu:National Dex UU', 'ru:National Dex RU', 'mono:National Dex Monotype', 'ag:National Dex AG'].map((x) => <option value={'nd-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         {[...new Set(vgcRegs.map((r) => r.group))].map((g) => <optgroup label={g}>{vgcRegs.filter((r) => r.group === g).map((r) => <option value={r.id}>{r.name}</option>)}</optgroup>)}
         <optgroup label="AR events" id="fmtev"></optgroup>
         <optgroup label="Movepools by game">{[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}</optgroup>
@@ -299,7 +299,7 @@ import { vgcRegs } from '../lib/regs';
         const f0 = team().fmt, f = f0.startsWith('ev:') ? (evTier.get(f0) ?? f0) : f0, [fam, t] = f.split('-'); // an AR event sorts by its own tier list (Doubles UU -> Doubles tiers), not Singles (Grant, 07 DEC 2026)
         if (fam === 'sv') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU', nu: 'NU', pu: 'PU', zu: 'ZU', lc: 'LC' }[t] ?? 'AG'; return { field: tb.tSV, order: SV_ORDER, legalFrom: SV_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
         if (fam === 'dbl') { const from = { ubers: 'DUber', ou: 'DOU', uu: 'DUU', lc: 'LC' }[t] ?? 'DUber'; return { field: tb.tD, order: D_ORDER, legalFrom: D_ORDER.indexOf(from), lcOnly: t === 'lc' }; }
-        if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
+        if (fam === 'nd') { const from = { ag: 'AG', ubers: 'Uber', ou: 'OU', mono: 'OU', uu: 'UU', ru: 'RU' }[t] ?? 'AG'; return { field: tb.tND, order: ND_ORDER, legalFrom: ND_ORDER.indexOf(from), lcOnly: false }; }
         return { field: tb.tiers, order: [...SV_ORDER, 'Illegal'], legalFrom: 0, lcOnly: false };
       })();
       const tierOf = (x: number) => ctx.field?.[x] ?? tb.tiers?.[x] ?? '';

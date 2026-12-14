@@ -40,6 +40,9 @@ const F = [
     .map(([k, n]) => ({ id: `sm-${k}`, group: 'Smogon singles', name: n, showdown: `gen9${k}`, pool: k === 'lc' ? ['Obtainable', 'Little Cup', 'Adjust Level = 5'] : ['Obtainable', 'Max Level = 100'] })),
   ...[['doublesou', 'Doubles OU'], ['doublesubers', 'Doubles Ubers'], ['doublesuu', 'Doubles UU'], ['doubleslc', 'Doubles LC'], ['2v2doubles', '2v2 Doubles']]
     .map(([k, n]) => ({ id: `sm-${k}`, group: 'Smogon doubles', name: n, showdown: `gen9${k}`, pool: k === 'doubleslc' ? ['Obtainable', 'Little Cup', 'Adjust Level = 5'] : ['Obtainable', 'Max Level = 100'] })),
+  // National Dex (Grant, 14 DEC 2026: build for a National Dex RU tournament): past Pokémon, items and Megas allowed
+  ...[['nationaldex', 'National Dex OU'], ['nationaldexuu', 'National Dex UU'], ['nationaldexru', 'National Dex RU'], ['nationaldexdoubles', 'National Dex Doubles']]
+    .map(([k, n]) => ({ id: `nd-${k.replace('nationaldex', '') || 'ou'}`, group: 'National Dex', name: n, showdown: `gen9${k}`, natdex: true, pool: ['Obtainable', 'NatDex Mod', 'Max Level = 100'] })),
   ...[['ou', 'Champions OU'], ['uu', 'Champions UU'], ['doublesou', 'Champions Doubles OU']]
     .map(([k, n]) => ({ id: `ch-${k}`, group: 'Smogon: Pokémon Champions', name: n, showdown: `[Gen 9 Champions] ${n.replace('Champions ', '')}`, mod: 'champions', pool: ['Obtainable'] })),
 ];
@@ -107,7 +110,7 @@ for (const f of F) {
   for (const sp of dex.species.all()) {
     if (!sp.exists || !sp.isMega && !/-Mega/.test(sp.name) || sp.isNonstandard && sp.isNonstandard !== 'Past' && !String(fmt.mod).startsWith('champions')) continue;
     const stone = sp.requiredItem; if (!stone) continue;
-    const it = dex.items.get(stone); if (!it.exists || it.isNonstandard) continue;
+    const it = dex.items.get(stone); if (!it.exists || it.isNonstandard && !(f.natdex && it.isNonstandard === 'Past')) continue;
     const base = dex.species.get(typeof sp.battleOnly === 'string' ? sp.battleOnly : sp.baseSpecies);
     if (!pool.includes(base.name)) continue;
     if (legalUnder(vMain, base, it.name) === true) megas.push(sp.name);
@@ -120,13 +123,13 @@ for (const f of F) {
   const banAbilities = dex.abilities.all().filter((a) => std(a) && a.num > 0 && rt.isBanned(`ability:${a.id}`)).map((a) => a.name).sort();
   const banItems = dex.items.all().filter((i) => std(i) && rt.isBanned(`item:${i.id}`)).map((i) => i.name).sort();
   const megaBans = [...stoneBans].filter((n) => !banItems.includes(n)).sort(); // stones whose Mega is above this tier
-  const items = dex.items.all().filter((i) => !i.isNonstandard && !i.isPokeball && i.num > 0 || i.isNonstandard === null && i.megaStone).map((i) => i.name).sort();
+  const items = dex.items.all().filter((i) => (!i.isNonstandard || f.natdex && i.isNonstandard === 'Past') && !i.isPokeball && i.num > 0 || i.isNonstandard === null && i.megaStone).map((i) => i.name).sort();
   // explicit banlist / clauses as written by Showdown (for the rules text)
   const rules = [...rt.keys()].filter((k) => !/^[-+*!]/.test(k)).map((k) => { const r = dex.formats.get(k); return r.exists && !SKIP.has(r.name) ? { name: r.name, desc: r.desc ?? '' } : null; }).filter(Boolean);
   const pickRule = rt.pickedTeamSize ? `Bring ${rt.maxTeamSize}, pick ${rt.pickedTeamSize}` : null;
   const entry = {
     id: f.id, group: f.group, name: f.name, when: f.when ?? null, showdown: fmt.name.startsWith('[ARGEN') ? f.showdown : fmt.name,
-    game: String(fmt.mod).startsWith('champions') ? 'champions' : 'sv',
+    game: String(fmt.mod).startsWith('champions') ? 'champions' : f.natdex ? 'natdex' : 'sv',
     gameType: fmt.gameType ?? 'singles', level, teamSize: rt.maxTeamSize, picked: rt.pickedTeamSize ?? null, pickRule,
     speciesClause: rt.has('speciesclause'), itemClause: rt.has('itemclause'),
     restrictedMax: limit, restricted,
