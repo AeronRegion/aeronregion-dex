@@ -949,7 +949,7 @@ import { vgcRegs } from '../lib/regs';
         if (!$('tlist').hidden) drawList();
       });
       // AR events from events.aeronregion.net: upcoming first, then past; each limits the list to its legal Pokémon
-      fetch(`${API}/api/dex/events`).then((r) => r.json()).then((d) => {
+      fetch(`${API}/api/dex/events`, { credentials: "include" }).then((r) => r.json()).then((d) => {
         const byName = new Map(idx.species.map((s, i) => [s[1], i]));
         for (const e of d.events) if (e.tier) evTier.set('ev:' + e.slug, e.tier);
         for (const e of d.events) if (e.banned) evWhy.set('ev:' + e.slug, { banned: new Set(e.banned.map((n: string) => byName.get(n)).filter((x: any) => x != null)), notIn: e.notIn ?? null });
