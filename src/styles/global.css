@@ -316,8 +316,7 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
   table.data th, table.data td { white-space: nowrap !important; }
   table.data .col-effect, table.data .col-move, table.data .col-name, table.data .col-ability, table.data .col-item, table.data .col-pokemon-2 { white-space: normal !important; }
   table.data .col-effect { min-width: 9rem; font-size: .74rem; }
-  table.data .col-target, table.data .col-ev-yield, table.data .col-gen, table.data .col-fling { display: none !important; }
-  table.data:has(.col-effect) .col-priority { display: none !important; }
+  table.dextable .col-ev-yield { display: none !important; } /* the Pokédex list (Grant's reference for phones): only # and EV yield drop */
   table.data .col-total, table.data .col-hp, table.data .col-atk, table.data .col-def, table.data .col-spa, table.data .col-spd, table.data .col-spe { padding-left: .12rem !important; padding-right: .12rem !important; font-size: .72rem; }
 }
 /* phones, round two: everything fits without sideways scrolling */
@@ -336,7 +335,6 @@ html[data-theme='dark'] #ed input.evr::-moz-range-progress { background: #4ea3f0
   table.data .col-effect { min-width: 6.5rem !important; }
   table.data .col-num { display: none !important; }
   table.data th { font-size: .66rem !important; }
-  table.moves-list .col-effect, table.data:has(.col-priority):has(.col-effect) .col-effect { display: none !important; }
   /* region jump bar: not sticky under the tall phone header */
   .jump { position: static !important; border-width: 1px !important; }
 }
@@ -508,9 +506,8 @@ html[data-theme='dark'] #ed.sd .detbox, html[data-theme='dark'] #ed.sd .c-sum, h
 table.data td:has(> small.hx) { position: relative; white-space: nowrap; }
 table.data small.hx { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); font-size: .62rem; font-weight: 600; color: var(--ink-soft); line-height: 1; white-space: nowrap; pointer-events: none; }
 @media (max-width: 640px) { table.data small.hx { top: 2px; transform: none; font-size: .5rem; } }
-/* phones: PP is dropped so Priority fits */
+/* phones: every column stays (Grant, 14 DEC 2026: show all data like the Pokédex); Priority shortened to Pri */
 @media (max-width: 640px) {
-  table.data .col-pp { display: none !important; }
   table.data .col-priority { display: table-cell !important; font-size: .68rem; }
   table.data th.col-priority { font-size: 0 !important; } table.data th.col-priority::after { content: 'Pri'; font-size: .66rem; }
 }
@@ -606,3 +603,56 @@ html[data-theme='dark'] svg image[href$='move-physical.png'] { filter: drop-shad
 .skip { position: absolute; left: .5rem; top: -4rem; z-index: 100; background: #1d2b3a; color: #fff; padding: .6rem 1rem; font-weight: 700; text-decoration: none; }
 .skip:focus { top: .5rem; }
 main:focus { outline: none; }
+/* phones: tables with more columns than fit get a second line per row for the long text (Grant, 14 DEC 2026: show all data like the Pokédex, nothing hidden).
+   Line 1 keeps the short columns lined up row to row (fixed widths); line 2 holds Target / Effect / Note. */
+@media (max-width: 640px) {
+  table#mv { display: block !important; }
+  #mv thead, #mv tbody { display: block; }
+  #mv tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 86px 27px 36px 32px 26px 28px; align-items: center; border-bottom: 1px solid var(--line); }
+  #mv thead tr { border-bottom: 2px solid var(--ink) !important; }
+  #mv th, #mv td { border-bottom: 0 !important; min-width: 0 !important; }
+  #mv .col-target, #mv .col-effect { padding-top: 0 !important; align-self: start; }
+  #mv th.col-target, #mv th.col-effect { padding-top: 0 !important; padding-bottom: .2rem !important; }
+  #mv .col-target { grid-column: 1; color: var(--ink-soft); font-size: .7rem !important; white-space: normal !important; }
+  #mv .col-effect { grid-column: 2 / -1; font-size: .74rem !important; line-height: 1.3; }
+  #mv td.col-target, #mv td.col-effect { padding-bottom: .35rem !important; }
+  #mv tr > :nth-child(3) { text-align: center; }
+  #mv tr > :nth-child(n+4):nth-child(-n+7) { text-align: right; }
+}
+@media (max-width: 640px) {
+  /* Abilities list: a little tighter so Pokémon and Gen fit */
+  #ab th, #ab td { padding-left: .15rem !important; padding-right: .15rem !important; }
+  /* Pokémon page Usage: Source and When wrap instead of being dropped */
+  table.data.ustat th, table.data.ustat td { white-space: normal !important; font-size: .72rem !important; }
+  table.data.ustat td.n { white-space: nowrap !important; }
+  /* Formats & regulations: Played and Battle wrap instead of being dropped */
+  table.data.fmts { table-layout: auto !important; }
+  table.data.fmts th, table.data.fmts td { white-space: normal !important; overflow: visible !important; text-overflow: clip !important; width: auto !important; font-size: .72rem !important; }
+  /* Mega Evolutions: line 1 = icon, name, type, six stats, total (like the Pokédex); line 2 = Ability and Mega Stone */
+  table#megas { display: block !important; }
+  #megas thead, #megas tbody { display: block; }
+  #megas tr:not([hidden]) { display: grid; grid-template-columns: 30px minmax(0, 1fr) 84px repeat(6, 23px) 28px; align-items: center; border-bottom: 1px solid var(--line); }
+  #megas thead tr { border-bottom: 2px solid var(--ink) !important; }
+  #megas th, #megas td { border-bottom: 0 !important; min-width: 0 !important; }
+  #megas .col-ability, #megas .col-mega-stone { order: 1; padding-top: 0 !important; font-size: .72rem !important; }
+  #megas .col-ability { grid-column: 1 / 3; } #megas .col-mega-stone { grid-column: 3 / -1; }
+  #megas tr > :nth-child(n+7) { text-align: right; padding-left: 0 !important; padding-right: 1px !important; font-size: .68rem !important; }
+  /* G-Max Moves: line 1 = icon, Pokémon, G-Max Move, Type; line 2 = Effect and Replaces */
+  table.data.dgm { display: block !important; }
+  .dgm thead, .dgm tbody { display: block; }
+  .dgm tr:not([hidden]) { display: grid; grid-template-columns: 30px minmax(0, 1fr) minmax(0, 1fr) 86px; align-items: center; border-bottom: 1px solid var(--line); }
+  .dgm thead tr { border-bottom: 2px solid var(--ink) !important; }
+  .dgm th, .dgm td { border-bottom: 0 !important; min-width: 0 !important; }
+  .dgm .col-effect { grid-column: 1 / 4; padding-top: 0 !important; }
+  .dgm .col-replaces { grid-column: 4; padding-top: 0 !important; font-size: .72rem !important; white-space: normal !important; }
+  /* Status pages, moves that cause it: line 1 = Move, Type, Cat, Pow, Acc, Chance; line 2 = Note (only when there is one) */
+  table.data.smv { display: block !important; }
+  .smv thead, .smv tbody { display: block; }
+  .smv tr:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) 86px 30px 30px 30px 56px; align-items: center; border-bottom: 1px solid var(--line); }
+  .smv thead tr { border-bottom: 2px solid var(--ink) !important; }
+  .smv th, .smv td { border-bottom: 0 !important; min-width: 0 !important; }
+  .smv tr > :nth-child(3) { text-align: center; } .smv tr > :nth-child(n+4):nth-child(-n+6) { text-align: right; font-size: .72rem !important; padding-left: 0 !important; }
+  .smv .col-note { grid-column: 1 / -1; padding-top: 0 !important; white-space: normal !important; font-size: .72rem !important; }
+  .smv td.col-note:empty { display: none !important; }
+}
+.dgm a.mon { border: 0 !important; background: none !important; } /* the Teambuilder's .mon box style must not frame G-Max Pokémon names */
