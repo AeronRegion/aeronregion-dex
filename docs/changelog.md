@@ -167,3 +167,4 @@
 - 14 DEC 2026: Pokémon by color page (/colors/, Pokémon > More lists): Pokédex colors from Bulbapedia's list with form colors, Normal/Shiny toggle, Show forms, search; shiny colors estimated from HOME shiny artwork (scripts/colors/, src/data/colors.json).
 - 15 DEC 2026: Shiny colors re-named: clearly colored shiny swatches are named by hue (pale gray-green shiny Grimer was called Gray, now Green); only near-neutral or pale beige swatches use the calibrated namer. 189 shiny colors changed (scripts/colors/rename.py); hand fixes kept.
 - 15 DEC 2026: Pokémon by color tiles use HOME artwork (normal/shiny; the art the shiny colors were read from), pixel sprite as fallback (Grant: easier to see).
+- 15 DEC 2026: Pokémon by color: Normal/Shiny toggle and shiny labels removed (Grant: shiny colors only for AR Events). Shiny colors stay in src/data/colors.json (`s`) because AR Events color draws read them.

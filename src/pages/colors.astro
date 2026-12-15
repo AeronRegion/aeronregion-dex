@@ -1,5 +1,5 @@
 ---
-// Pokémon by color: Pokédex colors (Bulbapedia's list, forms included) and estimated shiny colors.
+// Pokémon by color: Pokédex colors (Bulbapedia's list, forms included). Shiny colors stay in colors.json for AR Events color draws only (Grant, 15 DEC 2026: removed from ARdex).
 import Base from '../layouts/Base.astro';
 import { species, pokeUrl, formLabel } from '../lib/data';
 import colorData from '../data/colors.json';
@@ -12,17 +12,16 @@ const col = colorData as Record<string, { c: string; s: string }>;
 const list = species.filter((s) => col[s.id] && s.art && !/Gmax|Totem/.test(s.forme ?? '')).sort((a, b) => a.num - b.num);
 const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => col[s.id][k] === c && (forms || !s.forme)).length;
 ---
-<Base title="Pokémon by color" description="Every Pokémon by its Pokédex color (Red, Blue, Yellow, Green, Black, Brown, Purple, Gray, White, Pink), forms included, plus shiny colors.">
+<Base title="Pokémon by color" description="Every Pokémon by its Pokédex color (Red, Blue, Yellow, Green, Black, Brown, Purple, Gray, White, Pink), forms included.">
   <h1 id="h">Pokémon by color</h1>
-  <p class="note">Each Pokémon's Pokédex color, the one the games use for the Pokédex color search (list from <a href="https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_color">Bulbapedia</a>; forms with their own color are listed separately). Shiny colors are not official: they are read from each Pokémon's HOME shiny artwork, so a few may be arguable.</p>
+  <p class="note">Each Pokémon's Pokédex color, the one the games use for the Pokédex color search (list from <a href="https://bulbapedia.bulbagarden.net/wiki/List_of_Pok%C3%A9mon_by_color">Bulbapedia</a>; forms with their own color are listed separately).</p>
   <div class="controls">
-    <div class="seg" id="kind"><button type="button" data-v="c" aria-pressed="true">Normal</button><button type="button" data-v="s" aria-pressed="false">Shiny</button></div>
     <label class="check"><input type="checkbox" id="forms" /> Show forms</label>
     <input class="field" id="q" type="search" placeholder="Search…" aria-label="Search Pokémon" />
   </div>
   <div class="cpick" id="pick">
     {COLORS.map((c) => (
-      <button type="button" data-c={c} aria-pressed={c === 'Red' ? 'true' : 'false'} data-n={JSON.stringify({ c: count('c', c, false), s: count('s', c, false), cf: count('c', c, true), sf: count('s', c, true) })}>
+      <button type="button" data-c={c} aria-pressed={c === 'Red' ? 'true' : 'false'} data-n={JSON.stringify({ c: count('c', c, false), cf: count('c', c, true) })}>
         <span class="csw" style={`background:${HEX[c]}`}></span><span class="cn">{c}</span><span class="ct"></span>
       </button>
     ))}
@@ -30,20 +29,18 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   <p class="note" id="count"></p>
   <div class="cgrid" id="grid">
     {list.map((s) => (
-      <a class="ctile" href={pokeUrl(s)} data-c={col[s.id].c} data-s={col[s.id].s} data-f={s.forme ? '1' : ''} data-q={`${s.name} ${s.baseSpecies}`.toLowerCase()} data-art={s.art} title={`${s.name}: ${col[s.id].c}, shiny ${col[s.id].s}`} hidden>
-        <img alt="" width="72" height="72" loading="lazy" data-src={`${SPR}/other/home/${s.art}.png`} data-shiny={`${SPR}/other/home/shiny/${s.art}.png`} onerror="this.onerror=null;this.src=this.src.replace('/other/home/','/')" />
+      <a class="ctile" href={pokeUrl(s)} data-c={col[s.id].c} data-f={s.forme ? '1' : ''} data-q={`${s.name} ${s.baseSpecies}`.toLowerCase()} data-art={s.art} title={`${s.name}: ${col[s.id].c}`} hidden>
+        <img alt="" width="72" height="72" loading="lazy" data-src={`${SPR}/other/home/${s.art}.png`} onerror="this.onerror=null;this.src=this.src.replace('/other/home/','/')" />
         <span class="nm">{s.forme ? formLabel(s) : s.name}</span>
-        <span class="other"></span>
       </a>
     ))}
   </div>
   <script>
     const HEX: Record<string, string> = { Red: '#e3350d', Blue: '#3a7bd5', Yellow: '#f2c81e', Green: '#43a047', Black: '#2b2b2b', Brown: '#8b5a2b', Purple: '#8e44ad', Gray: '#9e9e9e', White: '#f4f4f4', Pink: '#f06292' };
     const pick = [...document.querySelectorAll<HTMLButtonElement>('#pick button')];
-    const kindBtns = [...document.querySelectorAll<HTMLButtonElement>('#kind button')];
     const forms = document.getElementById('forms') as HTMLInputElement, q = document.getElementById('q') as HTMLInputElement;
     const tiles = [...document.querySelectorAll<HTMLAnchorElement>('#grid .ctile')];
-    const st = { c: 'Red', k: 'c' as 'c' | 's' };
+    const st = { c: 'Red', k: 'c' as const };
     const run = () => {
       const s = q.value.trim().toLowerCase(); let n = 0;
       for (const t of tiles) {
@@ -51,25 +48,20 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
         t.hidden = !ok;
         if (!ok) continue;
         n++;
-        const img = t.querySelector('img')!, want = st.k === 's' ? img.dataset.shiny! : img.dataset.src!;
+        const img = t.querySelector('img')!, want = img.dataset.src!;
         if (img.getAttribute('src') !== want) img.src = want;
-        // the other color (shiny color on the normal view and the reverse), only when it differs
-        const o = t.dataset[st.k === 'c' ? 's' : 'c']!, el = t.querySelector('.other') as HTMLElement;
-        el.innerHTML = o !== st.c ? `<span class="csw" style="background:${HEX[o]}"></span>${st.k === 'c' ? 'Shiny' : 'Normal'}: ${o}` : '';
       }
       for (const b of pick) { const c = JSON.parse(b.dataset.n!); b.setAttribute('aria-pressed', String(b.dataset.c === st.c)); b.querySelector('.ct')!.textContent = String(c[st.k + (forms.checked ? 'f' : '')]); }
-      for (const b of kindBtns) b.setAttribute('aria-pressed', String(b.dataset.v === st.k));
-      document.getElementById('count')!.textContent = `${n} ${st.k === 's' ? 'shiny ' : ''}${st.c} Pokémon`;
-      document.getElementById('h')!.innerHTML = `${st.c} Pokémon${st.k === 's' ? ' (shiny)' : ''} <span class="kind">(color)</span>`;
-      document.title = `${st.c} ${st.k === 's' ? 'shiny ' : ''}Pokémon | ARdex`;
-      const p = new URLSearchParams(); p.set('color', st.c); if (st.k === 's') p.set('shiny', '1'); if (forms.checked) p.set('forms', '1'); if (s) p.set('q', s);
+      document.getElementById('count')!.textContent = `${n} ${st.c} Pokémon`;
+      document.getElementById('h')!.innerHTML = `${st.c} Pokémon <span class="kind">(color)</span>`;
+      document.title = `${st.c} Pokémon | ARdex`;
+      const p = new URLSearchParams(); p.set('color', st.c); if (forms.checked) p.set('forms', '1'); if (s) p.set('q', s);
       history.replaceState(null, '', `?${p}`);
     };
     const p = new URLSearchParams(location.search);
     const c0 = p.get('color'); if (c0 && pick.some((b) => b.dataset.c === c0)) st.c = c0;
-    if (p.get('shiny')) st.k = 's'; if (p.get('forms')) forms.checked = true; if (p.get('q')) q.value = p.get('q')!;
+    if (p.get('forms')) forms.checked = true; if (p.get('q')) q.value = p.get('q')!;
     for (const b of pick) b.addEventListener('click', () => { st.c = b.dataset.c!; run(); });
-    for (const b of kindBtns) b.addEventListener('click', () => { st.k = b.dataset.v as 'c' | 's'; run(); });
     forms.addEventListener('change', run); q.addEventListener('input', run); run();
   </script>
 </Base>
@@ -91,10 +83,8 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   .ctile:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
   .ctile:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 1px; }
   html[data-theme='dark'] .ctile:hover { background: rgb(255 255 255 / .06); }
-  .ctile img { width: 80px; height: 80px; object-fit: contain; } /* HOME artwork: the art the shiny colors were read from (Grant, 15 DEC 2026: easier to see than pixel sprites) */
+  .ctile img { width: 80px; height: 80px; object-fit: contain; } /* HOME artwork (Grant, 15 DEC 2026: easier to see than pixel sprites) */
   .ctile .nm { font-size: .8rem; font-weight: 600; line-height: 1.15; }
-  .ctile .other { font-size: .7rem; color: var(--ink-soft); display: flex; align-items: center; gap: .2rem; min-height: .9rem; }
-  .ctile .other .csw { width: 9px; height: 9px; }
   .controls .check { display: inline-flex; align-items: center; gap: .3rem; }
   @media (max-width: 640px) {
     .cpick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
