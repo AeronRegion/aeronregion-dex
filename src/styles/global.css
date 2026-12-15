@@ -656,3 +656,9 @@ main:focus { outline: none; }
   .smv td.col-note:empty { display: none !important; }
 }
 .dgm a.mon { border: 0 !important; background: none !important; } /* the Teambuilder's .mon box style must not frame G-Max Pokémon names */
+/* Teambuilder: color filter + your AR event draw (Grant, 15 DEC 2026) */
+.mlist .mtools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .8rem; padding: .3rem .4rem; font-size: .85rem; border-bottom: 1px solid var(--line); }
+.mlist .mtools .mcol { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
+.mlist .mtools select { width: auto; padding: .1rem .3rem; font-size: .85rem; }
+.mlist .mtools .mydraw { color: var(--ink-soft); }
+.mlist .mshiny { font-size: .8em; }

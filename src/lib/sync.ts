@@ -77,8 +77,9 @@ export function syncTeams(opts: { onlyIfDirty?: boolean } = {}): Promise<SyncRes
     // what the account has counts as unedited here (no new u until it's actually changed)
     for (const t of data.teams) if (!t.h) t.h = fp(t);
     const ids = new Set(data.teams.map((t) => t.id));
-    // unsent empty teams stay only if the account has nothing (so a new device doesn't add an empty "Untitled team")
-    const keepLocal = data.teams.length ? [] : s.teams.filter((t) => t && !ids.has(t.id) && blankTeam(t) && !s.send.includes(t));
+    // unsent empty teams stay: one you just made with + New team must not vanish (Grant, 15 DEC 2026: a new team jumped to
+    // another team's Pokémon after the sync). Only the "Untitled team" the page makes by itself (auto) is dropped when the account has teams.
+    const keepLocal = s.teams.filter((t) => t && !ids.has(t.id) && blankTeam(t) && !s.send.includes(t) && !(data.teams.length && t.auto));
     const next = [...data.teams, ...keepLocal];
     const changed = JSON.stringify(next) !== s.raw;
     if (changed) { try { localStorage.setItem(KEY, JSON.stringify(next)); } catch {} }

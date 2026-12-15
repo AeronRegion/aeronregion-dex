@@ -169,3 +169,5 @@
 - 15 DEC 2026: Pokémon by color tiles use HOME artwork (normal/shiny; the art the shiny colors were read from), pixel sprite as fallback (Grant: easier to see).
 - 15 DEC 2026: Pokémon by color: Normal/Shiny toggle and shiny labels removed (Grant: shiny colors only for AR Events). Shiny colors stay in src/data/colors.json (`s`) because AR Events color draws read them.
 - 15 DEC 2026: Teambuilder toolbar: "Team sheet ↗" opens the team as an AR Events VGC-style team sheet (events /sheets/?team=&name=).
+- 2026-12-15: Teambuilder: Color filter (dropdown above the Pokémon list, also a "Brown (color)" filter chip when typing a color). For an AR event you've drawn in (signed in), the list keeps only what your draw allows, the format picker shows "(your draw: …)", other event Pokémon say "Not your draw", and Pokémon that count only when shiny get ✨ and are added as shiny.
+- 2026-12-15: Fix: signed in, a new empty team vanished at the next sync and the editor jumped to another team (so your first Pokémon landed on that team). Unsent empty teams now stay; only the page's own auto-made "Untitled team" is dropped.

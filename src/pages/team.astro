@@ -66,7 +66,7 @@ import { vgcRegs } from '../lib/regs';
     type Tb = { stats: number[][]; tiers: string[]; tSV: string[]; tD: string[]; tND: string[]; items: [string, string, string][]; megas: [string | null, number, number][]; abilities: Record<string, string>; moves: Record<string, [number | null, number | null, number, string]> };
     type Set6 = [number, number, number, number, number, number];
     type Mon = { sp: string; ab: string; item: string; moves: string[]; nature: string; evs: Set6; ivs: Set6; level: number; tera: string; shiny?: boolean; gender?: string; baseAb?: string; skip?: boolean };
-    type Team = { id: string; name: string; fmt: string; mons: Mon[]; u?: number };
+    type Team = { id: string; name: string; fmt: string; mons: Mon[]; u?: number; auto?: number };
 
     const $ = (id: string) => document.getElementById(id)!;
     const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]!));
@@ -88,7 +88,11 @@ import { vgcRegs } from '../lib/regs';
     // Regulations (reg-…) and AR events (ev:<slug>) limit the Pokémon list to what they allow (Grant, 06 DEC 2026)
     const allowed = new Map<string, Set<number>>();
     const evTier = new Map<string, string>(); // AR event -> the format whose tiers it uses (from events.aeronregion.net)
-    const evWhy = new Map<string, { banned: Set<number>; notIn: string | null }>(); // AR event -> why refused Pokémon are out: event bans say "Banned", the rest "Not in DUU" (Grant, 08 DEC 2026)
+    const evWhy = new Map<string, { banned: Set<number>; notIn: string | null; inEvent?: Set<number> }>(); // AR event -> why refused Pokémon are out: event bans say "Banned", the rest "Not in DUU" (Grant, 08 DEC 2026)
+    // Your own draw in an AR event (Grant, 15 DEC 2026: "my account should communicate what I'm able to use"): the list keeps only
+    // what your draw allows; mustShiny = Pokémon that count only when shiny (picked as shiny)
+    const myDraw = new Map<string, { kind: string; kept: string[]; mustShiny: Set<number> }>();
+    let spColor: Record<string, string> = {};
     const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-');
     const learnOf = (i: number) => {
       if (!learnable) { learnable = new Map(); for (const [m, arr] of Object.entries(idx.learn)) for (let k = 0; k < arr.length; k += 2) { const e: [string, number] = [m, arr[k + 1]]; const l = learnable.get(arr[k]); l ? l.push(e) : learnable.set(arr[k], [e]); } }
@@ -256,8 +260,9 @@ import { vgcRegs } from '../lib/regs';
     };
     const sortState: Record<string, { by: string; dir: number } | null> = {};
     // Showdown-style Pokémon filters: type, ability or move chips; a Pokémon must match all of them
-    type Filt = { t: 'type' | 'ability' | 'move' | 'letter'; v: string; label: string };
+    type Filt = { t: 'type' | 'ability' | 'move' | 'letter' | 'color'; v: string; label: string };
     const filters: Filt[] = [];
+    const CLRS = ['Red', 'Blue', 'Yellow', 'Green', 'Black', 'Brown', 'Purple', 'Gray', 'White', 'Pink'];
     // Letter filter (Alphabet Draw events): the letter a Pokémon counts under; Irons and Tapus use their second word.
     // ?letters=MK opens the builder with that filter (linked from events.aeronregion.net).
     const letterOfName = (name: string) => (/^(Iron|Tapu) /.test(name) ? name.split(' ')[1][0] : name[0]).toUpperCase();
@@ -393,7 +398,7 @@ import { vgcRegs } from '../lib/regs';
       const i = spIndex.get(m.sp) ?? 0;
       // Showdown-style picker: a list under the editor for whichever box has focus (Pokémon, ability, item or a move).
       // Each row carries the information you need to choose, and typing filters it.
-      ed.insertAdjacentHTML('beforeend', '<div class="mlist" hidden><div class="mfilt" hidden></div><div class="mhead"></div><div class="mbody"></div></div>');
+      ed.insertAdjacentHTML('beforeend', '<div class="mlist" hidden><div class="mtools" hidden></div><div class="mfilt" hidden></div><div class="mhead"></div><div class="mbody"></div></div>');
       const hideList = () => { const main = document.querySelector<HTMLElement>('main'); if (main) main.style.minHeight = main.offsetHeight + 'px'; list.hidden = true; };
       const list = ed.querySelector<HTMLElement>('.mlist')!, headEl = list.querySelector<HTMLElement>('.mhead')!, body = list.querySelector<HTMLElement>('.mbody')!;
       type Kind = 'sp' | 'ab' | 'item' | 'mv';
@@ -414,9 +419,14 @@ import { vgcRegs } from '../lib/regs';
         const st = sortState[k]; if (!st) return keys;
         return [...keys].sort((a, b) => { const va = sortVal(k, a, st.by), vb = sortVal(k, b, st.by); const c = typeof va === 'number' ? (vb as number) - va : String(va).localeCompare(String(vb)); return st.dir * c || nameOf(k, a).localeCompare(nameOf(k, b)); });
       };
-      const passes = (x: number) => filters.every((f) => f.t === 'letter' ? f.v.includes(letterOfName(idx.species[x][1].replace(/-.*$/, ''))) : f.t === 'type' ? idx.species[x][2].includes(f.v) : f.t === 'ability' ? abilitiesOf(idx.species[x]).includes(f.v) : learnOf(x).includes(f.v));
-      const filtEl = list.querySelector<HTMLElement>('.mfilt')!;
+      const passes = (x: number) => filters.every((f) => f.t === 'color' ? spColor[idx.species[x][0]] === f.v : f.t === 'letter' ? f.v.includes(letterOfName(idx.species[x][1].replace(/-.*$/, ''))) : f.t === 'type' ? idx.species[x][2].includes(f.v) : f.t === 'ability' ? abilitiesOf(idx.species[x]).includes(f.v) : learnOf(x).includes(f.v));
+      const filtEl = list.querySelector<HTMLElement>('.mfilt')!, toolsEl = list.querySelector<HTMLElement>('.mtools')!;
       const drawFilt = () => {
+        // color filter dropdown + your draw for AR events
+        const dr = myDraw.get(team().fmt), cf = filters.find((f) => f.t === 'color')?.v ?? '';
+        toolsEl.hidden = kind !== 'sp';
+        toolsEl.innerHTML = `<label class="mcol">Color <select class="field" data-colsel><option value="">Any</option>${CLRS.map((c) => `<option${c === cf ? ' selected' : ''}>${c}</option>`).join('')}</select></label>`
+          + (dr ? `<span class="mydraw">Your draw: <b>${esc(dr.kept.join(', '))}</b>. Only Pokémon your draw allows are listed as usable${dr.mustShiny.size ? '; ✨ = only counts when shiny (added as shiny)' : ''}.</span>` : '');
         filtEl.hidden = kind !== 'sp' || !filters.length;
         filtEl.innerHTML = 'Filters: ' + filters.map((f, q) => `<button type="button" class="fchip" data-q="${q}" title="Remove this filter">${esc(f.label)} ×</button>`).join('') + '<span class="soft"> (Backspace in an empty box removes the last one)</span>';
       };
@@ -428,9 +438,10 @@ import { vgcRegs } from '../lib/regs';
         const lt = lf && !has('letter', lf.v) ? [['letter', lf.v, lf.label]] : [];
         if (v.length < 2) return lt.length ? `<div class="fsug">Filter by: <button type="button" class="fadd" data-t="letter" data-v="${lf!.v}" data-l="${esc(lf!.label)}">${esc(lf!.label)}</button></div>` : '';
         const ty = TYPES.filter((x) => x.toLowerCase().startsWith(v) && !has('type', x)).map((x) => ['type', x, x + ' type']);
+        const co = CLRS.filter((x) => x.toLowerCase().startsWith(v) && !has('color', x)).map((x) => ['color', x, x + ' (color)']);
         const ab = ALL_ABILITIES().filter((x) => x.toLowerCase().startsWith(v) && !has('ability', x)).slice(0, 3).map((x) => ['ability', x, x + ' (ability)']);
         const mv = Object.keys(idx.moves).filter((x) => idx.moves[x][0].toLowerCase().startsWith(v) && !has('move', x)).slice(0, 3).map((x) => ['move', x, idx.moves[x][0] + ' (move)']);
-        const all = [...lt, ...ty, ...ab, ...mv];
+        const all = [...lt, ...ty, ...co, ...ab, ...mv];
         return all.length ? `<div class="fsug">Filter by: ${all.map(([t, val, label]) => `<button type="button" class="fadd" data-t="${t}" data-v="${esc(val)}" data-l="${esc(label.replace(/ \((ability|move)\)$/, '').replace(/ type$/, ''))}">${esc(label)}</button>`).join('')}</div>` : '';
       };
       const poolOf = (k: Kind): string[] => k === 'mv' ? movePool : k === 'sp' ? idx.species.map((_, x) => String(x)).filter((x) => !filters.length || passes(+x)) : k === 'ab' ? abilitiesOf(s) : tb.items.map((_, x) => String(x));
@@ -453,12 +464,12 @@ import { vgcRegs } from '../lib/regs';
             // S/V tier formats: a Pokémon with no S/V tier isn't in Scarlet & Violet at all (Cubone): say so instead of showing its other-game tier (Grant, 06 DEC 2026)
             const noSV = /^(sv-|dbl-|reg-(?!m-))/.test(team().fmt) && tb.tSV?.[+key] === 'Illegal';
             // AR events: the tag says why (event ban vs outside the regulation); the tier column shows the event's own tier list only, so a Singles tier never sits next to Doubles ones (audit 08 DEC 2026)
-            const why = evWhy.get(team().fmt), whyTag = why ? (why.banned.has(+key) ? 'Banned' : why.notIn ? 'Not in ' + why.notIn : '') : '';
+            const why = evWhy.get(team().fmt), whyTag = why ? (why.banned.has(+key) ? 'Banned' : why.inEvent?.has(+key) ? 'Not your draw' : why.notIn ? 'Not in ' + why.notIn : '') : '';
             const t2 = noSV ? '' : why ? (tier === 'Illegal' ? '' : tier) : tier === 'Illegal' ? (tb.tiers?.[+key] ?? '') : tier;
             return `<div class="${cls} illrow${x[0] === m.sp ? ' has' : ''}" data-x="${key}"${noSV ? ' title="Not in Scarlet &amp; Violet"' : ''}><span class="tier">${t2 === 'Illegal' ? '' : esc(t2)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="illeg">${noSV ? 'Not in S/V' : whyTag || 'Illegal'}</span></div>`; }
           // AR events: allowed with no tier in the event's list (older Pokémon, most Megas): show Smogon's National Dex tier, marked ND
           const ndTier = tier === 'Illegal' && team().fmt.startsWith('ev:') && tb.tND?.[+key] && tb.tND[+key] !== 'Illegal' ? 'ND ' + tb.tND[+key] : '';
-          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? esc(ndTier) : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
+          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? esc(ndTier) : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}${myDraw.get(team().fmt)?.mustShiny.has(+key) ? ' <span class="mshiny" title="Only counts for your draw when shiny">✨</span>' : ''}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
         if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
         const [name, icon, desc] = tb.items[+key];
@@ -524,7 +535,7 @@ import { vgcRegs } from '../lib/regs';
       const choose = (key: string) => {
         if (field) field.dataset.picked = '1';
         if (kind === 'mv') { m.moves[slot] = key; save(); const next = slot + 1; drawEd(); if (next < 4) ed.querySelectorAll<HTMLInputElement>('.mvin')[next]?.focus(); return; }
-        if (kind === 'sp') { const n = +key; t.mons[sel] = { ...newMon(n), level: m.level }; withStone(t.mons[sel]); save(); drawTeams(); drawStrip(); drawEd(); focusNext('#f-ab'); return; }
+        if (kind === 'sp') { const n = +key; t.mons[sel] = { ...newMon(n), level: m.level }; if (myDraw.get(t.fmt)?.mustShiny.has(n)) t.mons[sel].shiny = true; withStone(t.mons[sel]); save(); drawTeams(); drawStrip(); drawEd(); focusNext('#f-ab'); return; }
         if (kind === 'ab') { m.ab = key; save(); drawEd(); focusNext('#f-item'); return; }
         m.item = tb.items[+key][0]; const mm = megaSync(m); if (mm) { say(mm); drawStrip(); } save(); drawEd(); focusNext('.mvin');
       };
@@ -592,6 +603,13 @@ import { vgcRegs } from '../lib/regs';
         if (fa) { e.preventDefault(); filters.push({ t: fa.dataset.t as Filt['t'], v: fa.dataset.v!, label: fa.dataset.l! }); if (fa.classList.contains('fbtn')) { sortState[kind] = null; markSort(); } if (field) field.value = ''; fill(''); body.scrollTop = 0; return; }
         const r = (e.target as HTMLElement).closest<HTMLElement>('.mr'); if (r && r.dataset.x) { e.preventDefault(); choose(r.dataset.x!); }
       });
+      toolsEl.addEventListener('change', (e) => {
+        const t2 = e.target as HTMLSelectElement; if (!t2.matches('[data-colsel]')) return;
+        const i = filters.findIndex((f) => f.t === 'color'); if (i >= 0) filters.splice(i, 1);
+        if (t2.value) filters.push({ t: 'color', v: t2.value, label: t2.value + ' (color)' });
+        fill(field?.value ?? '');
+      });
+      toolsEl.addEventListener('mousedown', (e) => { if ((e.target as HTMLElement).closest('select')) e.stopPropagation(); });
       filtEl.addEventListener('mousedown', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.fchip'); if (!b) return; e.preventDefault(); filters.splice(+b.dataset.q!, 1); fill(field?.value ?? ''); });
       // the list stays open beside the stat editor (Showdown shows it in the same spot); Escape still closes it
       const clampEv = (k: number, v: number) => { const others = m.evs.reduce((a, b, x) => a + (x === k ? 0 : b), 0); return Math.max(0, Math.min(cap.per, v, cap.total - others)); };
@@ -626,7 +644,7 @@ import { vgcRegs } from '../lib/regs';
     const evOptions = (evs: { slug: string; name: string; done: boolean }[]) => {
       const seen = new Set(evs.map((e) => e.slug));
       const extra = [...new Set(teams.map((t) => t.fmt).filter((f) => f.startsWith('ev:') && !seen.has(f.slice(3))))];
-      $('fmtev').innerHTML = evs.map((e) => `<option value="ev:${esc(e.slug)}">${esc(e.name)}${e.done ? ' (past)' : ''}</option>`).join('')
+      $('fmtev').innerHTML = evs.map((e: any) => `<option value="ev:${esc(e.slug)}">${esc(e.name)}${e.done ? ' (past)' : ''}${e.mine ? ` (your draw: ${esc(e.mine.kept.join(', '))})` : ''}</option>`).join('')
         + extra.map((f) => `<option value="${esc(f)}">${esc(fmtLabel(f))}</option>`).join('');
     };
     const drawAll = () => { drawTeams(); drawStrip(); drawEd(); save(); try { localStorage.setItem('ardex-cur', String(cur)); localStorage.setItem('ardex-sel', String(sel)); } catch {} };
@@ -808,7 +826,7 @@ import { vgcRegs } from '../lib/regs';
     // the account's teams came in: take them, staying on the same team
     const reloadTeams = () => {
       const id = teams[cur]?.id, before = JSON.stringify(teams[cur]);
-      teams = loadTeams(); if (!teams.length) teams.push(blank()); remember();
+      teams = loadTeams(); if (!teams.length) teams.push(blank(true)); remember();
       const k = teams.findIndex((t) => t.id === id); cur = k >= 0 ? k : Math.min(cur, teams.length - 1);
       if (!teams[cur].mons[sel]) sel = 0;
       drawTeams();
@@ -833,12 +851,13 @@ import { vgcRegs } from '../lib/regs';
       else if (a.dataset.a === 'del') {
         // two clicks to delete (no browser dialog)
         if (delArm !== k || Date.now() - delTime > 4000) { delArm = k; delTime = Date.now(); drawList(); setTimeout(() => { if (delArm === k) { delArm = -1; drawList(); } }, 4000); return; }
-        delArm = -1; teams.splice(k, 1); if (!teams.length) teams.push(blank()); cur = Math.min(cur, teams.length - 1); store.set(teams); drawList();
+        delArm = -1; teams.splice(k, 1); if (!teams.length) teams.push(blank(true)); cur = Math.min(cur, teams.length - 1); store.set(teams); drawList();
       }
     });
     $('tlist').addEventListener('input', (e) => { const q2 = e.target as HTMLInputElement; if (q2.id !== 'tq') return; tq = q2.value.trim().toLowerCase(); const pos = q2.selectionStart; drawList(); const n = $('tq') as HTMLInputElement; n.focus(); n.setSelectionRange(pos, pos); });
     $('back').addEventListener('click', () => showView('list'));
-    const blank = (): Team => ({ id: Math.random().toString(36).slice(2, 9), name: 'Untitled team', fmt: 'all', mons: [] });
+    const blank = (auto = false): Team => ({ id: Math.random().toString(36).slice(2, 9), name: 'Untitled team', fmt: 'all', mons: [], ...(auto ? { auto: 1 } : {}) });
+    // auto = made by the page because the list was empty; the account sync may drop it (sync.ts)
     // drag a Pokémon in the row to reorder the team
     let dragFrom = -1;
     $('strip').addEventListener('dragstart', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('.slotb'); if (!b) return; dragFrom = +b.dataset.k!; b.classList.add('dragging'); e.dataTransfer!.effectAllowed = 'move'; e.dataTransfer!.setData('text/plain', String(dragFrom)); });
@@ -859,7 +878,7 @@ import { vgcRegs } from '../lib/regs';
       const b = $('del');
       if (Date.now() - armed > 4000) { armed = Date.now(); b.textContent = 'Click again to delete'; setTimeout(() => (b.textContent = 'Delete team'), 4000); return; }
       armed = 0; b.textContent = 'Delete team';
-      teams.splice(cur, 1); if (!teams.length) teams.push(blank()); cur = Math.max(0, cur - 1); sel = 0; drawAll();
+      teams.splice(cur, 1); if (!teams.length) teams.push(blank(true)); cur = Math.max(0, cur - 1); sel = 0; drawAll();
     });
     fmtSel.addEventListener('change', () => {
       const was = champ(); team().fmt = fmtSel.value; const now = champ();
@@ -905,7 +924,8 @@ import { vgcRegs } from '../lib/regs';
     $('impgo').addEventListener('click', () => doImport(false));
     $('impadd').addEventListener('click', () => doImport(true));
 
-    Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json()), fetch('/team-regs.json').then((r) => r.json()).catch(() => [])]).then(([a, b, c]) => {
+    Promise.all([fetch('/search-index.json').then((r) => r.json()), fetch('/tb.json').then((r) => r.json()), fetch('/team-regs.json').then((r) => r.json()).catch(() => []), fetch('/team-colors.json').then((r) => r.json()).catch(() => ({}))]).then(([a, b, c, co]) => {
+      spColor = co;
       idx = a; tb = b; idx.species.forEach((s, i) => spIndex.set(s[0], i));
       for (const g of c) { allowed.set(g.id, new Set(g.legal.map((id: string) => spIndex.get(id)).filter((x: any) => x != null))); }
       teams = loadTeams(); remember();
@@ -942,7 +962,7 @@ import { vgcRegs } from '../lib/regs';
         } catch { say("That set couldn't be read."); }
         history.replaceState(null, '', location.pathname);
       }
-      if (!teams.length) teams.push(blank());
+      if (!teams.length) teams.push(blank(true));
       evOptions([]);
       drawAll();
       showView(shared || add ? 'edit' : 'list');
@@ -959,6 +979,12 @@ import { vgcRegs } from '../lib/regs';
         for (const e of d.events) if (e.tier) evTier.set('ev:' + e.slug, e.tier);
         for (const e of d.events) if (e.banned) evWhy.set('ev:' + e.slug, { banned: new Set(e.banned.map((n: string) => byName.get(n)).filter((x: any) => x != null)), notIn: e.notIn ?? null });
         for (const e of d.events) allowed.set('ev:' + e.slug, new Set(e.legal.map((n: string) => byName.get(n)).filter((x: any) => x != null)));
+        // your draw (signed in): the list becomes what your draw allows; the rest of the event's Pokémon say "Not your draw"
+        for (const e of d.events) if (e.mine) {
+          const k = 'ev:' + e.slug, ids = (a: string[]) => new Set(a.map((n: string) => byName.get(n)).filter((x: any) => x != null) as number[]);
+          const w = evWhy.get(k) ?? { banned: new Set<number>(), notIn: null }; w.inEvent = allowed.get(k); evWhy.set(k, w);
+          allowed.set(k, ids(e.mine.legal)); myDraw.set(k, { kind: e.mine.kind, kept: e.mine.kept, mustShiny: ids(e.mine.shiny) });
+        }
         evOptions(d.events); fmtSel.value = team().fmt; if (!$('tlist').hidden) drawList(); // no editor redraw: it would wipe what's being typed
       }).catch(() => {});
     });
