@@ -11,13 +11,13 @@ const ogImage = Astro.props.image ?? SITE + '/og.jpg';
 // Top menu. Entries with `items` open a dropdown; `{ head }` entries are small section headings inside it.
 const ITEM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
 const menus: any[] = [
-  { label: 'Pokémon', icon: ITEM + 'poke-ball.png', match: ['/pokedex/', '/pokemon/', '/moves/', '/abilities/', '/items/', '/natures/', '/regions/', '/egg-groups/', '/ev-yield/', '/megas/', '/terastallization/', '/dynamax/', '/status/'], items: [
+  { label: 'Pokémon', icon: ITEM + 'poke-ball.png', match: ['/pokedex/', '/pokemon/', '/moves/', '/abilities/', '/items/', '/natures/', '/regions/', '/egg-groups/', '/ev-yield/', '/megas/', '/terastallization/', '/dynamax/', '/status/', '/colors/'], items: [
     { head: 'Look up' },
     { href: '/pokedex/', label: 'Pokédex' }, { href: '/moves/', label: 'Moves' }, { href: '/abilities/', label: 'Abilities' }, { href: '/items/', label: 'Items' }, { href: '/types/#pick', label: 'Types' }, { href: '/natures/', label: 'Natures' },
     { head: 'Game mechanics' },
     { href: '/megas/', label: 'Mega Evolutions' }, { href: '/terastallization/', label: 'Terastallization' }, { href: '/dynamax/', label: 'Dynamax & G-Max' }, { href: '/status/', label: 'Status conditions' },
     { head: 'More lists' },
-    { href: '/regions/', label: 'Pokémon by generation' }, { href: '/egg-groups/', label: 'Egg groups' }, { href: '/ev-yield/', label: 'EV yield' }, { href: '/moves/?tag=Signature', label: 'Signature moves' },
+    { href: '/regions/', label: 'Pokémon by generation' }, { href: '/egg-groups/', label: 'Egg groups' }, { href: '/colors/', label: 'Pokémon by color' }, { href: '/ev-yield/', label: 'EV yield' }, { href: '/moves/?tag=Signature', label: 'Signature moves' },
   ] },
   { label: 'Tools', icon: 'gear', match: ['/types/', '/search/', '/coverage/', '/team/', '/usage/', '/calc/', '/formats/'], items: [
     { head: 'Build a team' },

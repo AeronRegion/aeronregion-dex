@@ -1,5 +1,6 @@
 # Changelog
 
+- 14 DEC 2026: Pokémon by color page (/colors/, Pokémon > More lists): Pokédex colors from Bulbapedia's list with form colors, Normal/Shiny toggle, Show forms, search; shiny colors estimated from HOME shiny artwork (scripts/colors/, src/data/colors.json).
 - 2026-11-25: Light-blue Showdown-like look (thin borders, less bold, Segoe UI body text; logo text stays Rubik); gray dark mode with a theme cookie shared with aeronregion.net
 - 2026-11-25: Links are blue; underlined only inside sentences, otherwise underline on hover. Pokémon names never underlined
 - 2026-11-25: Type labels: one fixed size everywhere, white text; Water and the paler type colors deepened

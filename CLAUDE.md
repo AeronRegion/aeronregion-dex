@@ -65,6 +65,9 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 ### Mega Evolutions page
 - /megas/ (Pokémon menu): every Mega from species.json (forme contains Mega), Cobbleverse overrides applied. Columns: # | icon | Name | Type | Ability | Mega Stone (item icon + link; Rayquaza shows Dragon Ascent) | stats | Total. Game filter: X & Y, ORAS, Legends: Z-A, Mega Dimension (lists in megas.astro; update when new Megas arrive). Split follows Bulbapedia: X & Y 30 (Latias/Latios included), ORAS 18, Z-A 26, Mega Dimension 19 Megas / 23 forms. Phones show every column like the Pokédex (only # drops): line 1 icon, name, type, six stats, Total; line 2 Ability and Mega Stone (Grant, 14 DEC 2026: show all data on phones like the Pokédex).
 
+### Pokémon by color
+- /colors/ (Pokémon > More lists; Grant asked 14 DEC 2026): Pokédex colors from Bulbapedia's "List of Pokémon by color" (forms with their own color, e.g. Charizard-Mega-X Black); shiny colors are NOT official, estimated from PokeAPI HOME shiny artwork (scripts/colors/: k-means the normal art, take the cluster carrying the official color, read the same pixels in the shiny art, kNN color names calibrated on the normal art). Data in src/data/colors.json {id: {c, s}}, shared with AR Events color draws. Fix a wrong shiny color by hand in colors.json.
+
 ### Mechanics pages
 - /terastallization/ and /dynamax/ (Pokémon menu, after Mega Evolutions; the three link to each other, Stellar links to Tera). Rules in a two-column table (.mech), then data: Tera picks from the latest VGC Bo3 1760+; Max Moves and G-Max Moves from @pkmn/dex (isMax), effects from moves.json short text without the "Base move affects power." prefix. Don't name a table class .mx (global type-chart CSS).
 
