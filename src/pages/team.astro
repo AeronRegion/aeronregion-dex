@@ -32,7 +32,7 @@ import { vgcRegs } from '../lib/regs';
   </div>
   <div class="bar bar2">
     <span class="grp" role="group" aria-label="Import and export">
-      <button class="sm" id="imp" type="button">Import</button><button class="sm" id="paste" type="button">Export to PokéPaste ↗</button><button class="sm" id="share" type="button">Copy link</button>
+      <button class="sm" id="imp" type="button">Import</button><button class="sm" id="paste" type="button">Export to PokéPaste ↗</button><button class="sm" id="tsheet" type="button" title="See this team as a VGC-style team sheet on AR Events">Team sheet ↗</button><button class="sm" id="share" type="button">Copy link</button>
     </span>
     <a class="sm" id="cov" href="/coverage/">Check coverage</a>
     <button class="sm" id="fix" type="button" aria-expanded="false" aria-controls="fixbox">Suggest fixes</button>
@@ -882,6 +882,11 @@ import { vgcRegs } from '../lib/regs';
         const t = document.createElement('textarea'); t.name = k; t.value = v; f.appendChild(t);
       }
       f.hidden = true; document.body.appendChild(f); f.submit(); f.remove();
+    });
+    // Team sheet preview on AR Events (Grant, 15 DEC 2026: the VGC broadcast-style sheet, just a preview)
+    $('tsheet').addEventListener('click', () => {
+      if (!team().mons.some((m) => !isEmpty(m))) { say('Add a Pokémon first.'); return; }
+      window.open(`https://events.aeronregion.net/sheets/?name=${encodeURIComponent(team().name || 'ARdex team')}&team=${encodeURIComponent(b64(exportText()))}#sheet`, '_blank', 'noopener');
     });
     $('imp').addEventListener('click', () => { $('impbox').hidden = false; ($('imptext') as HTMLTextAreaElement).focus(); });
     $('impx').addEventListener('click', () => { $('impbox').hidden = true; });
