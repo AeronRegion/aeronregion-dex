@@ -1,6 +1,5 @@
 # Changelog
 
-- 14 DEC 2026: Pokémon by color page (/colors/, Pokémon > More lists): Pokédex colors from Bulbapedia's list with form colors, Normal/Shiny toggle, Show forms, search; shiny colors estimated from HOME shiny artwork (scripts/colors/, src/data/colors.json).
 - 2026-11-25: Light-blue Showdown-like look (thin borders, less bold, Segoe UI body text; logo text stays Rubik); gray dark mode with a theme cookie shared with aeronregion.net
 - 2026-11-25: Links are blue; underlined only inside sentences, otherwise underline on hover. Pokémon names never underlined
 - 2026-11-25: Type labels: one fixed size everywhere, white text; Water and the paler type colors deepened
@@ -165,3 +164,4 @@
 - 14 DEC 2026: National Dex formats (OU, UU, RU, Doubles) in Formats & regulations (scripts/regs.mjs, Showdown's own rules; past Pokémon, items and Megas allowed) and "National Dex RU" in the Teambuilder format picker.
 - 14 DEC 2026: Teambuilder fetches AR events with the sign-in cookie, so a host's draft events show as private formats.
 - 2026-12-14: Phones show every table column like the Pokédex (Grant: "it cuts off data"): Moves list keeps PP, Priority, Target and Effect (Target/Effect on a second line per row); Megas show the six stats, Ability and Mega Stone; G-Max Replaces, status-page Cat/Acc/Note, In Champions, abilities Gen, items Fling, Pokémon page PP and Usage Source/When, Formats Played/Battle all stay. Only # (and the Pokédex's EV yield) still drop. G-Max Pokémon names lost a stray box border
+- 14 DEC 2026: Pokémon by color page (/colors/, Pokémon > More lists): Pokédex colors from Bulbapedia's list with form colors, Normal/Shiny toggle, Show forms, search; shiny colors estimated from HOME shiny artwork (scripts/colors/, src/data/colors.json).
