@@ -31,7 +31,7 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   <div class="cgrid" id="grid">
     {list.map((s) => (
       <a class="ctile" href={pokeUrl(s)} data-c={col[s.id].c} data-s={col[s.id].s} data-f={s.forme ? '1' : ''} data-q={`${s.name} ${s.baseSpecies}`.toLowerCase()} data-art={s.art} title={`${s.name}: ${col[s.id].c}, shiny ${col[s.id].s}`} hidden>
-        <img alt="" width="72" height="72" loading="lazy" data-src={`${SPR}/${s.art}.png`} data-shiny={`${SPR}/shiny/${s.art}.png`} />
+        <img alt="" width="72" height="72" loading="lazy" data-src={`${SPR}/other/home/${s.art}.png`} data-shiny={`${SPR}/other/home/shiny/${s.art}.png`} onerror="this.onerror=null;this.src=this.src.replace('/other/home/','/')" />
         <span class="nm">{s.forme ? formLabel(s) : s.name}</span>
         <span class="other"></span>
       </a>
@@ -91,7 +91,7 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   .ctile:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
   .ctile:focus-visible { outline: 2px solid #2f6fd6; outline-offset: 1px; }
   html[data-theme='dark'] .ctile:hover { background: rgb(255 255 255 / .06); }
-  .ctile img { width: 72px; height: 72px; image-rendering: pixelated; }
+  .ctile img { width: 80px; height: 80px; object-fit: contain; } /* HOME artwork: the art the shiny colors were read from (Grant, 15 DEC 2026: easier to see than pixel sprites) */
   .ctile .nm { font-size: .8rem; font-weight: 600; line-height: 1.15; }
   .ctile .other { font-size: .7rem; color: var(--ink-soft); display: flex; align-items: center; gap: .2rem; min-height: .9rem; }
   .ctile .other .csw { width: 9px; height: 9px; }
@@ -99,6 +99,6 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   @media (max-width: 640px) {
     .cpick { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .cgrid { grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); }
-    .ctile img { width: 60px; height: 60px; }
+    .ctile img { width: 64px; height: 64px; }
   }
 </style>
