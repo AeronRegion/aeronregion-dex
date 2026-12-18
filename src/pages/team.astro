@@ -92,6 +92,8 @@ import { vgcRegs } from '../lib/regs';
     // Your own draw in an AR event (Grant, 15 DEC 2026: "my account should communicate what I'm able to use"): the list keeps only
     // what your draw allows; mustShiny = Pokémon that count only when shiny (picked as shiny)
     const myDraw = new Map<string, { kind: string; kept: string[]; mustShiny: Set<number> }>();
+    // Banned items / moves / abilities of an AR event or tourneymon format (Grant, 17 DEC 2026: "update the teambuilder to reflect all of these"): acKey ids
+    const evBan = new Map<string, { it: Set<string>; mv: Set<string>; ab: Set<string> }>();
     let spColor: Record<string, string> = {};
     const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-');
     const learnOf = (i: number) => {
@@ -449,11 +451,13 @@ import { vgcRegs } from '../lib/regs';
       const extraMatch = (k: Kind, key: string, v: string) => k === 'mv' ? idx.moves[key][1].toLowerCase() === v : k === 'sp' ? idx.species[+key][2].some((t) => t.toLowerCase() === v) : false;
       // the entry already in the box being changed: highlighted and scrolled to when the list opens
       const isCur = (k: Kind, key: string) => k === 'mv' ? m.moves[slot] === key : k === 'sp' ? idx.species[+key][0] === m.sp : k === 'ab' ? key === m.ab : tb.items[+key][0] === m.item;
+      const isBanned = (k: Kind, key: string) => { if (k === 'sp') return false; const b = evBan.get(team().fmt); if (!b) return false; return (k === 'item' ? b.it : k === 'mv' ? b.mv : b.ab).has(acKey(nameOf(k, key))); };
+      const banTag = '<span class="bantag">Banned</span>';
       const rowOf = (k: Kind, key: string, on: boolean) => {
         const cls = `mr${on ? ' on' : ''}${isCur(k, key) ? ' cur' : ''}`;
         if (k === 'mv') {
           const [name, type, cat] = idx.moves[key]; const md = tb.moves[key] ?? [null, null, 0, ''];
-          return `<div class="${cls}${m.moves.includes(key) ? ' has' : ''}" data-x="${key}"><b>${esc(name)}</b>${chip(type)}<svg viewBox="0 0 28 14" width="30" height="15" role="img" aria-label="${cat}"><title>${cat}</title>${CAT_SVG[cat] ?? ''}</svg><span class="r">${md[0] ?? '—'}</span><span class="r">${md[1] ?? '—'}</span><span class="r">${md[2]}</span><span class="d" title="${esc(md[3])}">${esc(md[3])}</span></div>`;
+          return `<div class="${cls}${m.moves.includes(key) ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${key}"><b>${esc(name)}${isBanned(k, key) ? banTag : ''}</b>${chip(type)}<svg viewBox="0 0 28 14" width="30" height="15" role="img" aria-label="${cat}"><title>${cat}</title>${CAT_SVG[cat] ?? ''}</svg><span class="r">${md[0] ?? '—'}</span><span class="r">${md[1] ?? '—'}</span><span class="r">${md[2]}</span><span class="d" title="${esc(md[3])}">${esc(md[3])}</span></div>`;
         }
         if (k === 'sp') {
           // Showdown's teambuilder row: tier | box icon | name | small type labels | abilities (stacked) | hidden ability | stats with tiny labels
@@ -471,9 +475,9 @@ import { vgcRegs } from '../lib/regs';
           const ndTier = tier === 'Illegal' && team().fmt.startsWith('ev:') && tb.tND?.[+key] && tb.tND[+key] !== 'Illegal' ? 'ND ' + tb.tND[+key] : '';
           return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? esc(ndTier) : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}${myDraw.get(team().fmt)?.mustShiny.has(+key) ? ' <span class="mshiny" title="Only counts for your draw when shiny">✨</span>' : ''}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
-        if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
+        if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}${isBanned(k, key) ? banTag : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
         const [name, icon, desc] = tb.items[+key];
-        return `<div class="${cls}${name === m.item ? ' has' : ''}" data-x="${key}"><img src="${icon ? SPR + 'items/' + icon + '.png' : ''}" alt="" width="30" height="30" loading="lazy" /><b>${esc(name)}</b><span class="d" title="${esc(desc)}">${esc(desc)}</span></div>`;
+        return `<div class="${cls}${name === m.item ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${key}"><img src="${icon ? SPR + 'items/' + icon + '.png' : ''}" alt="" width="30" height="30" loading="lazy" /><b>${esc(name)}${isBanned(k, key) ? banTag : ''}</b><span class="d" title="${esc(desc)}">${esc(desc)}</span></div>`;
       };
       let kind: Kind = 'mv', slot = -1, shown: string[] = [], act = -1, field: HTMLInputElement | null = null;
       const LIMIT = 150;
@@ -514,8 +518,10 @@ import { vgcRegs } from '../lib/regs';
         const grouped = kind === 'sp' && !v && !sortState.sp;
         // searching Pokémon: matches in the format first ("Pokémon"), then "Illegal Pokémon", like Showdown
         if (kind === 'sp' && v) { const ok = shown.filter((x) => legal(+x)), bad = shown.filter((x) => !legal(+x)); shown = [...ok, ...bad]; act = shown.length ? 0 : -1; }
+        // banned items / moves / abilities of the event format go to a "Banned" group at the bottom
+        if (kind !== 'sp' && evBan.has(team().fmt)) { const ok = shown.filter((x) => !isBanned(kind, x)), bad = shown.filter((x) => isBanned(kind, x)); shown = [...ok, ...bad]; if (act >= 0) act = shown.length ? 0 : -1; }
         let lastTier = '';
-        const head = (x: string) => kind !== 'sp' ? '' : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (tierOf(+x) === 'Illegal' && team().fmt.startsWith('ev:') ? 'Allowed, not in this tier list' : (TIER_NAME[tierOf(+x)] ?? tierOf(+x))) : 'Illegal Pokémon') : legal(+x) ? '' : 'Illegal Pokémon';
+        const head = (x: string) => kind !== 'sp' ? (evBan.has(team().fmt) && isBanned(kind, x) ? `Banned in this format` : '') : v ? (legal(+x) ? 'Pokémon' : 'Illegal Pokémon') : grouped ? (legal(+x) ? (tierOf(+x) === 'Illegal' && team().fmt.startsWith('ev:') ? 'Allowed, not in this tier list' : (TIER_NAME[tierOf(+x)] ?? tierOf(+x))) : 'Illegal Pokémon') : legal(+x) ? '' : 'Illegal Pokémon';
         body.innerHTML = suggest(v) + (shown.length ? shown.slice(0, lim).map((x, k) => { let h = ''; const hd = head(x); if (hd && hd !== lastTier) { lastTier = hd; h = `<div class="grp">${esc(hd)}</div>`; } return h + rowOf(kind, x, k === act); }).join('') + (shown.length > lim ? `<p class="note" style="padding:.5rem .7rem">Showing ${lim} of ${shown.length}. Type to narrow it down.</p>` : '') : '<p class="note" style="padding:.5rem .7rem">Nothing matches.</p>');
       };
       const open = (k: Kind, inp: HTMLInputElement, j = -1, quiet = false) => {
@@ -980,6 +986,8 @@ import { vgcRegs } from '../lib/regs';
         for (const e of d.events) if (e.banned) evWhy.set('ev:' + e.slug, { banned: new Set(e.banned.map((n: string) => byName.get(n)).filter((x: any) => x != null)), notIn: e.notIn ?? null });
         for (const e of d.events) allowed.set('ev:' + e.slug, new Set(e.legal.map((n: string) => byName.get(n)).filter((x: any) => x != null)));
         // your draw (signed in): the list becomes what your draw allows; the rest of the event's Pokémon say "Not your draw"
+        for (const e of d.events) if (e.banItems || e.banMoves || e.banAbilities)
+          evBan.set('ev:' + e.slug, { it: new Set((e.banItems ?? []).map(acKey)), mv: new Set((e.banMoves ?? []).map(acKey)), ab: new Set((e.banAbilities ?? []).map(acKey)) });
         for (const e of d.events) if (e.mine) {
           const k = 'ev:' + e.slug, ids = (a: string[]) => new Set(a.map((n: string) => byName.get(n)).filter((x: any) => x != null) as number[]);
           const w = evWhy.get(k) ?? { banned: new Set<number>(), notIn: null }; w.inEvent = allowed.get(k); evWhy.set(k, w);
@@ -1107,6 +1115,10 @@ import { vgcRegs } from '../lib/regs';
   .ed :global(.mlist[data-kind='sp'] .mr b small) { font-size: .78em; font-weight: 600; }
   .ed :global(.mlist[data-kind='sp'] .illeg) { grid-column: 4 / span 2; justify-self: start; font-style: italic; font-size: .8rem; color: #c62828; border: 1px solid #c62828; border-radius: 4px; padding: 0 .35rem; line-height: 1.4; }
   :global(html[data-theme='dark']) .ed :global(.mlist[data-kind='sp'] .illeg) { color: #ff8a80; border-color: #ff8a80; }
+  /* banned items / moves / abilities of an event format (Grant, 17 DEC 2026) */
+  .ed :global(.mlist .bantag) { margin-left: .4rem; font-style: italic; font-weight: 400; font-size: .78rem; color: #c62828; border: 1px solid #c62828; border-radius: 4px; padding: 0 .3rem; line-height: 1.4; vertical-align: 1px; }
+  :global(html[data-theme='dark']) .ed :global(.mlist .bantag) { color: #ff8a80; border-color: #ff8a80; }
+  .ed :global(.mlist .mr.illrow:not([data-x^='sp'])) b { opacity: .85; }
   /* Types / Abilities browse list: name | label | Filter */
   .ed :global(.mlist[data-kind='sp'] .mr.brw) { grid-template-columns: 12rem 4.5rem auto 1fr; min-height: 30px; cursor: default; }
   .ed :global(.mlist[data-kind='sp'] .fbtn) { justify-self: start; font: italic .8rem/1.2 inherit; font-family: inherit; color: #2e9b2e; border: 1px solid #2e9b2e; border-radius: 4px; background: transparent; padding: 1px 6px; cursor: pointer; }
