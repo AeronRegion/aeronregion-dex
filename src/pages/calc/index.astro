@@ -144,7 +144,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
   </script>
   <script>
     import { Generations, Pokemon, Move, Field, Side, calculate } from '@smogon/calc';
-    import { getFinalSpeed } from '@smogon/calc/dist/mechanics/util';
+    import { getFinalSpeed, getQPBoostedStat } from '@smogon/calc/dist/mechanics/util';
     import { autocomplete, CAT_SVG } from '../../lib/ac';
     import { parseShowdown } from '../../lib/showdown';
     const { ART, ITEM_ICON } = (window as any).__CALC as { ART: Record<string, string>; ITEM_ICON: Record<string, string> };
@@ -232,6 +232,12 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       if (m.gender) opts.gender = m.gender;
       if (m.faint) opts.alliesFainted = m.faint;
       if (m.boosted) opts.boostedStat = m.boosted;
+      // Protosynthesis / Quark Drive (Grant, 17 DEC 2026: Quark Drive "Active" didn't change Speed): @smogon/calc only boosts when
+      // boostedStat is set. 'auto' = on by itself with Sun / Electric Terrain / Booster Energy; ticking Active boosts the highest stat.
+      else if (/^(Protosynthesis|Quark Drive)$/.test(m.ab ?? '')) {
+        opts.boostedStat = 'auto';
+        if (m.abOn) { try { opts.boostedStat = getQPBoostedStat(new Pokemon(gen, s.name, opts), gen); } catch {} }
+      }
       const p = new Pokemon(gen, s.name, opts);
       p.originalCurHP = Math.max(1, Math.round((p.maxHP() * m.hpPct) / 100));
       return p;
