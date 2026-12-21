@@ -3,12 +3,19 @@
 // June 2026 packages (devDependencies pkmn-sim-0-10 / pkmn-mods-0-10, pinned to 0.10.11).
 // Run: node scripts/regs.mjs  -> src/data/regs.json (+ ../aeronregion-events/src/data/regs.json when that repo sits next to this one)
 // Re-run when Showdown changes a tier or a new regulation starts (update the list F below), then check the totals it prints.
+// Every other format Showdown lists (Grant, 21 DEC 2026: "every single regulation that's listed on pokemonshowdown") comes from
+// Showdown's own config/formats.ts: `node scripts/regs.mjs --sync` downloads the latest copy to scripts/data/showdown-formats.ts first.
+// Each gets `section` (Showdown's heading) and `order` (its place in Showdown's list); randomized formats are skipped (no teams).
+// Formats whose mod isn't in @pkmn (Pet Mods' custom Pokémon) get checked: false (listed, legality not checked).
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire(import.meta.url);
+import { execSync } from 'node:child_process';
+if (process.argv.includes('--sync')) for (const [f, u] of [['formats', 'config/formats.ts'], ['rulesets', 'data/rulesets.ts']]) execSync(`curl -sfo scripts/data/showdown-${f}.ts https://raw.githubusercontent.com/smogon/pokemon-showdown/master/${u}`);
 const sim = require('@pkmn/sim');
 const simOld = require('pkmn-sim-0-10');
-for (const id of ['gen9dlc1', 'gen9predlc', 'champions', 'championsregmb']) sim.Dex.mod(id, require(`@pkmn/mods/${id}`));
+const MODS = ['gen9dlc1', 'gen9predlc', 'champions', 'championsregmb', 'gen8dlc1', 'gen7letsgo', 'gen7sm', 'gen6xy', 'gen5bw1', 'gen4pt', 'gen3rs', 'gen3frlg', 'gen2stadium2', 'gen1stadium', 'gen1jpn'];
+for (const id of MODS) sim.Dex.mod(id, require(`@pkmn/mods/${id}`));
 for (const id of ['champions', 'championsregma']) simOld.Dex.mod(id, require(`pkmn-mods-0-10/${id}`));
 sim.Dex.formats.extend(require('@pkmn/mods/champions').Formats.filter((x) => x.name && !sim.Dex.formats.get(x.name, true).exists));
 
@@ -47,6 +54,38 @@ const F = [
     .map(([k, n]) => ({ id: `ch-${k}`, group: 'Smogon: Pokémon Champions', name: n, showdown: `[Gen 9 Champions] ${n.replace('Champions ', '')}`, mod: 'champions', pool: ['Obtainable'] })),
 ];
 
+// ── Every other Showdown format ──
+const esbuild = require('esbuild');
+const js = esbuild.transformSync(fs.readFileSync('scripts/data/showdown-formats.ts', 'utf8'), { loader: 'ts', format: 'cjs' }).code;
+const live = (() => { const mod = { exports: {} }; new Function('exports', 'require', 'module', js)(mod.exports, (x) => (x === '../sim/team-validator' ? sim : require(x)), mod); return mod.exports.Formats; })();
+// rules Showdown added after this @pkmn release (Standard OMs, Standard Draft, Forme Clause...) come from its data/rulesets.ts
+{
+  const rjs = esbuild.transformSync(fs.readFileSync('scripts/data/showdown-rulesets.ts', 'utf8'), { loader: 'ts', format: 'cjs' }).code;
+  const mod = { exports: {} };
+  globalThis.toID ??= sim.toID; globalThis.Dex ??= sim.Dex; globalThis.Utils ??= { splitFirst: (s, d, n = 1) => { const out = []; let rest = s; while (out.length < n) { const i = rest.indexOf(d); if (i < 0) break; out.push(rest.slice(0, i)); rest = rest.slice(i + d.length); } out.push(rest); while (out.length <= n) out.push(''); return out; } };
+  new Function('exports', 'require', 'module', rjs)(mod.exports, (x) => (x === '../sim/team-validator' ? sim : require(x)), mod);
+  const add = mod.exports.Rulesets;
+  for (const d of [sim.Dex, ...Object.values(sim.Dex.dexes ?? {})]) { const R = d.data.Rulesets; for (const k in add) if (!R[k]) R[k] = add[k]; }
+}
+const toID0 = (x) => String(x).toLowerCase().replace(/[^a-z0-9]+/g, '');
+const known = new Set(Object.keys(sim.Dex.dexes ?? {}));
+const curated = new Map(F.map((f) => [toID0(f.showdown), f]));
+{
+  let section = '', order = 0;
+  for (const d of live) {
+    if (d.section) { section = d.section; continue; }
+    if (!d.name) continue;
+    order++;
+    const c = curated.get(toID0(d.name));
+    if (c) { c.section = section; c.order = order; continue; }
+    if (d.team) continue; // random battles: no teams to build
+    const mod = d.mod ?? 'gen9';
+    const base = known.has(mod) || MODS.includes(mod) ? mod : /^champions/.test(mod) ? 'champions' : /^gen\d/.test(mod) ? mod.slice(0, 4) : 'gen9';
+    F.push({ id: `sd-${toID0(d.name)}`, group: section, section, order, name: d.name.replace(/^\[Gen 9\] /, '').replace(/^\[Gen 9 Champions\]/, '[Champions]'), showdown: d.name, auto: true, def: d, baseMod: base, petMod: section === 'Pet Mods' || (base !== mod && !/mixandmega|pokebilities|sharedpower|partnersincrime|passiveaggressive|pokemoves|sharingiscaring|teraoverride|linked|fullpotential|biomechmons|thecardgame/.test(mod)) });
+  }
+}
+for (const f of F) if (!f.section) { f.section = f.group.startsWith('VGC') ? 'Past VGC Regulations' : f.group; f.order = 9999; }
+
 const TAGS = new Set(['Uber', 'AG', 'OU', 'UUBL', 'UU', 'RUBL', 'RU', 'NUBL', 'NU', 'PUBL', 'PU', 'ZUBL', 'ZU', 'NFE', 'LC', 'DUber', 'DOU', 'DBL', 'DUU', 'Sub-Legendary', 'Paradox', 'Mythical', 'Restricted Legendary', 'Legendary', 'Mega', 'ND Uber', 'ND AG', 'ND OU', 'ND UUBL', 'ND UU', 'ND RUBL', 'ND RU']);
 const SKIP = new Set(['Standard', 'Standard AG', 'Standard Doubles', 'Standard NatDex', 'Flat Rules', 'Obtainable', 'Obtainable Moves', 'Obtainable Abilities', 'Obtainable Formes', 'Obtainable Misc', 'EV Limit', 'HP Percentage Mod', 'Cancel Mod', 'Nickname Clause', 'Timer Starting', 'Timer Grace', 'Timer Add Per Turn', 'Timer Max Per Turn', 'Timer Max First Turn', 'Timeout Auto Choose', 'DC Timer Bank', 'Min Team Size', 'Max Team Size', 'Default Level', 'Picked Team Size', 'Adjust Level', 'Max Level', 'Illusion Level Mod', 'Stat Points Limit', 'Max Move Count']);
 const toID = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '');
@@ -61,11 +100,24 @@ const out = [];
 for (const f of F) {
   const S = f.old ? simOld : sim;
   let fmt;
-  if (f.ruleset) fmt = mkFormat(S, { mod: f.mod, gameType: 'doubles', ruleset: f.ruleset, banlist: f.banlist ?? [], restricted: f.restricted ?? [] }, {});
+  if (f.auto) {
+    const meta = { id: f.id, group: f.group, section: f.section, order: f.order, name: f.name, when: null, showdown: f.showdown, gameType: f.def.gameType ?? 'singles' };
+    if (f.petMod || /Custom Game/.test(f.showdown)) { out.push({ ...meta, checked: false, game: f.baseMod.startsWith('champions') ? 'champions' : f.baseMod.slice(0, 4) === 'gen9' ? 'sv' : f.baseMod.slice(0, 4), level: 100, teamSize: 6, picked: null, pickRule: null, speciesClause: true, itemClause: false, restrictedMax: -1, restricted: [], pool: [], legal: [], megas: [], banned: [], items: [], megaBans: [], banMoves: [], banAbilities: [], banItems: [], banlist: f.def.banlist ?? [], tags: [], rules: [] }); console.error(`${f.id.padEnd(40)} not checked (${f.def.mod})`); continue; }
+    try {
+      fmt = sim.Dex.formats.get(f.showdown, true);
+      if (!fmt.exists) { const { section, column, ...d } = f.def; sim.Dex.formats.extend([{ ...d, mod: f.baseMod }]); fmt = sim.Dex.formats.get(f.showdown, true); }
+      sim.Dex.formats.getRuleTable(fmt);
+    } catch (e) { console.error('skip', f.showdown, String(e.message).slice(0, 120)); continue; }
+    const rt0 = sim.Dex.formats.getRuleTable(fmt);
+    const lvl = rt0.adjustLevel ? `Adjust Level = ${rt0.adjustLevel}` : `Max Level = ${rt0.maxLevel || 100}`;
+    f.pool = rt0.has('littlecup') ? ['Obtainable', 'Little Cup'] : rt0.has('natdexmod') || rt0.has('standardnatdex') ? ['Obtainable', 'NatDex Mod', lvl] : String(fmt.mod).startsWith('champions') ? ['Obtainable'] : ['Obtainable', lvl];
+    f.natdex = rt0.has('natdexmod') || rt0.has('standardnatdex');
+  } else if (f.ruleset) fmt = mkFormat(S, { mod: f.mod, gameType: 'doubles', ruleset: f.ruleset, banlist: f.banlist ?? [], restricted: f.restricted ?? [] }, {});
   else {
     fmt = S.Dex.formats.get(f.showdown, true);
     if (!fmt.exists) { console.error('missing format', f.showdown); process.exit(1); }
   }
+  try { // a format the validator can't handle is listed unchecked instead of stopping the build
   const dex = S.Dex.forFormat(fmt);
   const rt = S.Dex.formats.getRuleTable(fmt);
   const poolFmt = mkFormat(S, { mod: fmt.mod, gameType: fmt.gameType, ruleset: f.pool, banlist: [] }, {});
@@ -116,8 +168,9 @@ for (const f of F) {
     if (legalUnder(vMain, base, it.name) === true) megas.push(sp.name);
     else if (legal.includes(base.name) && !rt.isBanned(`item:${it.id}`)) stoneBans.add(it.name); // the base is fine but its Mega isn't (Champions OU: Gengarite)
   }
-  const restricted = rt.restrictedSpecies?.size || f.restricted ? legal.filter((nm) => rt.isRestrictedSpecies(dex.species.get(nm))) : [];
   const limit = rt.has('limitonerestricted') ? 1 : rt.has('limittworestricted') ? 2 : -1;
+  // sd- entries keep Showdown's restricted list in f.def (Verifier, 21 DEC 2026: VGC 2022 had a limit but no list)
+  const restricted = rt.restrictedSpecies?.size || f.restricted || f.def?.restricted || limit > 0 ? legal.filter((nm) => rt.isRestrictedSpecies(dex.species.get(nm))) : [];
   const std = (x) => !x.isNonstandard || x.isNonstandard === 'Unobtainable' && false;
   const banMoves = dex.moves.all().filter((m) => std(m) && (rt.isBanned(`move:${m.id}`) || (rt.has('ohkoclause') && m.ohko))).map((m) => m.name).sort();
   const banAbilities = dex.abilities.all().filter((a) => std(a) && a.num > 0 && rt.isBanned(`ability:${a.id}`)).map((a) => a.name).sort();
@@ -129,7 +182,8 @@ for (const f of F) {
   const pickRule = rt.pickedTeamSize ? `Bring ${rt.maxTeamSize}, pick ${rt.pickedTeamSize}` : null;
   const entry = {
     id: f.id, group: f.group, name: f.name, when: f.when ?? null, showdown: fmt.name.startsWith('[ARGEN') ? f.showdown : fmt.name,
-    game: String(fmt.mod).startsWith('champions') ? 'champions' : f.natdex ? 'natdex' : 'sv',
+    section: f.section, order: f.order, checked: true,
+    game: String(fmt.mod).startsWith('champions') ? 'champions' : f.natdex ? 'natdex' : /^gen[1-8]/.test(fmt.mod) ? String(fmt.mod).slice(0, 4) : 'sv',
     gameType: fmt.gameType ?? 'singles', level, teamSize: rt.maxTeamSize, picked: rt.pickedTeamSize ?? null, pickRule,
     speciesClause: rt.has('speciesclause'), itemClause: rt.has('itemclause'),
     restrictedMax: limit, restricted,
@@ -137,14 +191,23 @@ for (const f of F) {
     banlist: f.banlist ?? fmt.banlist ?? [], tags: [...(f.banlist ?? fmt.banlist ?? [])].filter((b) => TAGS.has(b)),
     rules,
   };
+  if (f.auto && !legal.length) { entry.checked = false; entry.pool = []; entry.banned = []; console.error('  -> nothing validated, listed as not checked'); }
   out.push(entry);
   console.error(`${f.id.padEnd(16)} pool ${String(pool.length).padStart(4)} legal ${String(legal.length).padStart(4)} banned ${String(banned.length).padStart(4)} restricted ${restricted.length} limit ${limit} lvl ${level} megas ${megas.length} itemsOK ${items.length} moves ${banMoves.length} ab ${banAbilities.length} items ${banItems.length}`);
   if (process.env.WHY && f.id === process.env.WHY) for (const [k, v] of Object.entries(why).slice(0, 40)) console.error('  ', k, '|', v);
+  } catch (e) { console.error('unchecked', f.showdown, String(e.message).slice(0, 120)); if (!f.auto) throw e;
+    out.push({ id: f.id, group: f.group, section: f.section, order: f.order, name: f.name, when: null, showdown: f.showdown, checked: false, game: 'sv', gameType: fmt?.gameType ?? 'singles', level: 100, teamSize: 6, picked: null, pickRule: null, speciesClause: true, itemClause: false, restrictedMax: -1, restricted: [], pool: [], legal: [], megas: [], banned: [], items: [], megaBans: [], banMoves: [], banAbilities: [], banItems: [], banlist: [], tags: [], rules: [] }); }
 }
+out.sort((a, b) => a.order - b.order);
 const ver = (p) => JSON.parse(fs.readFileSync(`node_modules/${p}/package.json`, 'utf8')).version;
 const doc = { built: new Date().toISOString().slice(0, 10), source: `Pokémon Showdown's format rules via @pkmn/sim ${ver('@pkmn/sim')} + @pkmn/mods ${ver('@pkmn/mods')} (Reg M-A: ${ver('pkmn-mods-0-10')})`, formats: out };
-fs.writeFileSync('src/data/regs.json', JSON.stringify(doc));
-// events.aeronregion.net: same data minus the per-rule descriptions
+// Many formats share the same Pokémon pool and item list (every Gen 9 singles tier, say), so the files keep each list once
+// (`lists`) and formats point to it by key; `legal` is pool minus banned. lib/regs.ts in both repos rebuilds the arrays.
+const lists = {}, keyOf = new Map();
+const share = (arr) => { const k0 = JSON.stringify(arr); let k = keyOf.get(k0); if (!k) { k = `L${keyOf.size}`; keyOf.set(k0, k); lists[k] = arr; } return k; };
+const packed = out.map(({ legal, pool, items, ...f }) => ({ ...f, pool: share(pool), items: share(items) }));
+fs.writeFileSync('src/data/regs.json', JSON.stringify({ ...doc, formats: packed, lists }));
+// events.aeronregion.net: same data minus the per-rule descriptions (rule names only)
 const ev = '../aeronregion-events/src/data';
-if (fs.existsSync(ev)) fs.writeFileSync(`${ev}/regs.json`, JSON.stringify({ ...doc, formats: out.map(({ rules, legal, ...f }) => ({ ...f, rules: rules.map((r) => r.name) })) }));
+if (fs.existsSync(ev)) fs.writeFileSync(`${ev}/regs.json`, JSON.stringify({ ...doc, formats: packed.map(({ rules, ...f }) => ({ ...f, rules: rules.map((r) => r.name) })), lists }));
 console.error('wrote src/data/regs.json' + (fs.existsSync(ev) ? ' and ' + ev + '/regs.json' : ''));

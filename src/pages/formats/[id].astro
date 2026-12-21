@@ -9,7 +9,9 @@ import { fmtDate } from '../../lib/usage';
 export const getStaticPaths = () => regs.map((r) => ({ params: { id: r.id }, props: { r } }));
 const { r } = Astro.props as { r: Reg };
 const legal = known(r.legal), banned = known(r.banned), restricted = known(r.restricted), megas = known(r.megas);
-const kind = r.group.startsWith('VGC') ? 'VGC format' : 'Smogon format';
+const kind = /VGC/.test(r.section) ? 'VGC format' : r.id.startsWith('sd-') ? 'Showdown format' : 'Smogon format';
+// Showdown's long tail (sd- formats, 21 DEC 2026) lists allowed Pokémon as icons only, so ~300 pages stay small
+const lite = r.id.startsWith('sd-');
 const uid = usageId(r);
 const RULE_TEXT: Record<string, string> = { // plain words for the clauses players ask about; others use Showdown's own description
   'Species Clause': 'No two Pokémon with the same Pokédex number.',
@@ -32,13 +34,13 @@ if (r.game === 'sv') { const tb = JSON.parse(readFileSync('public/tb.json', 'utf
 const legalIds = new Set(legal.map((s: any) => s.id)), bannedIds = new Set(banned.map((s: any) => s.id)), megaIds = new Set(megas.map((s: any) => s.id));
 const dexMiss = r.rules.some((x) => x.name === 'Little Cup') ? "isn't a Little Cup Pokémon (it has evolved or can't evolve)" : r.rules.some((x) => x.name === 'Paldea Pokedex') ? "isn't in the Paldea Pokédex" : "isn't allowed by this format's Pokédex";
 const why: Record<string, string> = {};
-for (const s of species as any[]) {
+for (const s of r.checked ? species as any[] : []) {
   if (legalIds.has(s.id) || megaIds.has(s.id) || battleOnly.has(s.name) || /-(Gmax|Totem)/.test(s.name)) continue;
-  why[s.name] = bannedIds.has(s.id) ? 'is banned in this format' : !inGame.has(s.name) ? `isn't in ${GAME[r.game]}` : dexMiss;
+  why[s.name] = bannedIds.has(s.id) ? 'is banned in this format' : !inGame.has(s.name) ? `isn't in ${GAME[r.game] ?? r.game}` : dexMiss;
 }
 // Cobbleverse Pokémon the format's game doesn't have at all (Grant, 08 DEC 2026): listed under the bans as not allowed. Forms of a Pokémon the game has are left out.
 const poolIds = new Set(species.filter((s: any) => inGame.has(s.name)).map((s: any) => s.baseSpecies ?? s.name));
-const notInGame = (species as any[]).filter((s) => s.cobbleverse && !inGame.has(s.name) && !battleOnly.has(s.name) && !megaIds.has(s.id) && !bannedIds.has(s.id) && !legalIds.has(s.id) && !/-(Gmax|Totem)/.test(s.name) && !poolIds.has(s.baseSpecies ?? s.name));
+const notInGame = (species as any[]).filter((s) => r.checked && s.cobbleverse && !inGame.has(s.name) && !battleOnly.has(s.name) && !megaIds.has(s.id) && !bannedIds.has(s.id) && !legalIds.has(s.id) && !/-(Gmax|Totem)/.test(s.name) && !poolIds.has(s.baseSpecies ?? s.name));
 const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase() });
 ---
 <Base title={`${r.name}: rules, bans and allowed Pokémon`} description={desc}>
@@ -47,10 +49,10 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
 
   <table class="data mech">
     <tbody>
-      <tr><th>Game</th><td>{GAME[r.game]}{r.when && <> · played {r.when}</>}</td></tr>
-      <tr><th>Battle</th><td>{battleLabel(r)}, Level {r.level}{r.level === 50 && r.group.startsWith('VGC') ? ' (higher levels are set to 50)' : ''}</td></tr>
+      <tr><th>Game</th><td>{GAME[r.game] ?? r.game}{r.when && <> · played {r.when}</>}</td></tr>
+      <tr><th>Battle</th><td>{battleLabel(r)}, Level {r.level}{r.level === 50 && /VGC/.test(r.section) ? ' (higher levels are set to 50)' : ''}</td></tr>
       <tr><th>Pokémon</th><td>{dexRule(r)}: <b>{legal.length}</b> allowed{megas.length > 0 && <>, plus {megas.length} Mega Evolutions</>}.</td></tr>
-      <tr><th>Restricted</th><td>{r.restrictedMax > 0 ? <>Up to <b>{r.restrictedMax}</b> per team ({restrictedWhat}). <a href="#restricted">List</a></> : r.group.startsWith('VGC') ? 'None: Restricted Legendaries and Mythicals are banned.' : <span class="soft">No limit</span>}</td></tr>
+      <tr><th>Restricted</th><td>{r.restrictedMax > 0 ? <>Up to <b>{r.restrictedMax}</b> per team ({restrictedWhat}). <a href="#restricted">List</a></> : /VGC/.test(r.section) ? 'None: Restricted Legendaries and Mythicals are banned.' : <span class="soft">No limit</span>}</td></tr>
       {r.tags.length > 0 && <tr><th>Banned groups</th><td>{r.tags.map((t) => t.replace('Sub-Legendary', 'Legendaries (not restricted)').replace('Restricted Legendary', 'Restricted Legendaries').replace(/^Paradox$/, 'Paradox Pokémon').replace(/^Uber$/, 'Ubers tier').replace(/^AG$/, 'Anything Goes tier')).join(', ')}</td></tr>}
       <tr><th>Banned moves</th><td>{r.banMoves.length ? r.banMoves.map((n, i) => <>{i > 0 && ', '}{mv(n) ? <a href={moveUrl(mv(n))}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
       <tr><th>Banned abilities</th><td>{r.banAbilities.length ? r.banAbilities.map((n, i) => <>{i > 0 && ', '}{ab(n) ? <a href={abilityUrl(n)}>{n}</a> : n}</>) : <span class="soft">None</span>}</td></tr>
@@ -60,18 +62,19 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
       <tr><th>On Showdown</th><td>{r.showdown}</td></tr>
     </tbody>
   </table>
-  <p class="note">From Pokémon Showdown's rules for this format, checked {fmtDate(regsBuilt)}. Pokémon still have to be able to learn their moves and abilities in {GAME[r.game]}.</p>
+  {r.checked ? <p class="note">From Pokémon Showdown's rules for this format, checked {fmtDate(regsBuilt)}. Pokémon still have to be able to learn their moves and abilities in {GAME[r.game] ?? r.game}.</p>
+    : <p class="note"><b>Not checked:</b> this format uses its own custom data or is a custom game, so ARdex can't list its Pokémon. See its rules on Pokémon Showdown.</p>}
 
   {banned.length > 0 && <>
     <h2 class="sec">Banned Pokémon <span class="soft">· {banned.length}</span></h2>
-    <p class="note">{r.id === 'reg-m-c' ? "Not allowed in this regulation (most of these weren't in Pokémon Champions yet)." : r.group.startsWith('VGC') ? 'In the game but not allowed in this regulation.' : 'Banned from this tier (a higher tier, or banned by name).'}</p>
-    <div class="cards">{banned.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+    <p class="note">{r.id === 'reg-m-c' ? "Not allowed in this regulation (most of these weren't in Pokémon Champions yet)." : /VGC/.test(r.section) ? 'In the game but not allowed in this regulation.' : 'Banned from this tier (a higher tier, or banned by name).'}</p>
+    {lite ? <div class="icons">{banned.map((s) => <a class="card" href={pokeUrl(s)} title={s.name}><img src={boxIconUrl(s.art)} alt={s.name} loading="lazy" width="40" height="30" /></a>)}</div> : <div class="cards">{banned.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>}
   </>}
 
   {notInGame.length > 0 && <>
-    <h2 class="sec">Not in {GAME[r.game]} <span class="soft">· {notInGame.length}</span></h2>
-    <p class="note">In Cobbleverse, but not allowed: these Pokémon aren't in {GAME[r.game]}.</p>
-    <div class="cards">{notInGame.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+    <h2 class="sec">Not in {GAME[r.game] ?? r.game} <span class="soft">· {notInGame.length}</span></h2>
+    <p class="note">In Cobbleverse, but not allowed: these Pokémon aren't in {GAME[r.game] ?? r.game}.</p>
+    {lite ? <div class="icons">{notInGame.map((s) => <a class="card" href={pokeUrl(s)} title={s.name}><img src={boxIconUrl(s.art)} alt={s.name} loading="lazy" width="40" height="30" /></a>)}</div> : <div class="cards">{notInGame.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>}
   </>}
 
   {restricted.length > 0 && <>
@@ -86,18 +89,27 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
     <div class="cards">{megas.map((s) => <a class="card" href={pokeUrl(s)}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
   </>}
 
+  {r.checked && <>
   <h2 class="sec">Allowed Pokémon <span class="soft" id="acount">· {legal.length}</span></h2>
   <div class="controls" style="margin-top:0"><input class="field" id="af" type="search" placeholder="Filter by name or type…" aria-label="Filter allowed Pokémon" /></div>
   <p class="note" id="why" hidden></p>
-  <div class="cards" id="allowed">{legal.map(card).map(({ s, q }) => <a class="card" href={pokeUrl(s)} data-q={q}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>
+  {lite ? <div class="icons" id="allowed" data-base={boxIconUrl('0').replace(/0\.png$/, '')} data-ic={JSON.stringify(legal.map((s: any) => [pokeUrl(s).replace(/^\/pokemon\//, ''), s.art, s.name, s.types.join(' ')]))}></div>
+  : <div class="cards" id="allowed">{legal.map(card).map(({ s, q }) => <a class="card" href={pokeUrl(s)} data-q={q}><img src={boxIconUrl(s.art)} data-fb={iconUrl(s.art)} onerror="if(this.dataset.fb&&this.src!==this.dataset.fb){this.src=this.dataset.fb;this.classList.add('fb')}" alt="" loading="lazy" width="40" height="30" /><div><b>{s.name}</b><small>#{String(s.num).padStart(4, '0')}</small><div class="chips">{s.types.map((t: string) => <Type type={t} small link={false} />)}</div></div></a>)}</div>}
+  </>}
   <script type="application/json" id="whydata" set:html={JSON.stringify(why).replace(/</g, '\\u003c')} />
 </Base>
 <script>
+  // icon-only lists (Showdown's long tail) come as data and are drawn here, so ~300 pages stay small
+  const box = document.getElementById('allowed');
+  if (box?.dataset.ic) {
+    const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    box.innerHTML = (JSON.parse(box.dataset.ic) as [string, string, string, string][]).map(([u, a, n, t]) => `<a class="card" href="/pokemon/${u}" data-q="${esc((n + ' ' + t).toLowerCase())}" title="${esc(n)}"><img src="${box.dataset.base}${a}.png" alt="${esc(n)}" loading="lazy" width="40" height="30"></a>`).join('');
+  }
   const cards = [...document.querySelectorAll<HTMLElement>('#allowed .card')];
-  const f = document.getElementById('af') as HTMLInputElement, c = document.getElementById('acount')!;
+  const f = document.getElementById('af') as HTMLInputElement | null, c = document.getElementById('acount')!;
   const w = document.getElementById('why')!, data = JSON.parse(document.getElementById('whydata')!.textContent!);
-  f.addEventListener('input', () => {
-    const q = f.value.trim().toLowerCase(); let n = 0;
+  f?.addEventListener('input', () => {
+    const q = f!.value.trim().toLowerCase(); let n = 0;
     for (const el of cards) { const ok = !q || el.dataset.q!.includes(q); el.hidden = !ok; if (ok) n++; }
     c.textContent = `· ${n}`;
     // nothing allowed matches what you typed: say why those names aren't allowed
@@ -108,6 +120,9 @@ const card = (s: any) => ({ s, q: `${s.name} ${s.types.join(' ')}`.toLowerCase()
 <style>
   .mech th { width: 9rem; text-align: left; vertical-align: top; white-space: nowrap; }
   .mech td { line-height: 1.5; white-space: normal !important; }
+  .icons { display: flex; flex-wrap: wrap; gap: 2px; }
+  .icons .card { display: block; padding: 1px; border: 1px solid transparent; border-radius: 3px; }
+  .icons .card:hover { border-color: var(--line); background: var(--panel); }
   .rules { margin: 0; padding-left: 1.1rem; }
   .rules li { margin: .1rem 0; }
   .soft { color: var(--ink-soft); font-weight: 400; }

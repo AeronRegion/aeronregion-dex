@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { TYPES, dbTypeColors } from '../lib/types';
 import { GAMES, meta } from '../lib/data';
-import { vgcRegs } from '../lib/regs';
+import { vgcRegs, sdPicker } from '../lib/regs';
 ---
 <Base title="Teambuilder" description="Build Pokémon teams with full Showdown sets: abilities, items, moves, natures, EVs, IVs and Tera types, with calculated stats.">
   <h1>Teambuilder</h1>
@@ -20,6 +20,7 @@ import { vgcRegs } from '../lib/regs';
         <optgroup label="S/V Doubles">{['ou:Doubles OU', 'ubers:Doubles Ubers', 'uu:Doubles UU', 'lc:Doubles LC'].map((x) => <option value={'dbl-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         <optgroup label="National Dex">{['ou:National Dex', 'ubers:National Dex Ubers', 'uu:National Dex UU', 'ru:National Dex RU', 'mono:National Dex Monotype', 'ag:National Dex AG'].map((x) => <option value={'nd-' + x.split(':')[0]}>{x.split(':')[1]}</option>)}</optgroup>
         {[...new Set(vgcRegs.map((r) => r.group))].map((g) => <optgroup label={g}>{vgcRegs.filter((r) => r.group === g).map((r) => <option value={r.id}>{r.name}</option>)}</optgroup>)}
+        {sdPicker.map(([sec, list]) => <optgroup label={['S/V Singles', 'S/V Doubles', 'National Dex'].includes(sec) ? `${sec}: more formats` : sec}>{list.map((r) => <option value={r.id} data-lazy="1">{r.name}</option>)}</optgroup>)}
         <optgroup label="AR events" id="fmtev"></optgroup>
         <optgroup label="Movepools by game">{[9, 8, 7].map((g) => <option value={g}>{GAMES[g]}</option>)}</optgroup>
       </select>
@@ -95,11 +96,17 @@ import { vgcRegs } from '../lib/regs';
     // Banned items / moves / abilities of an AR event or tourneymon format (Grant, 17 DEC 2026: "update the teambuilder to reflect all of these"): acKey ids
     const evBan = new Map<string, { it: Set<string>; mv: Set<string>; ab: Set<string> }>();
     let spColor: Record<string, string> = {};
-    const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-');
+    const isChamp = (f: string) => f === 'champ' || f.startsWith('reg-m-') || f.startsWith('ch-') || f.startsWith('sd-gen9champions');
+    // Every other Showdown format (Grant, 21 DEC 2026): its allowed list loads when it's picked (/team-regs/<id>.json), not up front
+    const loadFmt = (f: string) => {
+      if (allowed.has(f) || !fmtSel.querySelector(`option[value="${f}"][data-lazy]`)) return;
+      fetch(`/team-regs/${f}.json`).then((r) => r.json()).then((j) => { allowed.set(f, new Set(j.legal.map((id: string) => spIndex.get(id)).filter((x: any) => x != null))); if (team().fmt === f) drawEd(); }).catch(() => {});
+    };
     const learnOf = (i: number) => {
       if (!learnable) { learnable = new Map(); for (const [m, arr] of Object.entries(idx.learn)) for (let k = 0; k < arr.length; k += 2) { const e: [string, number] = [m, arr[k + 1]]; const l = learnable.get(arr[k]); l ? l.push(e) : learnable.set(arr[k], [e]); } }
       const fv = fmtSel.value;
-      const w = fv === 'all' || isChamp(fv) || fv.startsWith('nd-') || fv.startsWith('ev:') ? -1 : fv.startsWith('sv-') || fv.startsWith('dbl-') || fv.startsWith('reg-') ? 1 << 9 : 1 << +fv;
+      const sdGen = /^sd-gen(\d)(?!natdex|nationaldex)/.exec(fv)?.[1];
+      const w = fv === 'all' || isChamp(fv) || fv.startsWith('nd-') || fv.startsWith('ev:') ? -1 : fv.startsWith('sv-') || fv.startsWith('dbl-') || fv.startsWith('reg-') || fv.startsWith('sm-') ? 1 << 9 : fv.startsWith('sd-') ? (sdGen && +sdGen >= 7 ? 1 << +sdGen : -1) : 1 << +fv;
       return (learnable.get(i) ?? []).filter(([, mask]) => mask & w).map(([m]) => m);
     };
     const spOf = (m: Mon) => idx.species[spIndex.get(m.sp) ?? 0];
@@ -252,7 +259,7 @@ import { vgcRegs } from '../lib/regs';
     const drawTeams = () => {
       ($('teams') as HTMLSelectElement).innerHTML = byEdited(teams.map((t, k) => ({ t, k }))).map(({ t, k }) => `<option value="${k}"${k === cur ? ' selected' : ''}>${esc(t.name || 'Untitled team')} (${t.mons.length})</option>`).join('');
       const tn = $('tname') as HTMLInputElement; if (document.activeElement !== tn) tn.value = team().name;
-      fmtSel.value = team().fmt;
+      fmtSel.value = team().fmt; loadFmt(team().fmt);
     };
     const drawStrip = () => {
       const t = team();
@@ -892,7 +899,7 @@ import { vgcRegs } from '../lib/regs';
       const fitsSp = (m: Mon) => m.evs.every((v) => v <= 32) && m.evs.reduce((a, b) => a + b, 0) <= 66;
       if (was !== now) for (const m of team().mons) if (!(now && fitsSp(m))) m.evs = m.evs.map(now ? evToSp : spToEv) as Set6;
       if (was !== now) say(now ? 'Switched to Champions: EV spreads were converted to Stat Points.' : 'Switched away from Champions: Stat Points were converted to EVs.');
-      save(); drawEd();
+      loadFmt(fmtSel.value); save(); drawEd();
     });
     $('share').addEventListener('click', async () => {
       if (!team().mons.length) return;
