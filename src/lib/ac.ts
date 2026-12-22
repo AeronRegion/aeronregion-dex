@@ -1,5 +1,6 @@
 // Small themed autocomplete used instead of the browser's <datalist> popup.
-export type AcItem = { label: string; sub?: string; type?: string; cat?: string; value?: string; move?: { pow: number | null; acc: number | true | null; pp: number; desc: string } };
+export type AcItem = { label: string; alt?: string; // other names, split by |
+  sub?: string; type?: string; cat?: string; value?: string; move?: { pow: number | null; acc: number | true | null; pp: number; desc: string } };
 const TC: Record<string, string> = { Normal: '#999870', Fire: '#e0701f', Water: '#2f6fe4', Electric: '#ddb216', Grass: '#5fb33a', Ice: '#5bbdb9', Fighting: '#c22e28', Poison: '#a33ea1', Ground: '#c9a240', Flying: '#8f75e6', Psychic: '#f95587', Bug: '#93a614', Rock: '#a48f2c', Ghost: '#735797', Dragon: '#6f35fc', Dark: '#705746', Steel: '#9393b3', Fairy: '#cc6ca0' };
 const LIGHT = new Set(['Normal', 'Electric', 'Grass', 'Ice', 'Ground', 'Flying', 'Bug', 'Rock', 'Steel', 'Fairy']);
 // same category icons as the rest of the site (components/Cat.astro)
@@ -62,8 +63,12 @@ export function autocomplete(input: HTMLInputElement, getItems: () => Promise<Ac
     // match ignoring accents, spaces and punctuation: "flabebe", "mr mime", "farfetchd", "uturn" all find their entry
     const q = acKey(raw);
     if (!q) { shown = []; active = -1; render(); return; }
-    const starts = items.filter((it) => acKey(it.label).startsWith(q));
-    const has = items.filter((it) => { const k = acKey(it.label); return !k.startsWith(q) && k.includes(q); });
+    // `alt` is a second name (formats: "OU" for "[Gen 9] OU") that matches like the label
+    // (several names split by |); an exact name match is listed first ("ou" -> [Gen 9] OU before Outrage)
+    const keys = (it: AcItem) => (it.alt ? [it.label, ...it.alt.split('|')] : [it.label]).map(acKey);
+    const st = items.filter((it) => keys(it).some((k) => k.startsWith(q)));
+    const starts = [...st.filter((it) => keys(it).includes(q)), ...st.filter((it) => !keys(it).includes(q))];
+    const has = items.filter((it) => { const ks = keys(it); return !ks.some((k) => k.startsWith(q)) && ks.some((k) => k.includes(q)); });
     shown = [...starts, ...has].slice(0, openEmpty ? 400 : max); active = shown.length ? 0 : -1; render();
   };
   const pick = (i: number) => { const it = shown[i]; if (!it) return; input.value = it.label; shown = []; render(); onPick(it); };

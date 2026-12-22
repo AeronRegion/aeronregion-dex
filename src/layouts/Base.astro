@@ -136,16 +136,20 @@ const isOn = (m: { match: string[] }) => m.match.some((x) => path.startsWith(x))
         if (!(e.target as HTMLElement).closest('#asignout')) return;
         signOut().then(() => { drawAcct(); window.dispatchEvent(new CustomEvent('ardex-account')); });
       });
-      let names: Promise<[string, string, string, string?, string?][]> | null = null;
-      const loadNames = () => (names ??= fetch('/names.json').then((r) => r.json()));
-      const items = async () => (await loadNames()).map(([label, value, sub, type, cat]) => ({ label, value, sub, type, cat }));
+      let names: Promise<[string, string, string, string?, string?, string?][]> | null = null;
+      // names.json (types, Pokémon, moves, abilities, items, statuses) + names-more.json (pages first, then formats, usage, natures, egg groups, colors)
+      const loadNames = () => (names ??= Promise.all([fetch('/names.json').then((r) => r.json()), fetch('/names-more.json').then((r) => r.json()).catch(() => ({ pages: [], rest: [] }))])
+        .then(([n, m]) => { const t = n.findIndex((x: any) => x[2] !== 'Type'); return [...n.slice(0, t), ...m.pages, ...n.slice(t), ...m.rest]; }));
+      let acItems: any[] | null = null;
+      const items = async () => (acItems ??= (await loadNames()).map(([label, value, sub, type, cat, alt]) => ({ label, value, sub, type: type ?? undefined, cat: cat ?? undefined, alt: alt ?? undefined })));
       for (const input of document.querySelectorAll<HTMLInputElement>('#find, [data-find]')) {
         autocomplete(input, items, (it) => { location.href = it.value!; }, 14);
         input.form?.addEventListener('submit', async (e) => {
           e.preventDefault();
           const v = acKey(input.value.trim()); if (!v) return;
           const list = await loadNames();
-          const hit = list.find(([n]) => acKey(n) === v) ?? list.find(([n]) => acKey(n).startsWith(v)) ?? list.find(([n]) => acKey(n).includes(v));
+          const ks = (x: any[]) => [x[0], ...(x[5] ? x[5].split('|') : [])].map(acKey);
+          const hit = list.find((x) => ks(x).includes(v)) ?? list.find((x) => ks(x).some((k) => k.startsWith(v))) ?? list.find((x) => ks(x).some((k) => k.includes(v)));
           if (hit) location.href = hit[1];
         });
       }
