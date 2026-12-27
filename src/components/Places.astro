@@ -1,0 +1,6 @@
+---
+// Biome names of a spawn row, each linked to that biome on the Spawns page
+import { placeUrl } from '../lib/spawns';
+const { names, known } = Astro.props as { names: string[]; known: string[] };
+---
+{names.map((b, i) => <>{i > 0 && ', '}{known.includes(b) ? <a href={placeUrl(b)}>{b}</a> : b}</>)}

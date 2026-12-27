@@ -54,6 +54,24 @@ function where(biomes, not = []) {
   return { text: groups.join(', '), list };
 }
 
+// For the Spawns page (/spawns/): the exact vanilla biomes a row covers (`in`) and the structures / special spots it needs (`at`)
+const DIM = { Overworld: 'Overworld', Nether: 'Nether', End: 'The End', Any: 'Any' };
+function biomesIn(biomes, not = []) {
+  const parts = biomes.split(', ').filter((p) => !p.startsWith('Custom Spawn '));
+  const minus = new Set(not.flatMap((x) => GROUP.get(x) ?? []));
+  return [...new Set(parts.flatMap((p) => GROUP.get(p) ?? GROUP.get(LABEL[p] ?? nether(p)) ?? []))].filter((b) => !minus.has(b) && b !== 'The Void').sort();
+}
+const SPOT = { Mansion: 'Woodland Mansion', Monument: 'Ocean Monument', 'Trial Chambers': 'Trial Chambers', Fortress: 'Nether Fortress', 'Ruins Arch': 'Ruins Arch', 'Resurrection Machine Mewtwo': 'Resurrection Machine (Mewtwo)', 'Resurrection Machine Typenull': 'Resurrection Machine (Type: Null)' };
+// "near X" that is a structure (blocks like Water, Flowers or Iron Ores are only conditions)
+const STRUCT = /^(Village|Pillager Outpost|Swamp Hut|Mansion|Monument|Igloo|Ocean Ruin|Shipwreck|Shipwreck Cove|Submerged Shipwreck Cove|Lush Shipwreck Cove|Crown Spire|Crown Cemetery|Dyna Tree|Dawn Tower|Dusk Tower|Burned Tower|Trial Chambers|Ruin|Ruins Arch|\w+ Henge Ruins|\w+ Henge|End City|Bastion Remnant|Fortress|Stronghold|Ancient City|Trail Ruins)$/;
+const PLACE_NAME = { 'Inside Woodland Mansions': 'Woodland Mansion', 'At Trail Ruins': 'Trail Ruins', 'At Jungle Temples': 'Jungle Temple', 'At Desert Pyramids': 'Desert Pyramid', 'At Ruined Portals': 'Ruined Portal', 'In Ancient Cities': 'Ancient City', 'In Strongholds': 'Stronghold', 'At Nether Fossils': 'Nether Fossil' };
+function spots(biomes, place, rowNotes) {
+  const out = biomes.split(', ').filter((p) => p.startsWith('Custom Spawn ')).map((p) => p.replace('Custom Spawn ', '')).filter((p) => p !== 'Breeding' && p !== 'Only One');
+  if (place) out.push(PLACE_NAME[place] ?? place);
+  for (const n of rowNotes) if (n.startsWith('Near ')) out.push(...n.slice(5).split(', ').filter((x) => STRUCT.test(x)));
+  return [...new Set(out.map((x) => SPOT[x] ?? x))];
+}
+
 function how(sp) {
   const sky = sp.sky;
   switch (sp.context) {
@@ -107,6 +125,7 @@ const when = (sp) => [sp.time ?? null, sp.weather === 'Rain' ? 'Raining' : sp.we
 // Rows that only differ by open sky / under cover (or open vs dark spots) together cover both, so say it once.
 const COVER = new Set(['Open sky above', 'Under a roof or in caves']);
 const LAND = new Set(['On land, out in the open', 'On land, underground or under cover', 'On land']);
+const join = (a, b) => { a.in = [...new Set([...a.in, ...b.in])].sort(); a.loc = [...new Set([...a.loc, ...b.loc])].sort(); a.at = [...new Set([...a.at, ...b.at])]; a.w = Math.max(a.w, b.w); a.wide ??= b.wide; };
 function squash(rows) {
   const out = []; const seen = new Map();
   for (const r of rows) {
@@ -114,6 +133,7 @@ function squash(rows) {
     const key = [r.rarity, r.levels, LAND.has(r.how) ? 'land' : r.how, r.when, rest.join('|'), r.where.text].join('#');
     const prev = seen.get(key);
     if (!prev) { seen.set(key, r); out.push(r); continue; }
+    join(prev, r);
     if (prev.how !== r.how) prev.how = 'On land';
     if (prev.notes.join('|') !== r.notes.join('|')) prev.notes = rest;
   }
@@ -122,10 +142,10 @@ function squash(rows) {
   for (const r of out) {
     const k = [r.rarity, r.levels, r.how, r.when, r.notes.join('|')].join('#');
     const prev = fin.find((x) => x._k === k && !x.where.special && !r.where.special && !x.where.list && !r.where.list && ![x, r].some((y) => /^(Anywhere|Near |Only at )|none in the base/.test(y.where.text)));
-    if (prev) { const all = [...new Set([...prev.where.text.split(', '), ...r.where.text.split(', ')])].sort(); prev.where = all.length > WIDE ? { text: `${all.length} biomes`, list: all } : { text: all.join(', '), list: null }; continue; }
+    if (prev) { join(prev, r); const all = [...new Set([...prev.where.text.split(', '), ...r.where.text.split(', ')])].sort(); prev.where = all.length > WIDE ? { text: `${all.length} biomes`, list: all } : { text: all.join(', '), list: null }; continue; }
     r._k = k; fin.push(r);
   }
-  for (const r of fin) delete r._k;
+  for (const r of fin) { delete r._k; if (!r.wide) delete r.loc; }
   return fin;
 }
 
@@ -143,11 +163,16 @@ for (const s of species) {
     const r = { not, place, rarity: RARITY[sp.bucket] ?? sp.bucket, levels: String(sp.levels).replace('-', '–'), how: how(sp), when: when(sp), notes: [...pre.filter((x) => x.note).map((x) => x.note), ...notes(sp).filter((x) => !(derelict && x === 'Under a roof or in caves'))], biomes: sp.biomes };
     // merge with an earlier row that matches on everything but biomes
     const same = rows.find((x) => x.place === r.place && x.rarity === r.rarity && x.levels === r.levels && x.how === r.how && x.when === r.when && x.notes.join('|') === r.notes.join('|'));
-    if (same && !/Custom Spawn/.test(same.biomes + r.biomes)) { same.biomes += ', ' + r.biomes; continue; }
+    r.w = sp.weight ?? 0;
+    if (same && !/Custom Spawn/.test(same.biomes + r.biomes)) { same.biomes += ', ' + r.biomes; same.w = Math.max(same.w, r.w); continue; }
     rows.push(r);
   }
   for (const r of rows) {
     r.where = where([...new Set(r.biomes.split(', '))].join(', '), r.not);
+    r.at = spots(r.biomes, r.place, r.notes);
+    r.wide = r.biomes.split(', ').map((b) => DIM[b]).find(Boolean) ?? null; // "anywhere in …" rows
+    r.in = biomesIn(r.biomes, r.not);
+    r.loc = r.wide ? biomesIn(r.biomes.split(', ').filter((b) => !DIM[b]).join(', '), r.not) : r.in; // biomes it names itself, next to an "anywhere in …"
     // a spelled-out biome list already leaves the excluded ones out, so the "Not in …" note isn't needed
     if (r.where.list || (!r.where.special && !/^Anywhere/.test(r.where.text) && !/none in the base game/.test(r.where.text))) r.notes = r.notes.filter((x) => !x.startsWith('Not in any '));
     // a structure or a nearby thing is the real place to look when the biome is "anywhere"

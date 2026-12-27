@@ -1,4 +1,6 @@
 ---
+import { placeUrl } from '../lib/spawns';
+import Places from './Places.astro';
 import Type from './Type.astro';
 import Cat from './Cat.astro';
 import { abilityUrl, abilityByName, moveById, pokeUrl, moveUrl, artUrl, STATS, statRange, GAMES, meta, formSlug, formLabel } from '../lib/data';
@@ -170,7 +172,7 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
 
     <h3 class="sec" id={id('find')}>Where to find</h3>
     <table class="loc">
-      <tr class="cv"><th><span class="cvname"><img src="/cobbleverse.png" alt="" width="28" height="28" />Cobbleverse {meta.cobbleverse ?? ''}</span><span class="soft" style="font-weight:400;font-size:.8rem">Spawns from the pack's own files, biome tags spelled out</span></th><td>
+      <tr class="cv"><th><span class="cvname"><img src="/cobbleverse.png" alt="" width="28" height="28" />Cobbleverse {meta.cobbleverse ?? ''}</span><span class="soft" style="font-weight:400;font-size:.8rem">Spawns from the pack's own files, biome tags spelled out</span>{spRows.length > 0 && <a class="brs" href={`/spawns/?p=${s.id}`}>Browse on the Spawns page</a>}</th><td>
         {!meta.cobbleverse ? <span class="soft">Spawn data is being added.</span>
           : !s.cobbleverse ? <span class="soft">Not in Cobbleverse.</span>
           : spawns.length === 0 ? <span class="soft">Doesn't spawn naturally. Evolve, breed, or check special encounters.</span>
@@ -181,8 +183,9 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
                   <td class="r"><span class={`rar ${r.rarity.toLowerCase().replace(' ', '-')}`}>{r.rarity}</span></td>
                   <td>
                     {r.where.list
-                      ? <details class="bl"><summary><span class="g">{r.where.text}</span> <span class="cnt">{r.where.list.length} biomes</span></summary><span class="soft">{r.where.list.join(', ')}</span></details>
-                      : <span class={r.where.special ? 'g' : ''}>{r.where.text}</span>}
+                      ? <details class="bl"><summary><span class="g">{r.where.text}</span> <span class="cnt">{r.where.list.length} biomes</span></summary><span class="soft"><Places names={r.where.list} known={r.in} /></span></details>
+                      : r.at.length && !r.in.some((b: string) => r.where.text.split(', ').includes(b)) ? <a href={placeUrl(r.at[0])}>{r.where.text}</a>
+                      : <span class={r.where.special ? 'g' : ''}><Places names={r.where.text.split(', ')} known={r.in} /></span>}
                     <span class="hw">{[r.how, ...r.notes].join(' · ')}{r.when !== 'Any time' && <span class="wm"> · {r.when}</span>}</span>
                   </td>
                   <td class="w">{r.when}</td>
@@ -406,6 +409,7 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   .loc td { padding: .4rem 0; vertical-align: top; }
   .loc .cv th, .loc .cv td { background: var(--card); }
   .loc .cv th { border-left: 6px solid var(--teal); padding-left: .7rem; }
+  .brs { display: block; font-size: .85rem; font-weight: 400; margin-top: .3rem; }
   .cvname { display: flex; align-items: center; gap: .45rem; }
   .cvname img { width: 28px; height: 28px; }
   .spt { width: 100%; font-size: .9rem; table-layout: fixed; border-collapse: collapse; }

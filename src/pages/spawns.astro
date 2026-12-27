@@ -1,0 +1,212 @@
+---
+// Spawns: browse Cobbleverse spawns by place, or look up one Pokémon (Grant, 27 DEC 2026: "an easier cobbleverse spawn UI ... a better way to browse pokemon spawns")
+import Base from '../layouts/Base.astro';
+import { meta, slug, boxIconUrl, iconUrl } from '../lib/data';
+import { placeGroups, rows, isLocal } from '../lib/spawns';
+import { typeColors } from '../lib/types';
+const TYPES = Object.keys(typeColors).filter((t) => t !== 'Stellar');
+const count = new Map<number, Set<number>>();
+for (const r of rows as any[]) for (const p of r[7]) if (isLocal(r, p)) (count.get(p) ?? count.set(p, new Set()).get(p)!).add(r[0]);
+let i = 0;
+const groups = placeGroups.map((g) => ({ ...g, items: g.names.map((name) => ({ name, id: slug(name), n: count.get(i++)?.size ?? 0 })) }));
+---
+<Base title="Cobbleverse spawns" description="Browse every Cobbleverse Pokémon spawn by biome, structure, rarity, time and weather, or look up where one Pokémon spawns.">
+  <h1>Spawns <span class="kind">(Cobbleverse {meta.cobbleverse})</span></h1>
+  <div class="spfind"><input class="field" id="sq" type="search" placeholder="Find a Pokémon or a place…" aria-label="Find a Pokémon or a place" /></div>
+  <div class="spwrap">
+    <aside>
+      <button type="button" class="spopen" id="spopen" aria-expanded="false">Change place ▾</button>
+      <div class="splist" id="splist">
+        <button type="button" data-b="all"><span>All places</span></button>
+        {groups.map((g) => <>
+          <h2 class="sphead">{g.head}</h2>
+          {g.items.map((p) => <button type="button" data-b={p.id}><span>{p.name}</span><span class="ct">{p.n}</span></button>)}
+        </>)}
+      </div>
+    </aside>
+    <section aria-live="polite">
+      <div class="sptop" id="sptop"></div>
+      <div class="spfil" id="spfil">
+        <label>Time<select class="field" data-k="t"><option value="">Any</option><option>Day</option><option>Night</option></select></label>
+        <label>Weather<select class="field" data-k="w"><option value="">Any</option><option>Clear</option><option>Rain</option><option>Thunder</option></select></label>
+        <label>How<select class="field" data-k="h"><option value="">Any</option><option value="open">On land, in the open</option><option value="cave">Caves / under cover</option><option value="water">In or on water</option><option value="fish">Fishing</option></select></label>
+        <label>Rarity<select class="field" data-k="r"><option value="">Any</option><option value="0">Common</option><option value="1">Uncommon</option><option value="2">Rare</option><option value="3">Ultra Rare</option></select></label>
+        <label>Type<select class="field" data-k="ty"><option value="">Any</option>{TYPES.map((t) => <option>{t}</option>)}</select></label>
+        <button type="button" class="sm" id="spclr" hidden>Clear filters</button>
+      </div>
+      <div id="spout" data-box={boxIconUrl('0')} data-icon={iconUrl('0')}><p class="note">Loading…</p></div>
+    </section>
+  </div>
+  <script>
+    import { autocomplete } from '../lib/ac';
+    type R = [number, number, string, string, string, string, string, number[], number, string | 0, number, number[]];
+    type M = [string, number, string, string, string, string[]];
+    const $ = (id: string) => document.getElementById(id)!;
+    const out = $('spout'), top = $('sptop'), list = $('splist'), opener = $('spopen'), clr = $('spclr');
+    const RAR = ['Common', 'Uncommon', 'Rare', 'Ultra Rare'];
+    const sels = [...document.querySelectorAll<HTMLSelectElement>('#spfil select')];
+    const btns = [...list.querySelectorAll<HTMLButtonElement>('button')];
+    const esc = (x: string) => x.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+    const st: { b: string; p: string; f: Record<string, string>; more: number } = { b: 'plains', p: '', f: {}, more: 0 };
+    let D: { mons: M[]; places: [string, string, string][]; rows: R[] };
+
+    const spr = (a: string) => `<img src="${out.dataset.box!.replace('/0.png', `/${a}.png`)}" data-fb="${out.dataset.icon!.replace('/0.png', `/${a}.png`)}" onerror="if(this.src!==this.dataset.fb)this.src=this.dataset.fb" alt="" loading="lazy" width="40" height="30">`;
+    const types = (t: string[]) => `<span class="tys">${t.map((x) => `<a class="chip small" data-type="${x}" href="/types/${x.toLowerCase()}/">${x}</a>`).join('')}</span>`;
+    const syms = (t: string[]) => `<span class="tys">${t.map((x) => `<a class="ac-t sym" data-type="${x}" title="${x}" href="/types/${x.toLowerCase()}/">${x}</a>`).join('')}</span>`;
+    const plink = (i: number) => `<button type="button" class="pl" data-b="${D.places[i][0]}">${esc(D.places[i][1])}</button>`;
+    const where = (r: R) => {
+      if (r[9] && (r[9] === 'Overworld' || !r[11].length)) return esc(r[6]);
+      if (!r[7].length) return esc(r[6]);
+      const s = r[7].map(plink).join(' ');
+      return r[7].length > 6 ? `<details><summary>${r[7].length} places</summary>${s}</details>` : s;
+    };
+    const rar = (n: number) => `<span class="rar r${n}">${RAR[n]}</span>`;
+    const fits = (r: R) => {
+      const f = st.f, w = r[4];
+      if (f.t === 'Day' && /Night|Dusk/.test(w)) return false;
+      if (f.t === 'Night' && /Day/.test(w)) return false;
+      if (f.w === 'Clear' && /Rain|Thunder/.test(w)) return false;
+      if (f.w === 'Rain' && /Clear|Thunder/.test(w)) return false;
+      if (f.w === 'Thunder' && /Clear/.test(w)) return false;
+      if (f.h) {
+        const fish = r[3] === 'Fishing', wet = /water|sea floor/i.test(r[3]) && !/In lava/.test(r[5]), dark = /underground/.test(r[3]) || /Under a roof|unlit spots|Below Y (0|-)/.test(r[5]), open = /out in the open/.test(r[3]) || /Open sky/.test(r[5]);
+        if (f.h === 'fish' ? !fish : f.h === 'water' ? !wet : fish || wet || (f.h === 'open' ? dark : open)) return false;
+      }
+      if (f.r && r[1] !== +f.r) return false;
+      if (f.ty && !D.mons[r[0]][5].includes(f.ty)) return false;
+      return true;
+    };
+    const line = (r: R, o: { mon?: boolean; where?: boolean; rar?: boolean }) => {
+      const m = D.mons[r[0]];
+      return `<tr>${o.mon ? `<td class="mn"><a href="${m[3]}">${spr(m[4])}<b>${esc(m[2])}</b></a>${syms(m[5])}</td>` : ''}${o.rar ? `<td class="rr">${rar(r[1])}</td>` : ''}${o.where ? `<td class="wh">${where(r)}</td>` : ''}` +
+        `<td class="hw">${esc(r[3])}${r[5] ? `<small>${esc(r[5])}</small>` : ''}</td><td class="wn${r[4] === 'Any time' ? ' any' : ''}">${esc(r[4])}</td><td class="n">${r[2]}</td></tr>`;
+    };
+    const table = (rs: R[], o: { mon?: boolean; where?: boolean; rar?: boolean }) =>
+      `<table class="data spt2${o.mon ? ' m' : ''}${o.where ? ' w' : ''}"><thead><tr>${o.mon ? '<th class="mn">Pokémon</th>' : ''}${o.rar ? '<th class="rr">Rarity</th>' : ''}${o.where ? '<th class="wh">Where</th>' : ''}<th class="hw">How</th><th class="wn">When</th><th class="n">Levels</th></tr></thead><tbody>${rs.map((r) => line(r, o)).join('')}</tbody></table>`;
+    const uniq = (rs: R[]) => new Set(rs.map((r) => r[0])).size;
+    // most likely first inside each rarity (spawn weight), then Pokédex number
+    const byRarity = (rs: R[]) => RAR.map((n, i) => {
+      const g = rs.filter((r) => r[1] === i).sort((a, b) => b[10] - a[10] || D.mons[a[0]][1] - D.mons[b[0]][1]);
+      return g.length ? `<h3 class="sphr">${rar(i)} <span class="soft">${uniq(g)} Pokémon</span></h3>${table(g, { mon: true })}` : '';
+    }).join('');
+
+    const draw = (push = false) => {
+      const on = Object.values(st.f).some(Boolean);
+      clr.hidden = !on;
+      for (const b of btns) b.setAttribute('aria-pressed', String(!st.p && b.dataset.b === st.b));
+      const mi = st.p ? D.mons.findIndex((m) => m[0] === st.p) : -1;
+      $('spfil').hidden = mi >= 0;
+      if (mi >= 0) {
+        const m = D.mons[mi], rs = D.rows.filter((r) => r[0] === mi).sort((a, b) => a[1] - b[1]);
+        top.innerHTML = `<h2 tabindex="-1">${spr(m[4])}${esc(m[2])}</h2>${types(m[5])}<a class="pg" href="${m[3]}">Full page</a>`;
+        const kin = D.mons.filter((x, i) => i !== mi && x[1] === m[1]);
+        out.innerHTML = table(rs, { rar: true, where: true }) + (kin.length ? `<p class="note">Other forms: ${kin.map((x) => `<button type="button" class="pl" data-p="${x[0]}">${esc(x[2])}</button>`).join(' ')}</p>` : '');
+        document.title = `${m[2]} spawns | ARdex`;
+      } else if (st.b === 'all') {
+        const rs = D.rows.filter(fits).sort((a, b) => D.mons[a[0]][1] - D.mons[b[0]][1] || a[0] - b[0] || a[1] - b[1]), max = 100 + st.more;
+        top.innerHTML = `<h2>All places</h2><span class="soft">${uniq(rs).toLocaleString('en-US')} Pokémon</span>`;
+        out.innerHTML = rs.length ? table(rs.slice(0, max), { mon: true, rar: true, where: true }) + (rs.length > max ? `<button type="button" class="sm" data-more>Show 200 more (${(rs.length - max).toLocaleString('en-US')} left)</button>` : '') : none(on);
+        document.title = 'Cobbleverse spawns | ARdex';
+      } else {
+        const pi = D.places.findIndex((p) => p[0] === st.b), pl = D.places[pi];
+        const here = D.rows.filter((r) => r[7].includes(pi) && fits(r)), local = (r: R) => r[9] !== 'Overworld' || r[11].includes(pi), own = here.filter(local), wide = here.filter((r) => !local(r));
+        top.innerHTML = `<h2 tabindex="-1">${esc(pl[1])}</h2><span class="soft">${uniq(own.length ? own : here)} Pokémon</span>`;
+        out.innerHTML = (byRarity(own) || (wide.length ? '' : none(on))) +
+          (wide.length ? `<details class="wide"${own.length ? '' : ' open'}><summary>Also here: found anywhere in the Overworld <span class="soft">${uniq(wide)} Pokémon</span></summary>${byRarity(wide)}</details>` : '');
+        document.title = `${pl[1]} spawns | ARdex`;
+      }
+      const q = new URLSearchParams();
+      if (st.p) q.set('p', st.p); else { q.set('b', st.b); for (const k in st.f) if (st.f[k]) q.set(k, st.f[k]); }
+      if (push && location.search && location.search !== `?${q}`) history.pushState(null, '', `?${q}`); else history.replaceState(null, '', `?${q}`);
+    };
+    const none = (on: boolean) => `<p class="note">${on ? 'Nothing here matches these filters.' : 'No spawns listed here.'}</p>`;
+    const shut = () => { list.classList.remove('open'); opener.setAttribute('aria-expanded', 'false'); };
+    const go = (b: string, p = '', push = true) => {
+      if (p) st.p = p; else { st.b = b; st.p = ''; }
+      st.more = 0; shut(); draw(push);
+      const y = document.querySelector('.spwrap')!.getBoundingClientRect().top;
+      if (y < 0) document.querySelector('.spwrap')!.scrollIntoView();
+      const cur = btns.find((x) => x.getAttribute('aria-pressed') === 'true');
+      if (cur) { const l = list.getBoundingClientRect(), c = cur.getBoundingClientRect(); if (c.top < l.top || c.bottom > l.bottom) list.scrollTop = cur.offsetTop - list.clientHeight / 2; }
+    };
+
+    fetch('/spawns.json').then((r) => r.json()).then((d) => {
+      D = d;
+      const load = () => {
+        const q = new URLSearchParams(location.search);
+        st.p = D.mons.some((m) => m[0] === q.get('p')) ? q.get('p')! : '';
+        if (btns.some((b) => b.dataset.b === q.get('b'))) st.b = q.get('b')!;
+        if (!st.p) for (const s of sels) { const v = q.get(s.dataset.k!) ?? ''; s.value = [...s.options].some((o) => o.value === v) ? v : ''; st.f[s.dataset.k!] = s.value; }
+        go(st.b, st.p, false);
+      };
+      load(); addEventListener('popstate', load); // Back returns to the last place or Pokémon
+      const items = [...D.mons.map((m) => ({ label: m[2], sub: 'Pokémon', type: m[5].join('/'), value: 'p:' + m[0] })), ...D.places.map((p) => ({ label: p[1], sub: p[2], value: 'b:' + p[0] }))];
+      const box = $('sq') as HTMLInputElement;
+      autocomplete(box, () => items, (it) => { const [k, v] = it.value!.split(':'); k === 'p' ? go(st.b, v) : go(v); box.value = ''; box.blur(); });
+    }).catch(() => { out.innerHTML = '<p class="note">The spawn list didn\'t load. Refresh the page to try again.</p>'; });
+    for (const b of btns) b.addEventListener('click', () => go(b.dataset.b!));
+    for (const s of sels) s.addEventListener('change', () => { st.f[s.dataset.k!] = s.value; st.more = 0; draw(); });
+    clr.addEventListener('click', () => { st.f = {}; for (const s of sels) s.value = ''; draw(); });
+    opener.addEventListener('click', () => opener.setAttribute('aria-expanded', String(list.classList.toggle('open'))));
+    out.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('button'); if (!b) return;
+      if (b.dataset.more !== undefined) { st.more += 200; draw(); } else if (b.dataset.p || b.dataset.b) { go(b.dataset.b ?? st.b, b.dataset.p); top.querySelector<HTMLElement>('h2')?.focus({ preventScroll: true }); }
+    });
+  </script>
+</Base>
+<style is:global>
+  .spfind { max-width: 24rem; margin: .4rem 0 .9rem; } .spfind .field { width: 100%; }
+  .spwrap { display: grid; grid-template-columns: 208px minmax(0, 1fr); gap: 1.1rem; align-items: start; scroll-margin-top: .5rem; }
+  .spopen { display: none; }
+  .splist { position: sticky; top: .5rem; max-height: calc(100vh / var(--z, 1) - 1rem); overflow-y: auto; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); }
+  .splist button { display: flex; justify-content: space-between; gap: .4rem; width: 100%; font: inherit; font-size: .84rem; line-height: 1.3; padding: .22rem .55rem; border: 0; background: none; color: var(--ink); text-align: left; cursor: pointer; }
+  .splist .ct { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .splist button:hover { background: var(--petal-deep); }
+  .splist button:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
+  .splist button[aria-pressed='true'], .splist button[aria-pressed='true'] .ct { background: var(--brick); color: #fff; font-weight: 600; }
+  html[data-theme='dark'] .splist button:hover { background: rgb(255 255 255 / .06); }
+  html[data-theme='dark'] .splist button[aria-pressed='true'] { background: #1f3550; }
+  .splist button[aria-pressed='true'] .ct.ct { background: none; }
+  .splist button:focus-visible, .pl:focus-visible, .spopen:focus-visible { outline: 2px solid #2f6fd6; outline-offset: -2px; }
+  .sphead.sphead { font-family: var(--font-ui); font-size: .74rem !important; font-weight: 600 !important; color: var(--ink-soft); margin: 0 !important; padding: .5rem .55rem .15rem !important; border: 0 !important; border-top: 1px solid var(--line) !important; }
+  .sptop { display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .7rem; min-height: 34px; }
+  .sptop h2.sptop h2, .sptop h2 { display: flex; align-items: center; gap: .3rem; margin: 0 !important; padding: 0 !important; border: 0 !important; font-size: 1.35rem !important; }
+  .sptop h2:focus { outline: none; }
+  .sptop .pg { font-size: .88rem; }
+  .spfil { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem .6rem; margin: .5rem 0 .3rem; } .spfil[hidden] { display: none; }
+  .spfil label { display: flex; flex-direction: column; font-size: .76rem; color: var(--ink-soft); gap: .1rem; }
+  .sphr.sphr { margin: 1rem 0 .3rem !important; display: flex; gap: .5rem; align-items: baseline; } .sphr .soft { font-weight: 400; font-size: .82rem; }
+  .spt2 { width: 100%; table-layout: fixed; }
+  .spt2 th, .spt2 td { text-align: left; vertical-align: middle; padding: .22rem .5rem !important; font-size: .86rem; line-height: 1.3; }
+  .spt2 .n { text-align: right; font-variant-numeric: tabular-nums; width: 4.6rem; white-space: nowrap; }
+  .spt2 .mn { width: 15rem; } .spt2 td.mn > a { display: inline-flex; align-items: center; gap: .3rem; vertical-align: middle; }
+  .spt2.w .mn { width: 13rem; } .spt2 .wn { width: 7.2rem; } .spt2 .rr { width: 5.6rem; } .spt2.m.w .hw { width: 9.5rem; }
+  .spt2 td.mn { white-space: nowrap; } .spt2 td.mn > a { max-width: calc(100% - 46px); } .spt2 td.mn b { white-space: normal; line-height: 1.15; }
+  .spt2 .tys { display: inline-flex; gap: 2px; margin-left: .4rem; vertical-align: middle; } .sptop .tys .chip + .chip { margin-left: 2px; }
+  table.data.spt2 td.wh, table.data.spt2 td.hw, .spwrap .note { white-space: normal !important; } .pl { white-space: nowrap; }
+  .spt2 img, .sptop img { width: 40px; height: 30px; object-fit: contain; flex: none; }
+  .spt2 small { display: block; color: var(--ink-soft); font-size: .78rem; }
+  .spt2 .wn.any { color: var(--ink-soft); }
+  .rar { font-weight: 600; } .rar.r0 { color: var(--ink-soft); } .rar.r1 { color: #2f7d4f; } .rar.r2 { color: #2f63b0; } .rar.r3 { color: #9b3fb5; }
+  html[data-theme='dark'] .rar.r1 { color: #6cc98f; } html[data-theme='dark'] .rar.r2 { color: #7aa7ec; } html[data-theme='dark'] .rar.r3 { color: #cf8be3; }
+  .pl { font: inherit; font-size: .8rem; line-height: 1.25; padding: .08rem .4rem; margin: .08rem .2rem .08rem 0; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); color: var(--link); cursor: pointer; }
+  .pl:hover { border-color: var(--link); background: var(--petal-deep); } .pl:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
+  html[data-theme='dark'] .pl:hover { background: rgb(255 255 255 / .06); }
+  .spt2 summary, .wide > summary { cursor: pointer; } .spt2 summary:hover, .wide > summary:hover { color: var(--link); }
+  .wide { margin-top: 1.2rem; border-top: 1px solid var(--line-2); padding-top: .6rem; } .wide > summary { font-weight: 600; font-size: .95rem; } .wide > summary .soft { font-weight: 400; font-size: .82rem; }
+  @media (max-width: 760px) {
+    .spwrap { grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+    .spfind { max-width: none; }
+    .spopen { display: block; width: 100%; font: inherit; font-weight: 600; font-size: .95rem; padding: .5rem; border: 1px solid var(--line-2); border-radius: 3px; background: var(--card); color: var(--ink); cursor: pointer; }
+    .spopen:active { box-shadow: inset 0 2px 3px rgb(0 0 0 / .2); }
+    .splist { display: none; position: static; max-height: 60vh; margin-top: .3rem; } .splist.open { display: block; } .splist button { padding: .5rem .6rem; font-size: .95rem; }
+    .spfil { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); } .spfil .field { width: 100%; }
+    .spt2, .spt2 tbody { display: block; } .spt2 thead { display: none; }
+    .spt2 tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 .6rem; padding: .35rem .4rem; border-bottom: 1px solid var(--line); }
+    .spt2 td, .spt2.w td, .spt2.m.w td { display: block; width: auto !important; border: 0 !important; padding: .05rem 0 !important; background: none !important; }
+    .spt2 td.mn { grid-column: 1; grid-row: 1; } .spt2 td.n { grid-column: 2; grid-row: 1; align-self: center; } .spt2 td.n::before { content: 'Lv '; color: var(--ink-soft); }
+    .spt2 td.hw { grid-column: 1; } .spt2 td.wn { grid-column: 2; text-align: right; } .spt2 td.wh { grid-column: 1 / -1; }
+    .spt2 td.rr { grid-column: 1 / -1; } .spt2:not(.m) td.rr { grid-column: 1; grid-row: 1; }
+    .pl { font-size: .9rem; padding: .25rem .5rem; }
+  }
+</style>
