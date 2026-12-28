@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-28",
  "formats": [
   {
    "id": "sm-gen8doublesou_2024-09_1500",
@@ -7262,15 +7262,27 @@
    "total": 169838
   },
   {
+   "id": "lt-m-d",
+   "base": "lt-m-d",
+   "def": true,
+   "label": "Reg M-D",
+   "source": "Limitless tournaments",
+   "period": "2026-12-22 to 2026-12-28",
+   "tours": 19,
+   "total": 947,
+   "battles": 2367,
+   "events": []
+  },
+  {
    "id": "lt-m-c",
    "base": "lt-m-c",
    "def": true,
    "label": "Reg M-C",
    "source": "Limitless tournaments",
-   "period": "2026-12-08 to 2026-12-20",
-   "tours": 19,
-   "total": 1461,
-   "battles": 3666,
+   "period": "2026-12-13 to 2026-12-24",
+   "tours": 11,
+   "total": 934,
+   "battles": 2325,
    "events": []
   },
   {
