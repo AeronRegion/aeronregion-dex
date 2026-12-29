@@ -51,7 +51,7 @@ const apiById = new Map(T.pokemon.map((r) => [r.id, r]));
 function apiForm(sp) {
   if (!sp.forme) return null;
   const b = Dex.species.get(sp.baseSpecies).id, f = sp.forme.toLowerCase().replace(/[^a-z0-9-]/g, '');
-  for (const k of [`${b}${f.replace(/-/g, '')}mask`, `${b}${f.split('-')[0]}`]) if (apiPokemon.has(k)) return apiPokemon.get(k);
+  for (const k of [`${b}${f.replace(/-/g, '')}mask`, ...['breed', 'plumage', 'standard'].map((x) => `${b}${f.replace(/-/g, '')}${x}`), `${b}${f.split('-')[0]}`]) if (apiPokemon.has(k)) return apiPokemon.get(k);
   return null;
 }
 function apiFor(sp) {

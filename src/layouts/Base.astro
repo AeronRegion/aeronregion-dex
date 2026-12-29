@@ -7,7 +7,7 @@ const fullTitle = title ? `${title} | ARdex` : 'ARdex | Aeron Region Pokédex';
 const path = Astro.url.pathname;
 // link previews (Discord etc.): Pokémon pages pass their artwork as `image` (small thumbnail card); everything else gets the big ARdex card
 const SITE = 'https://dex.aeronregion.net';
-const ogImage = Astro.props.image ?? SITE + '/og.jpg';
+const ogImage = new URL(Astro.props.image ?? '/og.jpg', SITE).href; // link previews (Discord) need the full address
 // Top menu. Entries with `items` open a dropdown; `{ head }` entries are small section headings inside it.
 const ITEM = '/sprites/items/';
 const menus: any[] = [
