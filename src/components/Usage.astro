@@ -180,8 +180,8 @@ const pct = (p: number) => (p ?? 0).toFixed(2) + '%';
       <div class="ugrid">
         ${m.st ? card('Base stats', 'c-bs', '', m.st.map((v: number, i: number) => `<div class="urow bsr"><span class="bl">${STATN[i]}</span><span class="bb">${bar(v)}</span><span class="bv">${v}</span></div>`).concat(`<div class="urow bsr tot"><span class="bl">Total</span><span class="bb"></span><span class="bv">${m.st.reduce((x: number, y: number) => x + y, 0)}</span></div>`)) : ''}
         ${card('Moves', 'c-mv', '', m.mv.map(([n, t, c, p, ok]: any, i: number) => row(`${nm(n, ok, 'moves')}<span class="tg">${chip(t).replace('<a ', '<span ').replace('</a>', '</span>')}</span>`, p, 'mv', i)))}
-        ${card('Teammates', 'c-mt', '', m.mt.map(([n, k, art, p]: any) => row(`${art ? ic(`${SPR}/pokemon/versions/generation-vii/icons/${art}.png`, `${SPR}/pokemon/${art}.png`) : ''}${byK.has(k) ? `<a class="pk" href="#${k}">${esc(n)}</a>` : esc(n)}`, p)))}
-        ${card('Items', 'c-it', '', m.it.map(([n, icon, p, ok]: any, i: number) => row(`${icon ? `<img src="${SPR}/items/${icon}.png" alt="" width="24" height="24" loading="lazy" />` : ''}${nm(n, ok, 'items')}`, p, 'it', i)))}
+        ${card('Teammates', 'c-mt', '', m.mt.map(([n, k, art, p]: any) => row(`${art ? ic(`/sprites/box/${art}.png`, `${SPR}/pokemon/${art}.png`) : ''}${byK.has(k) ? `<a class="pk" href="#${k}">${esc(n)}</a>` : esc(n)}`, p)))}
+        ${card('Items', 'c-it', '', m.it.map(([n, icon, p, ok]: any, i: number) => row(`${icon ? `<img src="/sprites/items/${icon}.png" alt="" width="24" height="24" loading="lazy" />` : ''}${nm(n, ok, 'items')}`, p, 'it', i)))}
         <div class="ustack">
           ${card('Abilities', 'c-ab', '', m.ab.map(([n, p, ok]: any, i: number) => row(nm(n, ok, 'abilities'), p, 'ab', i)))}
           ${m.te.length ? card('Tera types', 'c-te', '', m.te.map(([t, p]: any, i: number) => row(chip(t).replace('<a ', '<span ').replace('</a>', '</span>'), p, 'te', i))) : `<div class="ucard c-te"><h3>Tera types</h3><p class="unone">${D.tera === 'none' ? 'No Terastallization in this format.' : 'No Tera data for this period.'}</p></div>`}

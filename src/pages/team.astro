@@ -111,7 +111,7 @@ import { vgcRegs, sdPicker } from '../lib/regs';
     };
     const spOf = (m: Mon) => idx.species[spIndex.get(m.sp) ?? 0];
     const isEmpty = (m: Mon) => !spIndex.has(m.sp);
-    const itemIcon = (name: string) => { const it = name ? tb.items.find((x) => x[0] === name) : null; return it?.[1] ? SPR + 'items/' + it[1] + '.png' : ''; };
+    const itemIcon = (name: string) => { const it = name ? tb.items.find((x) => x[0] === name) : null; return it?.[1] ? '/sprites/items/' + it[1] + '.png' : ''; };
     // Showdown teambuilder bars: length and color come from the calculated stat, so they move with EVs, IVs, nature and level
     const sdBar = (v: number, k: number) => `width:${Math.min(179, Math.floor(v * 180 / (k ? 504 : 704)))}px;background:hsl(${Math.min(360, Math.floor(v * 180 / 714))}, 85%, 45%)`;
     const abilitiesOf = (s: Sp) => [...s[6], ...(s[7] ? [s[7]] : [])];
@@ -263,7 +263,7 @@ import { vgcRegs, sdPicker } from '../lib/regs';
     };
     const drawStrip = () => {
       const t = team();
-      $('strip').innerHTML = t.mons.map((m, k) => { const s = spOf(m); if (isEmpty(m)) return `<button type="button" class="slotb blank${k === sel ? ' on' : ''}" data-k="${k}" title="Empty slot"><span></span></button>`; return `<button type="button" class="slotb${k === sel ? ' on' : ''}" data-k="${k}" draggable="true" title="Drag to reorder"><img src="${s[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s[3] + '.png' : ''}" onerror="this.onerror=null;this.src=this.dataset.fb" data-fb="${s[3] ? SPR + 'pokemon/' + s[3] + '.png' : ''}" alt="" width="40" height="30" />${m.shiny ? '<i class="tabstar" title="Shiny">★</i>' : ''}<span>${esc(s[1])}</span></button>`; }).join('') +
+      $('strip').innerHTML = t.mons.map((m, k) => { const s = spOf(m); if (isEmpty(m)) return `<button type="button" class="slotb blank${k === sel ? ' on' : ''}" data-k="${k}" title="Empty slot"><span></span></button>`; return `<button type="button" class="slotb${k === sel ? ' on' : ''}" data-k="${k}" draggable="true" title="Drag to reorder"><img src="${s[3] ? '/sprites/box/' + s[3] + '.png' : ''}" onerror="this.onerror=null;this.src=this.dataset.fb" data-fb="${s[3] ? SPR + 'pokemon/' + s[3] + '.png' : ''}" alt="" width="40" height="30" />${m.shiny ? '<i class="tabstar" title="Shiny">★</i>' : ''}<span>${esc(s[1])}</span></button>`; }).join('') +
         (t.mons.length < 14 ? `<button type="button" class="slotplus" id="plus" title="Add a Pokémon" aria-label="Add a Pokémon">+</button>` : '');
       document.getElementById('plus')?.addEventListener('click', () => { const m = newMon(0); m.sp = ''; m.ab = ''; t.mons.push(m); sel = t.mons.length - 1; drawTeams(); drawStrip(); drawEd(); setTimeout(() => { const f = $('f-sp') as HTMLInputElement | null; f?.focus(); f?.dispatchEvent(new Event('focus')); }, 0); });
     };
@@ -338,7 +338,7 @@ import { vgcRegs, sdPicker } from '../lib/regs';
       ed.innerHTML = `
         <span class="etools">${empty ? '' : `<button type="button" class="sm efind${$('usebox').hidden ? '' : ' on'}" id="f-use" title="Find this Pokémon's most common set in each VGC format and Smogon tier, and use it in this slot">Find VGC build</button>`}<button type="button" class="ecalc" id="f-calc" title="Open this Pokémon in the damage calculator">Damage calc</button><button type="button" class="edel" id="f-rm" title="Delete this Pokémon from the team">🗑 Delete</button></span>
         <div class="setcard">
-          <div class="c-art who">${itemIcon(m.item) ? `<img class="whoitem" src="${itemIcon(m.item)}" alt="${esc(m.item)}" title="${esc(m.item)}" width="32" height="32" />` : ''}<img src="${s[3] ? SPR + 'pokemon/other/home/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" data-fb="${s[3] ? SPR + 'pokemon/other/official-artwork/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb)this.src=this.dataset.fb" alt="${m.shiny ? 'Shiny ' : ''}${esc(s[1])}" width="104" height="104" />${m.shiny ? '<span class="shinytag" title="Shiny">★</span>' : ''}</div>
+          <div class="c-art who">${itemIcon(m.item) ? `<img class="whoitem" src="${itemIcon(m.item)}" alt="${esc(m.item)}" title="${esc(m.item)}" width="32" height="32" />` : ''}<img src="${s[3] ? '/sprites/home/' + (m.shiny ? 'shiny/' : '') + s[3] + '.webp' : ''}" data-fb="${s[3] ? SPR + 'pokemon/other/official-artwork/' + (m.shiny ? 'shiny/' : '') + s[3] + '.png' : ''}" onerror="if(this.dataset.fb&&this.src!==this.dataset.fb)this.src=this.dataset.fb" alt="${m.shiny ? 'Shiny ' : ''}${esc(s[1])}" width="104" height="104" />${m.shiny ? '<span class="shinytag" title="Shiny">★</span>' : ''}</div>
           <div class="c-det">
             <span class="cap">Details</span>
             <div class="detbox">
@@ -477,14 +477,14 @@ import { vgcRegs, sdPicker } from '../lib/regs';
             // AR events: the tag says why (event ban vs outside the regulation); the tier column shows the event's own tier list only, so a Singles tier never sits next to Doubles ones (audit 08 DEC 2026)
             const why = evWhy.get(team().fmt), whyTag = why ? (why.banned.has(+key) ? 'Banned' : why.inEvent?.has(+key) ? 'Not your draw' : why.notIn ? 'Not in ' + why.notIn : '') : '';
             const t2 = noSV ? '' : why ? (tier === 'Illegal' ? '' : tier) : tier === 'Illegal' ? (tb.tiers?.[+key] ?? '') : tier;
-            return `<div class="${cls} illrow${x[0] === m.sp ? ' has' : ''}" data-x="${key}"${noSV ? ' title="Not in Scarlet &amp; Violet"' : ''}><span class="tier">${t2 === 'Illegal' ? '' : esc(t2)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="illeg">${noSV ? 'Not in S/V' : whyTag || 'Illegal'}</span></div>`; }
+            return `<div class="${cls} illrow${x[0] === m.sp ? ' has' : ''}" data-x="${key}"${noSV ? ' title="Not in Scarlet &amp; Violet"' : ''}><span class="tier">${t2 === 'Illegal' ? '' : esc(t2)}</span><img class="bx" src="${x[3] ? '/sprites/box/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}</b><span class="illeg">${noSV ? 'Not in S/V' : whyTag || 'Illegal'}</span></div>`; }
           // AR events: allowed with no tier in the event's list (older Pokémon, most Megas): show Smogon's National Dex tier, marked ND
           const ndTier = tier === 'Illegal' && team().fmt.startsWith('ev:') && tb.tND?.[+key] && tb.tND[+key] !== 'Illegal' ? 'ND ' + tb.tND[+key] : '';
-          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? esc(ndTier) : esc(tier)}</span><img class="bx" src="${x[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}${myDraw.get(team().fmt)?.mustShiny.has(+key) ? ' <span class="mshiny" title="Only counts for your draw when shiny">✨</span>' : ''}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
+          return `<div class="${cls}${x[0] === m.sp ? ' has' : ''}" data-x="${key}"><span class="tier">${tier === 'Illegal' ? esc(ndTier) : esc(tier)}</span><img class="bx" src="${x[3] ? '/sprites/box/' + x[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${x[3] ? SPR + 'pokemon/' + x[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" /><b>${nameHtml(x)}${myDraw.get(team().fmt)?.mustShiny.has(+key) ? ' <span class="mshiny" title="Only counts for your draw when shiny">✨</span>' : ''}</b><span class="sdty">${x[2].map((t) => `<span class="sdt" data-type="${t}" style="background:${COLORS[t] ?? '#888'}" title="${t}">${t === 'Fighting' ? 'FIGHT' : t.toUpperCase()}</span>`).join('')}</span><span class="abs">${x[6].map(esc).join('<br>')}</span><span class="abs">${x[7] ? esc(x[7]) : ''}</span>${st.map((v, q) => `<span class="sv"><em>${stl[q]}</em>${v}</span>`).join('')}<span class="sv"><em>BST</em>${st.reduce((a, b) => a + b, 0)}</span></div>`;
         }
         if (k === 'ab') return `<div class="${cls}${key === m.ab ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${esc(key)}"><b>${esc(key)}${key === s[7] ? ' <span class="soft">(hidden)</span>' : ''}${isBanned(k, key) ? banTag : ''}</b><span class="d" title="${esc(tb.abilities[key] ?? '')}">${esc(tb.abilities[key] ?? '')}</span></div>`;
         const [name, icon, desc] = tb.items[+key];
-        return `<div class="${cls}${name === m.item ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${key}"><img src="${icon ? SPR + 'items/' + icon + '.png' : ''}" alt="" width="30" height="30" loading="lazy" /><b>${esc(name)}${isBanned(k, key) ? banTag : ''}</b><span class="d" title="${esc(desc)}">${esc(desc)}</span></div>`;
+        return `<div class="${cls}${name === m.item ? ' has' : ''}${isBanned(k, key) ? ' illrow' : ''}" data-x="${key}"><img src="${icon ? '/sprites/items/' + icon + '.png' : ''}" alt="" width="30" height="30" loading="lazy" /><b>${esc(name)}${isBanned(k, key) ? banTag : ''}</b><span class="d" title="${esc(desc)}">${esc(desc)}</span></div>`;
       };
       let kind: Kind = 'mv', slot = -1, shown: string[] = [], act = -1, field: HTMLInputElement | null = null;
       const LIMIT = 150;
@@ -670,7 +670,7 @@ import { vgcRegs, sdPicker } from '../lib/regs';
     let fixLetters = filters.find((f) => f.t === 'letter')?.v ?? '';
     // Reroll: which batch of 6 Pokémon suggestions is shown (next-best 6 each click, back to the best after the last batch)
     let fixPage = 0;
-    const boxImg = (s2: Sp) => `<img class="bx" src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" />`;
+    const boxImg = (s2: Sp) => `<img class="bx" src="${s2[3] ? '/sprites/box/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="" width="40" height="30" loading="lazy" />`;
     const fixMove = (id: string): FixMove | null => { const x = idx.moves[id]; if (!x) return null; const md = tb.moves[id]; return { id, name: x[0], type: moveType(id), cat: x[2], pow: md?.[0] ?? null, acc: md?.[1] ?? null }; };
     const drawFix = () => {
       const box = $('fixbox'); if (box.hidden) return;
@@ -810,7 +810,7 @@ import { vgcRegs, sdPicker } from '../lib/regs';
     // The page opens on this list; clicking a team (or New Team) opens the builder, "◂ Teams" comes back.
     let folder = '', tq = '';
     const fmtLabel = (f: string) => { const o = fmtSel.querySelector<HTMLOptionElement>(`option[value="${f}"]`); if (!o) return f.startsWith('ev:') ? 'AR event: ' + f.slice(3) : f; const g = (o.parentElement as HTMLOptGroupElement)?.label; return g && g.startsWith('S/V') && !/Doubles/.test(o.text) ? 'S/V ' + o.text : o.text; };
-    const boxIcon = (m: Mon) => { const s2 = spOf(m); return isEmpty(m) ? '' : `<img src="${s2[3] ? SPR + 'pokemon/versions/generation-vii/icons/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="${esc(s2[1])}" title="${esc(s2[1])}" width="40" height="30" loading="lazy" />`; };
+    const boxIcon = (m: Mon) => { const s2 = spOf(m); return isEmpty(m) ? '' : `<img src="${s2[3] ? '/sprites/box/' + s2[3] + '.png' : ''}" onerror="this.onerror=null;this.src='${s2[3] ? SPR + 'pokemon/' + s2[3] + '.png' : ''}'" alt="${esc(s2[1])}" title="${esc(s2[1])}" width="40" height="30" loading="lazy" />`; };
     const showView = (v: 'list' | 'edit') => { $('tlist').hidden = v !== 'list'; $('editor').hidden = v !== 'edit'; if (v === 'list') drawList(); window.scrollTo({ top: 0 }); };
     const openTeam = (k: number) => { cur = k; sel = 0; drawAll(); showView('edit'); };
     let delArm = -1, delTime = 0;

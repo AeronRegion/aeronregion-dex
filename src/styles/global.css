@@ -531,25 +531,25 @@ table.data small.hx { position: absolute; left: 3px; top: 50%; transform: transl
 /* ===== Type labels: Scarlet & Violet type icons from PokeAPI (rounded, with the type symbol). One size everywhere (80x16).
    The type name stays in the element for search/screen readers; only the picture shows. ===== */
 html body :is(.chip, .tchip, .ac-t)[data-type]:not(.x0):not(.x1):not(.x2):not(.x3) { display: inline-block !important; min-width: 0 !important; max-width: none !important; margin-block: 0 !important; width: 80px !important; height: 16px !important; padding: 0 !important; border: 0 !important; border-radius: 8px !important; background-color: transparent !important; background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; color: transparent !important; text-shadow: none !important; font-size: 0 !important; line-height: 16px !important; vertical-align: middle; overflow: hidden; text-decoration: none !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Normal'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/1.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Fighting'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/2.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Flying'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/3.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Poison'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/4.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Ground'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/5.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Rock'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/6.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Bug'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/7.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Ghost'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/8.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Steel'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/9.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Fire'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/10.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Water'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/11.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Grass'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/12.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Electric'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/13.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Psychic'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/14.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Ice'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/15.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Dragon'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/16.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Dark'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/17.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Fairy'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/18.png) !important; }
-:is(.chip, .tchip, .ac-t)[data-type='Stellar'] { background-image: url(https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/types/generation-ix/scarlet-violet/19.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Normal'] { background-image: url(/sprites/types/1.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Fighting'] { background-image: url(/sprites/types/2.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Flying'] { background-image: url(/sprites/types/3.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Poison'] { background-image: url(/sprites/types/4.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Ground'] { background-image: url(/sprites/types/5.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Rock'] { background-image: url(/sprites/types/6.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Bug'] { background-image: url(/sprites/types/7.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Ghost'] { background-image: url(/sprites/types/8.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Steel'] { background-image: url(/sprites/types/9.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Fire'] { background-image: url(/sprites/types/10.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Water'] { background-image: url(/sprites/types/11.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Grass'] { background-image: url(/sprites/types/12.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Electric'] { background-image: url(/sprites/types/13.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Psychic'] { background-image: url(/sprites/types/14.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Ice'] { background-image: url(/sprites/types/15.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Dragon'] { background-image: url(/sprites/types/16.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Dark'] { background-image: url(/sprites/types/17.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Fairy'] { background-image: url(/sprites/types/18.png) !important; }
+:is(.chip, .tchip, .ac-t)[data-type='Stellar'] { background-image: url(/sprites/types/19.png) !important; }
 /* Pokémon cards keep types as colored text */
 /* must out-rank the 80x16 icon rule above, or card types vanish ("#0053 /" with nothing after; Grant, 06 DEC 2026) */
 html body .card .chip.chip[data-type]:not(.x0):not(.x1):not(.x2):not(.x3) { display: inline !important; padding: 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; text-shadow: none !important; vertical-align: baseline !important; width: auto !important; height: auto !important; background-image: none !important; font-size: .8rem !important; line-height: inherit !important; color: color-mix(in srgb, var(--c) 58%, #000) !important; overflow: visible; }

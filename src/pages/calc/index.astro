@@ -349,7 +349,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       const m = S.mons[p], s = spOf(m.sp)!;
       q(p, 'sp').value = s.name;
       const art = ART[s.id] ?? ART[toID(s.baseSpecies ?? s.name)];
-      const img = q(p, 'img') as HTMLImageElement; img.onerror = () => { img.onerror = null; img.src = `${SPR}/pokemon/${art}.png`; }; img.src = art ? `${SPR}/pokemon/versions/generation-vii/icons/${art}.png` : ''; img.style.visibility = art ? '' : 'hidden';
+      const img = q(p, 'img') as HTMLImageElement; img.onerror = () => { img.onerror = null; img.src = `${SPR}/pokemon/${art}.png`; }; img.src = art ? `/sprites/box/${art}.png` : ''; img.style.visibility = art ? '' : 'hidden';
       (q(p, 'pic') as HTMLAnchorElement).href = `/pokemon/${slug(s.baseSpecies ?? s.name)}/`;
       q(p, 'tys').innerHTML = typesOf(m).map(chip).join('');
       q(p, 'lv').value = m.lv;
@@ -363,7 +363,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
       (q(p, 'ab') as HTMLSelectElement).innerHTML = `<optgroup label="${esc(s.name)}'s abilities">` + own.map((a) => `<option value="${esc(a)}"${a === m.ab ? ' selected' : ''}>${esc(a)}${isHidden(a) ? ' (hidden)' : ''}</option>`).join('') + '</optgroup>' +
         `<optgroup label="Other abilities (Skill Swap, Entrainment…)">${list('abilities').filter((a: string) => !own.includes(a)).map((a: string) => `<option${a === m.ab ? ' selected' : ''}>${esc(a)}</option>`).join('')}</optgroup>`;
       q(p, 'abon').checked = m.abOn;
-      q(p, 'it').value = m.it; const ic = ITEM_ICON[m.it]; const ii = q(p, 'itimg') as HTMLImageElement; ii.src = ic ? `${SPR}/items/${ic}.png` : ''; ii.style.visibility = ic ? '' : 'hidden';
+      q(p, 'it').value = m.it; const ic = ITEM_ICON[m.it]; const ii = q(p, 'itimg') as HTMLImageElement; ii.src = ic ? `/sprites/items/${ic}.png` : ''; ii.style.visibility = ic ? '' : 'hidden';
       (q(p, 'tera') as HTMLSelectElement).innerHTML = [...gen.types].filter((t) => t.name !== '???').map((t) => t.name).concat(gen.num === 9 ? ['Stellar'] : []).map((t) => `<option${t === m.tera ? ' selected' : ''}>${t}</option>`).join('');
       q(p, 'teraon').checked = m.teraOn; q(p, 'dmax').checked = m.dmax; q(p, 'st').value = m.st;
       q(p, 'gen').value = m.gender; q(p, 'faint').value = String(m.faint); q(p, 'boosted').value = m.boosted;

@@ -3,7 +3,7 @@ import { fmtDate, formats, lastUpdated } from '../lib/usage';
 import Base from '../layouts/Base.astro';
 import { moves, abilities, items, meta, groups } from '../lib/data';
 import { TYPES, typeColors } from '../lib/types';
-const ITEM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+const ITEM = '/sprites/items/';
 const tiles = [
   { href: '/pokedex/', name: 'Pokédex', icon: 'poke-ball', text: `${groups.length} Pokémon` },
   { href: '/team/', name: 'Teambuilder', icon: 'leftovers', text: 'Import & export sets' },
@@ -73,7 +73,7 @@ const _tries = [['Garchomp', '/pokemon/garchomp/'], ['Fake Out', '/moves/fake-ou
     document.getElementById('pname')!.textContent = name;
     document.getElementById('ptypes')!.innerHTML = types.map((t) => `<a class="chip" data-type="${t}" href="/types/${t.toLowerCase()}/" style="--c:${TC[t]};--t:#fff">${t}</a>`).join('');
     (document.getElementById('part') as HTMLImageElement).alt = name;
-    (document.getElementById('part') as HTMLImageElement).src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/home/${art}.png`;
+    (document.getElementById('part') as HTMLImageElement).src = `/sprites/home/${art}.webp`;
     const labels = ['HP', 'Attack', 'Defense', 'Sp. Atk.', 'Sp. Def.', 'Speed'];
     document.getElementById('pstats')!.innerHTML = stats.map((v, i) => `<span class="ps"><span>${labels[i]}</span><b>${v}</b><i><u style="width:${Math.min(100, v / 1.6)}%;background:${col(v)}"></u></i></span>`).join('') + `<span class="ps tot"><span>Total</span><b>${stats.reduce((a, b) => a + b, 0)}</b><i></i></span>`;
     document.getElementById('pab')!.innerHTML = 'Abilities ' + abil.map((a) => `<a href="/abilities/${slug(a)}/">${a}</a>`).join(', ') + (hidden ? ` · <a href="/abilities/${slug(hidden)}/">${hidden}</a> <span class="hid">(hidden)</span>` : '');

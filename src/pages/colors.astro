@@ -30,7 +30,7 @@ const count = (k: 'c' | 's', c: string, forms: boolean) => list.filter((s) => co
   <div class="cgrid" id="grid">
     {list.map((s) => (
       <a class="ctile" href={pokeUrl(s)} data-c={col[s.id].c} data-f={s.forme ? '1' : ''} data-q={`${s.name} ${s.baseSpecies}`.toLowerCase()} data-art={s.art} title={`${s.name}: ${col[s.id].c}`} hidden>
-        <img alt="" width="72" height="72" loading="lazy" data-src={`${SPR}/other/home/${s.art}.png`} onerror="this.onerror=null;this.src=this.src.replace('/other/home/','/')" />
+        <img alt="" width="72" height="72" loading="lazy" data-src={`/sprites/home/${s.art}.webp`} onerror="this.onerror=null;this.src=this.src.replace('/other/home/','/')" />
         <span class="nm">{s.forme ? formLabel(s) : s.name}</span>
       </a>
     ))}

@@ -9,7 +9,7 @@ const path = Astro.url.pathname;
 const SITE = 'https://dex.aeronregion.net';
 const ogImage = Astro.props.image ?? SITE + '/og.jpg';
 // Top menu. Entries with `items` open a dropdown; `{ head }` entries are small section headings inside it.
-const ITEM = 'https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/items/';
+const ITEM = '/sprites/items/';
 const menus: any[] = [
   { label: 'Pokémon', icon: ITEM + 'poke-ball.png', match: ['/pokedex/', '/spawns/', '/pokemon/', '/moves/', '/abilities/', '/items/', '/natures/', '/regions/', '/egg-groups/', '/ev-yield/', '/megas/', '/terastallization/', '/dynamax/', '/status/', '/colors/'], items: [
     { head: 'Look up' },

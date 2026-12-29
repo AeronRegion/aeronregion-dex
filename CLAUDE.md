@@ -48,6 +48,8 @@ Neutral and non-salesy. Linked from aeronregion.net; lives in its own repo.
 - Every Pokémon, move, item, ability and type name shown on the site links to its own page (tools included, e.g. VGC usage cards). Only exception: the Teambuilder's editor and pick list, where the data is already shown and a link would pull you off your team.
 - Page titles get a small muted italic label: "Dragon (type)", "Rock Slide (move)", etc.
 
+- Sprites are self-hosted (Grant, 29 DEC 2026: slow Teambuilder images): /sprites/box/<art>.png, /sprites/home/[shiny/]<art>.webp (320px), /sprites/items/<icon>.png, /sprites/types/<id>.png, built by scripts/sprites.py from PokeAPI/sprites; re-run it when Pokémon, forms or items are added. AR Events loads the same files. Never point lists at raw.githubusercontent.com (it answers 429 after a few hundred images). Still on GitHub: official artwork, front sprites and the old-generation sprite tables.
+
 ### Homepage
 - Heading: "Welcome to ARdex" (no "the Aeron Region Pokédex").
 - Purpose line under the heading: "Pokémon data and team tools for Cobbleverse and VGC." (overhaul, 09 DEC 2026). Hero is short (Pokémon of the day art 220px) so the four tiles show without scrolling at a 1277px window and on phones; keep the tiles above the fold when changing the hero.
