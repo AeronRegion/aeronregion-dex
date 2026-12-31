@@ -95,7 +95,8 @@ table { border-collapse: collapse; width: 100%; }
 .data a:hover { color: var(--hover); }
 .cat { display: inline-block; font-weight: 700; font-size: .7rem; color: #fff; padding: .05rem .4rem; letter-spacing: .02em; }
 .cat.Physical { background: #c9482c; } .cat.Special { background: #4f6fc7; } .cat.Status { background: #8a8a8a; }
-.pri { text-align: center !important; } .pri.pos { color: #1f7a3a; } .pri.neg { color: #b0302b; } .pri.zero { color: var(--ink-soft); font-weight: 500; }
+.pri { text-align: center !important; } .pri.pos { color: #1a6b32; } .pri.neg { color: #b0302b; } .pri.zero { color: var(--ink-soft); font-weight: 500; }
+html[data-theme='dark'] .pri.pos { color: #6fd38a; } html[data-theme='dark'] .pri.neg { color: #ff8f88; }
 .tgt { color: var(--ink-soft); font-size: .88rem; }
 .field { font: inherit; font-size: 1rem; padding: .5rem .75rem; border: 2px solid var(--ink); background: var(--card); color: var(--ink); min-width: 0; }
 .field:focus { outline: 3px solid var(--blossom); outline-offset: 0; }

@@ -40,7 +40,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
     {[1, 2].map((p) => (
       <section class="pan" id={`p${p}`} data-p={p}>
         <div class="phead">
-          <a class="pic" data-k="pic"><img alt="" width="68" height="56" data-k="img" /></a>
+          <a class="pic" data-k="pic" aria-label="Open this Pokémon's page"><img alt="" width="68" height="56" data-k="img" /></a>
           <div class="pn">
             <input class="field sp" data-k="sp" placeholder="Pokémon" aria-label={`Pokémon ${p}`} />
             <div class="tys" data-k="tys"></div>
@@ -85,7 +85,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
         </div>
         <div class="hpr">
           <span class="ev soft" data-k="evleft"></span>
-          <span class="hpw"><span>HP</span><input class="field num" data-k="cur" type="number" min="0" /><span class="soft" data-k="max"></span><input class="field num pct" data-k="pct" type="number" min="0" max="100" /><span class="soft">%</span></span>
+          <span class="hpw"><span>HP</span><input class="field num" data-k="cur" type="number" min="0" aria-label="Current HP" /><span class="soft" data-k="max"></span><input class="field num pct" data-k="pct" type="number" min="0" max="100" aria-label="Current HP percent" /><span class="soft">%</span></span>
         </div>
         <div class="mvs">
           {[0, 1, 2, 3].map((i) => (
@@ -581,7 +581,7 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
   .calc .rcols { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 2rem; }
   .calc .mrow { display: grid; grid-template-columns: 9.5rem 8.6rem auto; align-items: center; gap: .6rem; margin-top: 3px; }
   .calc .eff { font-size: .72rem; white-space: nowrap; }
-  .calc .eff.x4 { color: #1f8a3a; font-weight: 600; } .calc .eff.x2 { color: #2e9a48; } .calc .eff.xh { color: #c26a12; } .calc .eff.xq { color: #c0392b; } .calc .eff.x0 { color: var(--ink-soft); }
+  .calc .eff.x4 { color: #1f8a3a; font-weight: 600; } .calc .eff.x2 { color: #2e9a48; } .calc .eff.xh { color: #a35408; } .calc .eff.xq { color: #c0392b; } .calc .eff.x0 { color: var(--ink-soft); }
   html[data-theme='dark'] .calc .eff.x4, html[data-theme='dark'] .calc .eff.x2 { color: #6fd38a; } html[data-theme='dark'] .calc .eff.xh { color: #f0a050; } html[data-theme='dark'] .calc .eff.xq { color: #ff7a6e; }
   .calc .rlab { font-weight: 600; font-size: .82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
 
@@ -666,7 +666,8 @@ const STATS = [['hp', 'HP'], ['atk', 'Atk'], ['def', 'Def'], ['spa', 'SpA'], ['s
   .calc .stt td.n:nth-child(2) { color: var(--ink-soft); }
   .calc .stt .num { width: 100%; text-align: right; }
   .calc .stt .tot { font-weight: 600; }
-  .calc .stt .tot.up { color: #d4572a; } .calc .stt .tot.dn { color: #2b7bd6; }
+  .calc .stt .tot.up { color: #b8431a; } .calc .stt .tot.dn { color: #1f66b8; }
+  html[data-theme='dark'] .calc .stt .tot.up { color: #ff9468; } html[data-theme='dark'] .calc .stt .tot.dn { color: #6fb1ff; }
   .calc .stt .tot.fin { text-decoration: underline dotted; text-underline-offset: 3px; cursor: help; }
   /* small boost box: just the number, no arrow */
   .calc .stt .bst { width: 100%; padding: 0 .2rem !important; background-image: none !important; text-align: center; text-align-last: center; -webkit-appearance: none; appearance: none; }
