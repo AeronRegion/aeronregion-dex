@@ -8,12 +8,14 @@ import { TYPES, typeColors, effWith, effText, effBg, effFg, dbTypeColors, ABILIT
 const LIGHT = new Set(['Normal', 'Electric', 'Grass', 'Ice', 'Ground', 'Flying', 'Bug', 'Rock', 'Steel', 'Fairy']);
 import learnData from '../data/learn.json';
 import { usageFor, monthName, fmtRange } from '../lib/usage';
+import modelArt from '../data/models.json'; // art ids with a picture in public/sprites/models (Cobblemon's own models only)
 
 const { s, first } = Astro.props as { s: any; first: boolean };
 // one h1 per page: the other forms (hidden tabs) get an h2 that looks the same
 const Tag = first ? 'h1' : 'h2';
 const learn = (learnData as Record<string, [string, string[]][]>)[s.id] ?? [];
 const usage = usageFor(s.id);
+const hasModel = (modelArt as string[]).includes(String(s.art));
 const SRC: Record<string, string> = { sd: 'Showdown ladder', lt: 'Tournaments', pd: 'Official majors', sm: 'Smogon ladder' };
 
 // one game per generation for the sprite table at the bottom of the overview
@@ -61,7 +63,13 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
 ---
 <div class="form" data-form={formSlug(s)} hidden={!first}>
   <section class="hd">
-    <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" loading={first ? undefined : 'lazy'} decoding="async" />
+    <div class:list={['pic', { hasmodel: hasModel }]}>
+      <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" loading={first ? undefined : 'lazy'} decoding="async" data-art={s.art} data-name={s.name} />
+      {hasModel && <div class="picb">
+        <div class="seg" role="group" aria-label="Picture"><button type="button" aria-pressed="true" data-pic="art" title="Official artwork">Art</button><button type="button" aria-pressed="false" data-pic="model" title="How it looks in Cobbleverse">Model</button></div>
+        <div class="seg"><button type="button" aria-pressed="false" data-shiny title="Show the shiny">Shiny</button></div>
+      </div>}
+    </div>
     <div>
       <span class="no">#{String(s.num).padStart(4, '0')}</span>
       <Tag class="t">{formLabel(s)}</Tag>
@@ -230,10 +238,10 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
       <h3 class="sec">Sprites</h3>
       <div class="sprites-wrap" data-scroll-ok>
         <table class="sprites">
-          <thead><tr><th></th>{SPRITE_GENS.filter((g) => g.gen === 99 || g.gen >= (s.gen ?? 1)).map((g) => <th data-col={g.key}>{g.label}<small>{g.game}</small></th>)}</tr></thead>
+          <thead><tr><th></th>{hasModel && <th>Cobbleverse<small>In-game model</small></th>}{SPRITE_GENS.filter((g) => g.gen === 99 || g.gen >= (s.gen ?? 1)).map((g) => <th data-col={g.key}>{g.label}<small>{g.game}</small></th>)}</tr></thead>
           <tbody>
             {['Normal', 'Shiny'].map((kind) => (
-              <tr><th>{kind}</th>{SPRITE_GENS.filter((g) => g.gen === 99 || g.gen >= (s.gen ?? 1)).map((g) => {
+              <tr><th>{kind}</th>{hasModel && <td><img src={`/sprites/models/${kind === 'Shiny' ? 'shiny/' : ''}${s.art}.webp`} alt={`${kind} ${formLabel(s)}, Cobbleverse model`} loading="lazy" width="96" height="96" class="home" /></td>}{SPRITE_GENS.filter((g) => g.gen === 99 || g.gen >= (s.gen ?? 1)).map((g) => {
                 const path = kind === 'Shiny' ? g.shiny : g.path;
                 return path ? <td data-col={g.key}><img src={`${SPRITE_BASE}/${path}/${s.art}.png`} alt={`${kind} ${formLabel(s)}, ${g.game}`} loading="lazy" width="96" height="96" class:list={{ home: g.key === 'home' }} onerror={GONE} /></td> : <td data-col={g.key} class="gone"></td>;
               })}</tr>
@@ -241,7 +249,7 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
           </tbody>
         </table>
       </div>
-      <p class="note">Sprites from PokéAPI. Gen 1 had no shiny Pokémon; Gen 7 onward is shown with HOME renders.</p>
+      <p class="note">Sprites from PokéAPI. Gen 1 had no shiny Pokémon; Gen 7 onward is shown with HOME renders.{hasModel && <> Cobbleverse model by the <a href="https://cobblemon.com" rel="noopener">Cobblemon</a> team (<a href="https://creativecommons.org/licenses/by-nc/3.0/" rel="noopener">CC BY-NC 3.0</a>), posed and pictured by ARdex.</>}</p>
     </>}
   </section>
 
@@ -259,6 +267,24 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   });
 
   for (const form of document.querySelectorAll<HTMLElement>('.form')) {
+    // Picture buttons: Art / Model, and Shiny for either one
+    const art = form.querySelector<HTMLImageElement>('.pic .art')!;
+    const shinyBtn = form.querySelector<HTMLButtonElement>('[data-shiny]');
+    if (shinyBtn) {
+      const picBtns = form.querySelectorAll<HTMLButtonElement>('[data-pic]');
+      const OFFICIAL = art.src.replace(/[^/]+$/, '');
+      let pic = 'art', shiny = false;
+      const show = () => {
+        const id = art.dataset.art!, dir = shiny ? 'shiny/' : '';
+        art.onerror = pic === 'art' ? () => { art.onerror = null; art.src = `/sprites/home/${dir}${id}.webp`; } : null;
+        art.src = pic === 'model' ? `/sprites/models/${dir}${id}.webp` : `${OFFICIAL}${dir}${id}.png`;
+        art.alt = `${shiny ? 'Shiny ' : ''}${art.dataset.name}${pic === 'model' ? ', Cobbleverse model' : ''}`;
+        picBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pic === pic)));
+        shinyBtn.setAttribute('aria-pressed', String(shiny));
+      };
+      picBtns.forEach((b) => b.addEventListener('click', () => { pic = b.dataset.pic!; show(); }));
+      shinyBtn.addEventListener('click', () => { shiny = !shiny; show(); });
+    }
     form.querySelectorAll<HTMLButtonElement>('.abil button').forEach((b) => b.addEventListener('click', () => {
       form.querySelectorAll('.abil button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
       form.querySelectorAll<HTMLElement>('.dt').forEach((d) => (d.hidden = d.dataset.v !== b.dataset.v));
@@ -357,6 +383,12 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   .hd .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   h2.t { font-weight: 700 !important; font-size: 22px; }
   .art { width: 210px; height: 210px; object-fit: contain; margin-top: -6px; }
+  /* With a model: same box, slightly smaller picture, buttons under it (the top section keeps its height) */
+  .pic.hasmodel .art { width: 184px; height: 184px; display: block; margin: -6px auto 0; }
+  :global(html[data-theme='dark']) .art, :global(html[data-theme='dark']) .sprites td img.home { filter: drop-shadow(0 0 1px rgb(255 255 255 / .35)); }
+  .picb { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+  .picb .seg { flex-wrap: nowrap; }
+  .picb .seg button { font-size: .8rem; padding: .2rem .6rem; }
   .no { font-weight: 600; color: var(--ink-soft); }
   .ab { color: var(--link); font-weight: 700; text-decoration: none; }
   .ab:hover { color: var(--ink); }
@@ -447,7 +479,8 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   .dex td { padding: .35rem 0; }
   :global(.data tr.group td) { background: var(--petal-deep) !important; font-weight: 700; padding-top: .6rem; }
   @media (max-width: 900px) {
-    .hd { grid-template-columns: 1fr; height: auto; } .art { width: 160px; height: 160px; }
+    .hd { grid-template-columns: 1fr; height: auto; } .art, .pic.hasmodel .art { width: 160px; height: 160px; margin: -6px 0 0; }
+    .picb { justify-content: flex-start; } .picb .seg button { min-height: 36px; padding: .3rem .8rem; }
     .two { grid-template-columns: 1fr; }
     .stage.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .dt { grid-template-columns: repeat(9, minmax(0, 1fr)); }

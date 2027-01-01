@@ -1,0 +1,4 @@
+Pictures of Pokemon models from the Cobblemon mod (https://cobblemon.com, https://gitlab.com/cable-mc/cobblemon).
+Models, textures and animations by the Cobblemon team, licensed CC BY-NC 3.0: https://creativecommons.org/licenses/by-nc/3.0/
+Changes: each model was posed and rendered as a still picture for ARdex. No commercial use.
+Not affiliated with or endorsed by the Cobblemon team, Nintendo, Game Freak or The Pokemon Company.
