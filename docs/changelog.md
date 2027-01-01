@@ -181,3 +181,4 @@
 - 29 DEC 2026: Right pictures for Paldean Tauros (all three), Galarian Darmanitan and yellow / white Squawkabilly (they showed the base form). Link previews of Pokémon pages keep working with the new images.
 - 2026-12-31: Readability pass: brighter priority numbers and damage calculator stat colors in dark mode, darker ones in light mode (also "Not very effective"), brighter footer links, darker Uncommon/Ultra Rare spawn text in light mode; screen-reader labels on the calculator's picture link and HP boxes (Grant OK'd 31 DEC 2026)
 - 2027-01-01: Cobbleverse models on Pokémon pages: Art / Model and Shiny buttons under the picture and a Cobbleverse column in Sprites (851 Pokémon and forms, normal + shiny, Cobblemon's own models only, credited)
+- 2027-01-01: Sprites table: the Cobbleverse column is last
