@@ -183,3 +183,4 @@
 - 2027-01-01: Cobbleverse models on Pokémon pages: Art / Model and Shiny buttons under the picture and a Cobbleverse column in Sprites (851 Pokémon and forms, normal + shiny, Cobblemon's own models only, credited)
 - 2027-01-01: Sprites table: the Cobbleverse column is last
 - 2027-01-01: Art / Model / Shiny pictures all show at one size (the official shiny art is cropped differently from the normal one; 118 Pokémon jumped in size); phone Sprites table no longer squashes pictures; stronger outline in dark mode; a picture that fails to load falls back to another one
+- 2027-01-01: Unown's model is now F like its art; Pokémon pages fit 320px phones; the top section grows instead of overlapping the section links around 1100px

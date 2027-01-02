@@ -58,6 +58,7 @@ const num = (s: any) => '#' + String(s.num).padStart(4, '0');
   .pn { display: flex; justify-content: space-between; gap: 1rem; margin: -.4rem 0 .8rem; padding-bottom: .5rem; border-bottom: 1px solid var(--line); font-size: .95rem; }
   .pn a { text-decoration: none; color: var(--ink); font-weight: 600; white-space: nowrap; }
   .pn a:hover { color: var(--hover); }
+  @media (max-width: 359px) { .pn { font-size: .78rem; gap: .5rem; } }
   .formtabs::-webkit-scrollbar { display: none; }
   .formtabs { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; gap: 0; margin-bottom: 1rem; border-bottom: 3px solid var(--ink); }
   .formtabs button { white-space: nowrap; flex: none; }
