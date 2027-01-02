@@ -8,6 +8,7 @@ import { TYPES, typeColors, effWith, effText, effBg, effFg, dbTypeColors, ABILIT
 const LIGHT = new Set(['Normal', 'Electric', 'Grass', 'Ice', 'Ground', 'Flying', 'Bug', 'Rock', 'Steel', 'Fairy']);
 import learnData from '../data/learn.json';
 import { usageFor, monthName, fmtRange } from '../lib/usage';
+import pictureFit from '../data/picture-fit.json';
 import modelArt from '../data/models.json'; // art ids with a picture in public/sprites/models (Cobblemon's own models only)
 
 const { s, first } = Astro.props as { s: any; first: boolean };
@@ -16,6 +17,8 @@ const Tag = first ? 'h1' : 'h2';
 const learn = (learnData as Record<string, [string, string[]][]>)[s.id] ?? [];
 const usage = usageFor(s.id);
 const hasModel = (modelArt as string[]).includes(String(s.art));
+// [scale, x%, y%] for art, shiny art, model (shiny models match): the source pictures are cropped differently (scripts/picture-fit.py)
+const fit = (pictureFit as Record<string, number[][]>)[String(s.art)];
 const SRC: Record<string, string> = { sd: 'Showdown ladder', lt: 'Tournaments', pd: 'Official majors', sm: 'Smogon ladder' };
 
 // one game per generation for the sprite table at the bottom of the overview
@@ -64,10 +67,10 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
 <div class="form" data-form={formSlug(s)} hidden={!first}>
   <section class="hd">
     <div class:list={['pic', { hasmodel: hasModel }]}>
-      <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" loading={first ? undefined : 'lazy'} decoding="async" data-art={s.art} data-name={s.name} />
+      <img class="art" src={artUrl(s.art)} alt={s.name} width="200" height="200" loading={first ? undefined : 'lazy'} decoding="async" data-art={s.art} data-name={s.name} data-fit={fit && JSON.stringify(fit)} style={fit && `transform: translate(${fit[0][1]}%, ${fit[0][2]}%) scale(${fit[0][0]})`} />
       {hasModel && <div class="picb">
         <div class="seg" role="group" aria-label="Picture"><button type="button" aria-pressed="true" data-pic="art" title="Official artwork">Art</button><button type="button" aria-pressed="false" data-pic="model" title="How it looks in Cobbleverse">Model</button></div>
-        <div class="seg"><button type="button" aria-pressed="false" data-shiny title="Show the shiny">Shiny</button></div>
+        <div class="seg"><button type="button" aria-pressed="false" data-shiny>Shiny</button></div>
       </div>}
     </div>
     <div>
@@ -273,15 +276,35 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
     if (shinyBtn) {
       const picBtns = form.querySelectorAll<HTMLButtonElement>('[data-pic]');
       const OFFICIAL = art.src.replace(/[^/]+$/, '');
+      const fits: number[][] = JSON.parse(art.dataset.fit!);
       let pic = 'art', shiny = false;
       const show = () => {
-        const id = art.dataset.art!, dir = shiny ? 'shiny/' : '';
-        art.onerror = pic === 'art' ? () => { art.onerror = null; art.src = `/sprites/home/${dir}${id}.webp`; } : null;
-        art.src = pic === 'model' ? `/sprites/models/${dir}${id}.webp` : `${OFFICIAL}${dir}${id}.png`;
-        art.alt = `${shiny ? 'Shiny ' : ''}${art.dataset.name}${pic === 'model' ? ', Cobbleverse model' : ''}`;
+        const id = art.dataset.art!, dir = shiny ? 'shiny/' : '', model = pic === 'model';
+        const [k, x, y] = fits[model ? 2 : Number(shiny)];
+        const src = model ? `/sprites/models/${dir}${id}.webp` : `${OFFICIAL}${dir}${id}.png`;
         picBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pic === pic)));
         shinyBtn.setAttribute('aria-pressed', String(shiny));
+        // Swap picture and size together once it has loaded, so nothing jumps
+        const next = new Image();
+        const put = (url: string, transform: string) => {
+          if (wanted !== src) return; // another button was clicked meanwhile
+          art.src = url;
+          art.style.transform = transform;
+          art.alt = `${shiny ? 'Shiny ' : ''}${art.dataset.name}${model ? ', Cobbleverse model' : ''}`;
+        };
+        wanted = src;
+        next.onload = () => put(src, `translate(${x}%, ${y}%) scale(${k})`);
+        next.onerror = () => {
+          if (wanted !== src) return;
+          if (model) { pic = 'art'; show(); } // no model picture: back to the art
+          else put(`/sprites/home/${dir}${id}.webp`, '');
+        };
+        next.src = src;
       };
+      let wanted = '';
+      // The first picture can fail before this script runs
+      if (art.complete && !art.naturalWidth && art.loading !== 'lazy') show();
+      else art.addEventListener('error', show, { once: true });
       picBtns.forEach((b) => b.addEventListener('click', () => { pic = b.dataset.pic!; show(); }));
       shinyBtn.addEventListener('click', () => { shiny = !shiny; show(); });
     }
@@ -384,8 +407,8 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   h2.t { font-weight: 700 !important; font-size: 22px; }
   .art { width: 210px; height: 210px; object-fit: contain; margin-top: -6px; }
   /* With a model: same box, slightly smaller picture, buttons under it (the top section keeps its height) */
-  .pic.hasmodel .art { width: 184px; height: 184px; display: block; margin: -6px auto 0; }
-  :global(html[data-theme='dark']) .art, :global(html[data-theme='dark']) .sprites td img.home { filter: drop-shadow(0 0 1px rgb(255 255 255 / .35)); }
+  .pic.hasmodel .art { pointer-events: none; /* its see-through edge can lie over the buttons and tabs */ width: 184px; height: 184px; display: block; margin: -6px auto 0; }
+  :global(html[data-theme='dark']) .art, :global(html[data-theme='dark']) .sprites td img.home { filter: drop-shadow(0 0 1px rgb(255 255 255 / .6)) drop-shadow(0 0 1px rgb(255 255 255 / .35)); }
   .picb { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
   .picb .seg { flex-wrap: nowrap; }
   .picb .seg button { font-size: .8rem; padding: .2rem .6rem; }
@@ -471,7 +494,7 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   .sprites thead small { display: block; font-weight: 500; color: var(--ink-soft); font-size: .7rem; }
   .sprites tbody th { text-align: right; font-size: .85rem; font-weight: 600; color: var(--ink-soft); padding-right: .4rem; }
   .sprites td { width: 104px; height: 104px; text-align: center; vertical-align: middle; background: var(--card); border: 1px solid var(--line); }
-  .sprites td img { width: 96px; height: 96px; margin: 0 auto; image-rendering: pixelated; }
+  .sprites td img { width: 96px; max-width: none; height: 96px; margin: 0 auto; image-rendering: pixelated; }
   .sprites td img.home { image-rendering: auto; }
   .sprites td.gone img { display: none; }
   .sprites td.gone::after { content: '—'; color: var(--ink-soft); }
@@ -480,6 +503,7 @@ const id = (k: string) => `${formSlug(s) || 'base'}-${k}`;
   :global(.data tr.group td) { background: var(--petal-deep) !important; font-weight: 700; padding-top: .6rem; }
   @media (max-width: 900px) {
     .hd { grid-template-columns: 1fr; height: auto; } .art, .pic.hasmodel .art { width: 160px; height: 160px; margin: -6px 0 0; }
+    .pic.hasmodel { width: fit-content; } .pic.hasmodel .art { margin-inline: auto; }
     .picb { justify-content: flex-start; } .picb .seg button { min-height: 36px; padding: .3rem .8rem; }
     .two { grid-template-columns: 1fr; }
     .stage.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }

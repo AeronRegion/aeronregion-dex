@@ -182,3 +182,4 @@
 - 2026-12-31: Readability pass: brighter priority numbers and damage calculator stat colors in dark mode, darker ones in light mode (also "Not very effective"), brighter footer links, darker Uncommon/Ultra Rare spawn text in light mode; screen-reader labels on the calculator's picture link and HP boxes (Grant OK'd 31 DEC 2026)
 - 2027-01-01: Cobbleverse models on Pokémon pages: Art / Model and Shiny buttons under the picture and a Cobbleverse column in Sprites (851 Pokémon and forms, normal + shiny, Cobblemon's own models only, credited)
 - 2027-01-01: Sprites table: the Cobbleverse column is last
+- 2027-01-01: Art / Model / Shiny pictures all show at one size (the official shiny art is cropped differently from the normal one; 118 Pokémon jumped in size); phone Sprites table no longer squashes pictures; stronger outline in dark mode; a picture that fails to load falls back to another one
